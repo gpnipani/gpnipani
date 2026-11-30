@@ -2632,16 +2632,15 @@
                 </div>
             </div>
 
-            <!-- Tab 7: Staff / Operator Login Management (Gramsevak & Master Developer) -->
+                        <!-- Tab 7: Staff / Operator Login Management (Gramsevak & Master Developer) -->
             <div class="admin-tab-pane" id="tab-users">
                 <div class="grid-2">
                     <div class="info-card">
-                        <h3>संगणक परिचालक / ग्रामपंचायत कर्मचारी लॉगिन तयार करा</h3>
-                        <p style="font-size:16px; color:var(--text-muted); margin-bottom:12px;">नवीन संगणक परिचालक किंवा लिपिकासाठी स्वतंत्र युजर आयडी व पासवर्ड तयार करा.</p>
+                        <h3>संगणक परिचालक / ग्रामपंचायत कर्मचारी खाते नोंदवा</h3>
+                        <p style="font-size:16px; color:var(--text-muted); margin-bottom:12px;">कर्मचाऱ्याचे खाते Firebase Authentication (Users) मध्ये तयार करून येथे फक्त नाव आणि युजर आयडी/ईमेल नोंदवा. पासवर्ड फक्त Firebase Console मधूनच नियंत्रित होतो.</p>
                         <div class="form-group"><label>कर्मचाऱ्याचे नाव / पद</label><input type="text" class="form-control" id="newStaffName" placeholder="उदा. संगणक परिचालक - राहुल शिंदे"></div>
-                        <div class="form-group"><label>नवीन युजर आयडी</label><input type="text" class="form-control" id="newStaffUser" placeholder="उदा. operator2"></div>
-                        <div class="form-group"><label>पासवर्ड सेट करा</label><input type="text" class="form-control" id="newStaffPass" placeholder="नवीन पासवर्ड"></div>
-                        <button type="button" class="btn btn-primary" onclick="addStaffAccount()">नवीन लॉगिन तयार करा</button>
+                        <div class="form-group"><label>युजर आयडी किंवा Firebase ईमेल</label><input type="text" class="form-control" id="newStaffUser" placeholder="उदा. operator2 किंवा operator2@staff.gpnipani.online"></div>
+                        <button type="button" class="btn btn-primary" onclick="addStaffAccount()">कर्मचारी खाते जोडा</button>
 
                         <div style="margin-top:18px; border-top:1px solid var(--border-color); padding-top:14px;">
                             <h4 style="font-size:19px; color:var(--primary); margin-bottom:10px;">सध्याचे कर्मचारी / संगणक परिचालक खाते</h4>
@@ -2650,9 +2649,9 @@
                     </div>
 
                     <div class="info-card" id="masterOnlyAccountsBox">
-                        <h3>ग्रामसेवक व मास्टर डेव्हलपर पासवर्ड नियंत्रण (फक्त डेव्हलपरसाठी)</h3>
-                        <div class="form-group"><label>ग्रामसेवक युजर आयडी</label><input type="text" class="form-control" id="mstGsUser"></div>
-                        <div class="form-group"><label>ग्रामसेवक पासवर्ड</label><input type="text" class="form-control" id="mstGsPass"></div>
+                        <h3>ग्रामसेवक व मास्टर डेव्हलपर खाते नियंत्रण (फक्त डेव्हलपरसाठी)</h3>
+                        <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:10px;">सर्व लॉगिन प्रमाणीकरण Firebase Authentication वरून होते. पासवर्ड बदलासाठी Firebase Console किंवा खालील Firebase मास्टर पासवर्ड पर्याय वापरा.</p>
+                        <div class="form-group"><label>ग्रामसेवक युजर आयडी किंवा Firebase ईमेल</label><input type="text" class="form-control" id="mstGsUser"></div>
                         <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--bg-subtle); border-radius:8px; margin-bottom:14px;">
                             <span>ग्रामसेवक खाते सक्रिय (Active) ठेवा</span>
                             <button type="button" class="inweb-switch" id="swGsActive" onclick="toggleMasterPerm('gsActive')"><span class="inweb-switch-knob"></span></button>
@@ -2662,9 +2661,9 @@
                             <div class="form-group"><label>Firebase मास्टर पासवर्ड बदला (किमान ६ अक्षरे)</label><input type="password" class="form-control" id="mstDevPass" placeholder="नवीन पासवर्ड टाका (ऐच्छिक)"></div>
                             <button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:15px;" onclick="changeFirebaseMasterPassword()">Firebase पासवर्ड अपडेट करा</button>
                         </div>
-                    <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
-                        <button type="button" class="btn btn-primary" style="padding: 10px 24px; font-size: 18px;" onclick="saveAllAdminChanges()">ग्रामसेवक व खाते सेटिंग्ज सेव्ह करा</button>
-                    </div>
+                        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
+                            <button type="button" class="btn btn-primary" style="padding: 10px 24px; font-size: 18px;" onclick="saveAllAdminChanges()">खाते सेटिंग्ज सेव्ह करा</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -4199,13 +4198,13 @@
             },
             accounts: {
                 developer: { masterEmail: 'aniltormal2@gmail.com' },
-                gramsevak: { user: 'gramsevak', pass: 'admin123', active: true },
-                operator: { user: 'operator', pass: 'op123', active: true },
+                gramsevak: { user: 'gramsevak', active: true },
+                operator: { user: 'operator', active: true },
                 staffList: [
-                    { name: 'संगणक परिचालक (VLE)', user: 'operator', pass: 'op123', active: true }
+                    { name: 'संगणक परिचालक (VLE)', user: 'operator', active: true }
                 ],
                 citizens: [
-                    { name: 'अनिल भाऊराव तोरमल', phone: '9823000001', pass: '1234', ward: 'प्रभाग क्र. २' }
+                    { name: 'अनिल भाऊराव तोरमल', phone: '9823000001', ward: 'प्रभाग क्र. २' }
                 ]
             },
             cloudConfig: {
@@ -7317,7 +7316,7 @@
             document.getElementById('citizenRegisterFields').style.display = showReg ? 'block' : 'none';
         }
 
-        function registerNewCitizen() {
+                async function registerNewCitizen() {
             const name = document.getElementById('regCitName').value.trim();
             const phone = document.getElementById('regCitPhone').value.trim();
             const ward = document.getElementById('regCitWard').value.trim();
@@ -7326,21 +7325,39 @@
                 showToast('कृपया पूर्ण नाव, मोबाईल नंबर आणि पासवर्ड भरा.');
                 return;
             }
-            if (!appState.accounts.citizens) appState.accounts.citizens = [];
-            if (appState.accounts.citizens.some(c => c.phone === phone)) {
-                showToast('हा मोबाईल नंबर आधीच नोंदणीकृत आहे. कृपया लॉगिन करा.');
-                toggleCitizenRegisterForm(false);
+            const fbEmail = normalizeFirebaseLoginEmail(phone, 'citizen');
+            let ticketRes;
+            try {
+                ticketRes = await requestFirebaseAuthTicket(fbEmail, pass, true);
+            } catch (err) {
+                showToast('Firebase वर खाते तयार करताना त्रुटी आली.');
                 return;
             }
-            const newCit = { name, phone, ward: ward || 'ग्रामस्थ', pass };
-            appState.accounts.citizens.push(newCit);
+            if (!ticketRes || !ticketRes.ok || !ticketRes.idToken) {
+                showToast((ticketRes && ticketRes.message) || 'नागरिक नोंदणी अपयशी ठरली.');
+                return;
+            }
+            if (!appState.accounts) appState.accounts = {};
+            if (!appState.accounts.citizens) appState.accounts.citizens = [];
+            const newCit = { name, phone, ward: ward || 'ग्रामस्थ', uid: ticketRes.localId, email: fbEmail };
+            if (!appState.accounts.citizens.some(c => c.phone === phone)) {
+                appState.accounts.citizens.push(newCit);
+            }
+            firebaseMasterIdToken = ticketRes.idToken;
             saveStateToStorage();
             currentRole = 'citizen';
             currentCitizen = newCit;
+            savePersistentLoginSession('citizen', {
+                user: phone,
+                citizen: newCit,
+                token: ticketRes.idToken,
+                refreshToken: ticketRes.refreshToken,
+                expiresAt: Date.now() + ticketRes.expiresIn * 1000
+            });
             updateNavLoginButton();
             closeModals();
             openCitizenDashboard();
-            showToast('नागरिक खाते यशस्वीरित्या तयार झाले!');
+            showToast('Firebase नागरिक खाते यशस्वीरित्या तयार झाले!');
         }
 
         function updateNavLoginButton() {
@@ -7441,6 +7458,83 @@
 
         let firebaseMasterIdToken = '';
 
+        // --- v33 Pure Firebase Auth Ticket Engine (No Local Password Bypass) ---
+        function normalizeFirebaseLoginEmail(rawId, role) {
+            const v = String(rawId || '').trim();
+            if (!v) return '';
+            if (v.includes('@')) return v.toLowerCase();
+            const cleanSlug = v.toLowerCase().replace(/[^a-z0-9._-]/g, '') || 'user';
+            if (role === 'citizen') {
+                const digits = v.replace(/\D/g, '');
+                return `${digits || cleanSlug}@citizen.gpnipani.online`;
+            }
+            return `${cleanSlug}@staff.gpnipani.online`;
+        }
+
+        async function requestFirebaseAuthTicket(email, password, allowSignup = false) {
+            const apiKey = (appState && appState.cloudConfig && appState.cloudConfig.firebaseApiKey) || '';
+            if (!apiKey) {
+                return { ok: false, message: 'Firebase API Key कॉन्फिगर केलेली नाही.' };
+            }
+            const endpoint = allowSignup
+                ? `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${apiKey}`
+                : `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${apiKey}`;
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password, returnSecureToken: true })
+            });
+            const data = await res.json();
+            if (!res.ok || !data.idToken) {
+                const fbMsg = (data && data.error && data.error.message) ? data.error.message : '';
+                if (fbMsg.includes('OPERATION_NOT_ALLOWED')) {
+                    return { ok: false, message: 'Firebase Console मध्ये Email/Password Sign-in पद्धत Enable केलेली नाही!' };
+                }
+                if (fbMsg.includes('EMAIL_EXISTS')) {
+                    return { ok: false, message: 'हा ईमेल/मोबाईल आधीच Firebase मध्ये नोंदणीकृत आहे. कृपया लॉगिन करा.' };
+                }
+                if (fbMsg.includes('INVALID_LOGIN_CREDENTIALS') || fbMsg.includes('INVALID_PASSWORD') || fbMsg.includes('EMAIL_NOT_FOUND')) {
+                    return { ok: false, message: 'Firebase प्रमाणीकरण यशस्वी झाले नाही: ईमेल/युजर किंवा पासवर्ड जुळत नाही.' };
+                }
+                if (fbMsg.includes('WEAK_PASSWORD')) {
+                    return { ok: false, message: 'पासवर्ड किमान ६ अक्षरांचा असावा (Firebase नियम).' };
+                }
+                if (fbMsg.includes('TOO_MANY_ATTEMPTS')) {
+                    return { ok: false, message: 'अनेक वेळा चुकीचा प्रयत्न केल्यामुळे तात्पुरते थांबवले आहे. थोड्या वेळाने प्रयत्न करा.' };
+                }
+                return { ok: false, message: 'Firebase प्रमाणीकरण त्रुटी: ' + (fbMsg || 'कृपया तपशील तपासा.') };
+            }
+            return {
+                ok: true,
+                idToken: data.idToken,
+                refreshToken: data.refreshToken || '',
+                expiresIn: Number(data.expiresIn || 3600),
+                localId: data.localId || '',
+                email: data.email || email
+            };
+        }
+
+        async function refreshFirebaseAuthTicket(refreshToken) {
+            const apiKey = (appState && appState.cloudConfig && appState.cloudConfig.firebaseApiKey) || '';
+            if (!apiKey || !refreshToken) return null;
+            try {
+                const res = await fetch(`https://securetoken.googleapis.com/v1/token?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(refreshToken)}`
+                });
+                const data = await res.json();
+                if (res.ok && data.id_token) {
+                    return {
+                        idToken: data.id_token,
+                        refreshToken: data.refresh_token || refreshToken,
+                        expiresIn: Number(data.expires_in || 3600)
+                    };
+                }
+            } catch (e) {}
+            return null;
+        }
+
         async function performLogin() {
             const role = customDropdownValues['ddLoginRole'];
             const user = document.getElementById('loginUser').value.trim();
@@ -7448,104 +7542,91 @@
             const errEl = document.getElementById('loginError');
             errEl.style.display = 'none';
 
+            if (!user || !pass) {
+                errEl.textContent = 'कृपया लॉगिन आयडी/ईमेल आणि पासवर्ड भरा!';
+                errEl.style.display = 'block';
+                return;
+            }
+
             if (role === 'developer') {
-                const allowedMasterEmail = (appState.accounts.developer && appState.accounts.developer.masterEmail || 'aniltormal2@gmail.com').toLowerCase();
-                if (!user || !pass) {
-                    errEl.textContent = 'कृपया मास्टर ईमेल आयडी आणि पासवर्ड भरा!';
-                    errEl.style.display = 'block';
-                    return;
-                }
+                const allowedMasterEmail = ((appState.accounts && appState.accounts.developer && appState.accounts.developer.masterEmail) || 'aniltormal2@gmail.com').toLowerCase();
                 if (user.toLowerCase() !== allowedMasterEmail) {
                     errEl.textContent = 'हा ईमेल आयडी मास्टर लॉगिनसाठी अधिकृत नाही!';
                     errEl.style.display = 'block';
                     return;
                 }
-                const apiKey = appState.cloudConfig && appState.cloudConfig.firebaseApiKey;
-                try {
-                    const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${apiKey}`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ email: user, password: pass, returnSecureToken: true })
-                    });
-                    const data = await res.json();
-                    if (!res.ok || !data.idToken) {
-                        const fbMsg = (data && data.error && data.error.message) ? data.error.message : '';
-                        if (fbMsg.includes('OPERATION_NOT_ALLOWED')) {
-                            errEl.textContent = 'Firebase Console मध्ये Email/Password Sign-in पद्धत Enable केलेली नाही!';
-                        } else if (fbMsg.includes('INVALID_LOGIN_CREDENTIALS') || fbMsg.includes('INVALID_PASSWORD') || fbMsg.includes('EMAIL_NOT_FOUND')) {
-                            errEl.textContent = 'Firebase मध्ये सेव्ह केलेला ईमेल किंवा पासवर्ड जुळत नाही (INVALID_LOGIN_CREDENTIALS). कृपया पासवर्ड तपासा.';
-                        } else if (fbMsg.includes('TOO_MANY_ATTEMPTS')) {
-                            errEl.textContent = 'अनेक वेळा चुकीचा पासवर्ड टाकल्यामुळे तात्पुरते थांबवले आहे. थोड्या वेळाने प्रयत्न करा.';
-                        } else {
-                            errEl.textContent = 'Firebase प्रमाणीकरण त्रुटी: ' + (fbMsg || 'ईमेल किंवा पासवर्ड तपासा.');
-                        }
-                        errEl.style.display = 'block';
-                        return;
-                    }
-                    firebaseMasterIdToken = data.idToken;
-                    currentRole = 'developer';
-                    savePersistentLoginSession('developer', { user, token: data.idToken });
-                    updateNavLoginButton();
-                    closeModals();
-                    enterAdminDashboard();
-                    showToast('मास्टर डेव्हलपर लॉगिन यशस्वी!');
-                } catch (err) {
-                    errEl.textContent = 'इंटरनेट कनेक्शन किंवा Firebase प्रमाणीकरण त्रुटी.';
-                    errEl.style.display = 'block';
-                }
+            }
+
+            const fbEmail = normalizeFirebaseLoginEmail(user, role);
+            let ticketRes;
+            try {
+                ticketRes = await requestFirebaseAuthTicket(fbEmail, pass, false);
+            } catch (err) {
+                errEl.textContent = 'इंटरनेट कनेक्शन किंवा Firebase Auth तिकीट मिळवताना त्रुटी आली.';
+                errEl.style.display = 'block';
                 return;
             }
 
-            if (role === 'citizen') {
-                const citizens = appState.accounts.citizens || [];
-                const foundCit = citizens.find(c => c.phone === user && c.pass === pass);
-                if (!foundCit) {
-                    errEl.textContent = 'चुकीचा मोबाईल नंबर किंवा पासवर्ड! नवीन असल्यास खाली नोंदणी करा.';
+            if (!ticketRes || !ticketRes.ok || !ticketRes.idToken) {
+                errEl.textContent = (ticketRes && ticketRes.message) || 'Firebase प्रमाणीकरण अपयशी ठरले.';
+                errEl.style.display = 'block';
+                return;
+            }
+
+            // Active status check from portal state if account record exists
+            if (role === 'gramsevak' && appState.accounts && appState.accounts.gramsevak && appState.accounts.gramsevak.active === false) {
+                errEl.textContent = 'हे ग्रामसेवक खाते मास्टर डेव्हलपरद्वारे तात्पुरते बंद केले आहे.';
+                errEl.style.display = 'block';
+                return;
+            }
+            if (role === 'operator') {
+                const staffList = (appState.accounts && appState.accounts.staffList) || [];
+                const matchedStaff = staffList.find(s =>
+                    String(s.user || '').toLowerCase() === user.toLowerCase() ||
+                    String(s.email || '').toLowerCase() === fbEmail
+                );
+                if (matchedStaff && matchedStaff.active === false) {
+                    errEl.textContent = 'तुमचे कर्मचारी खाते ग्रामसेवक/प्रशासकाद्वारे बंद केले आहे.';
                     errEl.style.display = 'block';
                     return;
                 }
-                currentRole = 'citizen';
-                currentCitizen = foundCit;
+            }
+
+            firebaseMasterIdToken = ticketRes.idToken;
+            currentRole = role;
+
+            if (role === 'citizen') {
+                const digits = user.replace(/\D/g, '') || user;
+                const citizens = (appState.accounts && appState.accounts.citizens) || [];
+                const existingCit = citizens.find(c => c.phone === digits || c.phone === user || String(c.email || '').toLowerCase() === fbEmail);
+                currentCitizen = existingCit
+                    ? Object.assign({}, existingCit, { uid: ticketRes.localId, email: fbEmail })
+                    : { name: digits, phone: digits, ward: 'ग्रामस्थ', uid: ticketRes.localId, email: fbEmail };
+                savePersistentLoginSession('citizen', {
+                    user,
+                    citizen: currentCitizen,
+                    token: ticketRes.idToken,
+                    refreshToken: ticketRes.refreshToken,
+                    expiresAt: Date.now() + ticketRes.expiresIn * 1000
+                });
                 updateNavLoginButton();
                 closeModals();
                 openCitizenDashboard();
+                showToast('Firebase लॉगिन यशस्वी!');
                 return;
             }
 
-            if (role === 'operator') {
-                const staffList = appState.accounts.staffList || [];
-                const matchedStaff = staffList.find(s => s.user === user && s.pass === pass);
-                const legacyOp = appState.accounts.operator;
-                if (matchedStaff) {
-                    if (matchedStaff.active === false) {
-                        errEl.textContent = 'तुमचे कर्मचारी खाते ग्रामसेवक/प्रशासकाद्वारे बंद केले आहे.';
-                        errEl.style.display = 'block';
-                        return;
-                    }
-                } else if (!(legacyOp && user === legacyOp.user && pass === legacyOp.pass && legacyOp.active !== false)) {
-                    errEl.textContent = 'चुकीचा कर्मचारी युजर आयडी किंवा पासवर्ड!';
-                    errEl.style.display = 'block';
-                    return;
-                }
-            } else if (role === 'gramsevak') {
-                const acc = appState.accounts.gramsevak;
-                if (!acc || user !== acc.user || pass !== acc.pass) {
-                    errEl.textContent = 'चुकीचा ग्रामसेवक युजर आयडी किंवा पासवर्ड!';
-                    errEl.style.display = 'block';
-                    return;
-                }
-                if (acc.active === false) {
-                    errEl.textContent = 'हे खाते मास्टर डेव्हलपरद्वारे तात्पुरते बंद केले आहे.';
-                    errEl.style.display = 'block';
-                    return;
-                }
-            }
-
-            currentRole = role;
-            savePersistentLoginSession(role, { user });
+            savePersistentLoginSession(role, {
+                user,
+                fbEmail,
+                token: ticketRes.idToken,
+                refreshToken: ticketRes.refreshToken,
+                expiresAt: Date.now() + ticketRes.expiresIn * 1000
+            });
             updateNavLoginButton();
             closeModals();
             enterAdminDashboard();
+            showToast(role === 'developer' ? 'मास्टर डेव्हलपर Firebase लॉगिन यशस्वी!' : 'Firebase लॉगिन यशस्वी!');
         }
 
         function enterAdminDashboard() {
@@ -7639,7 +7720,26 @@
                 const raw = localStorage.getItem('gp_saved_session_v1');
                 if (!raw) return false;
                 const sess = JSON.parse(raw);
-                if (!sess || !sess.role) return false;
+                if (!sess || !sess.role || !sess.token) {
+                    localStorage.removeItem('gp_saved_session_v1');
+                    return false;
+                }
+                if (sess.expiresAt && Date.now() > (sess.expiresAt - 60000) && sess.refreshToken) {
+                    refreshFirebaseAuthTicket(sess.refreshToken).then(refreshed => {
+                        if (refreshed && refreshed.idToken) {
+                            firebaseMasterIdToken = refreshed.idToken;
+                            try {
+                                const updated = Object.assign({}, sess, {
+                                    token: refreshed.idToken,
+                                    refreshToken: refreshed.refreshToken,
+                                    expiresAt: Date.now() + refreshed.expiresIn * 1000
+                                });
+                                localStorage.setItem('gp_saved_session_v1', JSON.stringify(updated));
+                            } catch (e) {}
+                        }
+                    });
+                }
+                firebaseMasterIdToken = sess.token;
                 if (sess.role === 'citizen' && sess.citizen) {
                     currentRole = 'citizen';
                     currentCitizen = sess.citizen;
@@ -7648,7 +7748,6 @@
                 }
                 if (sess.role === 'developer' || sess.role === 'gramsevak' || sess.role === 'operator') {
                     currentRole = sess.role;
-                    if (sess.token) firebaseMasterIdToken = sess.token;
                     updateNavLoginButton();
                     if (window.location.pathname.endsWith('admin.html') || window.location.hash === '#admin') {
                         enterAdminDashboard();
@@ -8589,35 +8688,24 @@
             } catch (e) { /* silent fallback */ }
         }
 
-        function addStaffAccount() {
+                function addStaffAccount() {
             const name = document.getElementById('newStaffName').value.trim();
             const user = document.getElementById('newStaffUser').value.trim();
-            const pass = document.getElementById('newStaffPass').value.trim();
-            if (!user || !pass) {
-                showToast('कृपया युजर आयडी आणि पासवर्ड भरा.');
+            if (!user) {
+                showToast('कृपया कर्मचाऱ्याचा युजर आयडी किंवा ईमेल भरा.');
                 return;
             }
             if (!appState.accounts.staffList) appState.accounts.staffList = [];
             appState.accounts.staffList.push({
                 name: name || 'ग्रामपंचायत कर्मचारी',
                 user,
-                pass,
                 active: true
             });
             document.getElementById('newStaffName').value = '';
             document.getElementById('newStaffUser').value = '';
-            document.getElementById('newStaffPass').value = '';
             saveStateToStorage();
             refreshMasterControlsUI();
-            showToast('नवीन कर्मचारी / संगणक परिचालक लॉगिन तयार केले!');
-        }
-
-        function updateStaffPass(idx, newPass) {
-            if (appState.accounts.staffList[idx]) {
-                appState.accounts.staffList[idx].pass = newPass.trim();
-                saveStateToStorage();
-                showToast('कर्मचारी पासवर्ड बदलला गेला!');
-            }
+            showToast('कर्मचारी खाते नोंदवले गेले! (Firebase Authentication मध्ये वापरकर्ता सक्रिय असल्याची खात्री करा)');
         }
 
         function toggleStaffActive(idx) {
@@ -8720,28 +8808,31 @@
                 { value: '30', label: 'खूप मोठा (30px)' }
             ], String(wmCfg.fontSize || '18'));
 
-            const staffContainer = document.getElementById('staffAccountsList');
+                        const staffContainer = document.getElementById('staffAccountsList');
             if (staffContainer) {
                 const list = appState.accounts.staffList || [];
                 staffContainer.innerHTML = list.map((st, idx) => `
                     <div style="background:var(--bg-subtle); padding:12px; border-radius:10px; margin-bottom:10px; border:1px solid var(--border-color);">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                            <strong>${st.name} (ID: ${st.user})</strong>
-                            <button type="button" class="inweb-switch ${st.active !== false ? 'on' : ''}" onclick="toggleStaffActive(${idx})"><span class="inweb-switch-knob"></span></button>
-                        </div>
-                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                            <input type="text" class="form-control" style="flex:1; padding:7px 10px;" value="${st.pass}" onchange="updateStaffPass(${idx}, this.value)" placeholder="नवीन पासवर्ड">
-                            <button type="button" class="btn btn-danger" style="padding:7px 12px; font-size:15px;" onclick="deleteStaffAccount(${idx})">काढा</button>
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <div>
+                                <strong>${st.name}</strong>
+                                <div style="font-size:14px; color:var(--text-muted);">ID / Email: ${st.user} • पासवर्ड: Firebase Auth</div>
+                            </div>
+                            <div style="display:flex; gap:8px; align-items:center;">
+                                <button type="button" class="inweb-switch ${st.active !== false ? 'on' : ''}" onclick="toggleStaffActive(${idx})"><span class="inweb-switch-knob"></span></button>
+                                <button type="button" class="btn btn-danger" style="padding:6px 11px; font-size:14px;" onclick="deleteStaffAccount(${idx})">काढा</button>
+                            </div>
                         </div>
                     </div>
                 `).join('');
             }
 
             if (document.getElementById('mstGsUser')) {
-                document.getElementById('mstGsUser').value = appState.accounts.gramsevak.user;
-                document.getElementById('mstGsPass').value = appState.accounts.gramsevak.pass;
-                document.getElementById('mstDevPass').value = '';
-                document.getElementById('swGsActive').classList.toggle('on', appState.accounts.gramsevak.active !== false);
+                document.getElementById('mstGsUser').value = (appState.accounts && appState.accounts.gramsevak && appState.accounts.gramsevak.user) || 'gramsevak';
+                if (document.getElementById('mstDevPass')) document.getElementById('mstDevPass').value = '';
+                if (document.getElementById('swGsActive')) {
+                    document.getElementById('swGsActive').classList.toggle('on', !!(appState.accounts && appState.accounts.gramsevak && appState.accounts.gramsevak.active !== false));
+                }
             }
 
             const isCfg = appState.cloudConfig.configured === true;
@@ -8840,9 +8931,7 @@
             if (currentRole === 'developer') {
                 if (document.getElementById('mstGsUser')) {
                     appState.accounts.gramsevak.user = document.getElementById('mstGsUser').value.trim() || 'gramsevak';
-                    appState.accounts.gramsevak.pass = document.getElementById('mstGsPass').value.trim() || 'admin123';
-                    
-                }
+                    }
                 if (customDropdownValues['ddGovernanceMode']) {
                     appState.governanceMode = customDropdownValues['ddGovernanceMode'];
                 }
