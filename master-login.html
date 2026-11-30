@@ -2681,9 +2681,9 @@
                 <div class="grid-2">
                     <div class="info-card">
                         <h3>संगणक परिचालक / ग्रामपंचायत कर्मचारी खाते नोंदवा</h3>
-                        <p style="font-size:16px; color:var(--text-muted); margin-bottom:12px;">कर्मचाऱ्याचे खाते Firebase Authentication (Users) मध्ये तयार करून येथे फक्त नाव आणि युजर आयडी/ईमेल नोंदवा. पासवर्ड फक्त Firebase Console मधूनच नियंत्रित होतो.</p>
+                        <p style="font-size:16px; color:var(--text-muted); margin-bottom:12px;">कर्मचाऱ्याचे खाते तयार करून येथे फक्त नाव आणि युजर आयडी/ईमेल नोंदवा. पासवर्ड सुरक्षित प्रणालीमधूनच नियंत्रित होतो.</p>
                         <div class="form-group"><label>कर्मचाऱ्याचे नाव / पद</label><input type="text" class="form-control" id="newStaffName" placeholder="उदा. संगणक परिचालक - राहुल शिंदे"></div>
-                        <div class="form-group"><label>युजर आयडी किंवा Firebase ईमेल</label><input type="text" class="form-control" id="newStaffUser" placeholder="उदा. operator2 किंवा operator2@staff.gpnipani.online"></div>
+                        <div class="form-group"><label>युजर आयडी किंवा ईमेल</label><input type="text" class="form-control" id="newStaffUser" placeholder="उदा. operator2 किंवा operator2@staff.gpnipani.online"></div>
                         <button type="button" class="btn btn-primary" onclick="addStaffAccount()">कर्मचारी खाते जोडा</button>
 
                         <div style="margin-top:18px; border-top:1px solid var(--border-color); padding-top:14px;">
@@ -2694,16 +2694,16 @@
 
                     <div class="info-card" id="masterOnlyAccountsBox">
                         <h3>ग्रामसेवक व मास्टर डेव्हलपर खाते नियंत्रण (फक्त डेव्हलपरसाठी)</h3>
-                        <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:10px;">सर्व लॉगिन प्रमाणीकरण Firebase Authentication वरून होते. पासवर्ड बदलासाठी Firebase Console किंवा खालील Firebase मास्टर पासवर्ड पर्याय वापरा.</p>
-                        <div class="form-group"><label>ग्रामसेवक युजर आयडी किंवा Firebase ईमेल</label><input type="text" class="form-control" id="mstGsUser"></div>
+                        <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:10px;">सर्व लॉगिन प्रमाणीकरण सुरक्षित तिकीट प्रणालीवरून होते. पासवर्ड बदलासाठी खालील मास्टर पासवर्ड पर्याय वापरा.</p>
+                        <div class="form-group"><label>ग्रामसेवक युजर आयडी किंवा ईमेल</label><input type="text" class="form-control" id="mstGsUser"></div>
                         <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--bg-subtle); border-radius:8px; margin-bottom:14px;">
                             <span>ग्रामसेवक खाते सक्रिय (Active) ठेवा</span>
                             <button type="button" class="inweb-switch" id="swGsActive" onclick="toggleMasterPerm('gsActive')"><span class="inweb-switch-knob"></span></button>
                         </div>
                         <div style="border-top:1px solid var(--border-color); padding-top:12px;">
-                            <div style="font-size:15px; color:var(--text-muted); margin-bottom:8px;">अधिकृत मास्टर ईमेल: <strong>an******2@gmail.com</strong> (Firebase Auth संरक्षित)</div>
-                            <div class="form-group"><label>Firebase मास्टर पासवर्ड बदला (किमान ६ अक्षरे)</label><input type="password" class="form-control" id="mstDevPass" placeholder="नवीन पासवर्ड टाका (ऐच्छिक)"></div>
-                            <button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:15px;" onclick="changeFirebaseMasterPassword()">Firebase पासवर्ड अपडेट करा</button>
+                            <div style="font-size:15px; color:var(--text-muted); margin-bottom:8px;">अधिकृत मास्टर ईमेल: <strong>an******2@gmail.com</strong> (सुरक्षित लॉगिन)</div>
+                            <div class="form-group"><label>मास्टर पासवर्ड बदला (किमान ६ अक्षरे)</label><input type="password" class="form-control" id="mstDevPass" placeholder="नवीन पासवर्ड टाका (ऐच्छिक)"></div>
+                            <button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:15px;" onclick="changeFirebaseMasterPassword()">पासवर्ड अपडेट करा</button>
                         </div>
                         <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
                             <button type="button" class="btn btn-primary" style="padding: 10px 24px; font-size: 18px;" onclick="saveAllAdminChanges()">खाते सेटिंग्ज सेव्ह करा</button>
@@ -3962,7 +3962,7 @@
         <div id="toastTextBody" style="line-height:1.4;">माहिती यशस्वीरित्या सेव्ह झाली!</div>
     </div>
 
-    <!-- Firebase Auth SDK for Citizen One-Time Google Sign-In -->
+    <!-- लॉगिन SDK for Citizen One-Time Google Sign-In -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
     <script>
@@ -7374,7 +7374,7 @@
             try {
                 ticketRes = await requestFirebaseAuthTicket(fbEmail, pass, true);
             } catch (err) {
-                showToast('Firebase वर खाते तयार करताना त्रुटी आली.');
+                showToast('खाते तयार करताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.');
                 return;
             }
             if (!ticketRes || !ticketRes.ok || !ticketRes.idToken) {
@@ -7401,7 +7401,7 @@
             updateNavLoginButton();
             closeModals();
             openCitizenDashboard();
-            showToast('Firebase नागरिक खाते यशस्वीरित्या तयार झाले!');
+            showToast('नागरिक खाते यशस्वीरित्या तयार झाले!');
         }
 
         function updateNavLoginButton() {
@@ -7540,9 +7540,9 @@
                 const data = await res.json();
                 if (!res.ok || !data.idToken) {
                     const fbMsg = (data && data.error && data.error.message) ? data.error.message : '';
-                    let friendlyErr = 'Firebase प्रमाणीकरण त्रुटी: ' + (fbMsg || 'ईमेल किंवा पासवर्ड तपासा.');
+                    let friendlyErr = 'प्रमाणीकरण त्रुटी: ' + (fbMsg || 'ईमेल किंवा पासवर्ड तपासा.');
                     if (fbMsg.includes('OPERATION_NOT_ALLOWED')) {
-                        friendlyErr = 'Firebase Console मध्ये Email/Password Sign-in पद्धत Enable केलेली नाही!';
+                        friendlyErr = 'ईमेल/पासवर्ड लॉगिन पद्धत सक्रिय केलेली नाही. कृपया प्रशासकाशी संपर्क साधा.';
                     } else if (fbMsg.includes('INVALID_LOGIN_CREDENTIALS') || fbMsg.includes('INVALID_PASSWORD') || fbMsg.includes('EMAIL_NOT_FOUND')) {
                         friendlyErr = 'Firebase मध्ये सेव्ह केलेला ईमेल किंवा पासवर्ड जुळत नाही. कृपया पासवर्ड तपासा.';
                     } else if (fbMsg.includes('TOO_MANY_ATTEMPTS')) {
@@ -7569,7 +7569,7 @@
                 showToast('मास्टर डेव्हलपर लॉगिन यशस्वी! सर्व अधिकार सक्रिय झाले आहेत.');
             } catch (err) {
                 if (errEl) {
-                    errEl.textContent = 'इंटरनेट कनेक्शन किंवा Firebase प्रमाणीकरण त्रुटी.';
+                    errEl.textContent = 'इंटरनेट कनेक्शन किंवा प्रमाणीकरण त्रुटी.';
                     errEl.style.display = 'block';
                 }
             } finally {
@@ -7580,7 +7580,7 @@
             }
         }
 
-        // --- v33 Pure Firebase Auth Ticket Engine (No Local Password Bypass) ---
+        // --- v33 Pure लॉगिन Ticket Engine (No Local Password Bypass) ---
         function normalizeFirebaseLoginEmail(rawId, role) {
             const v = String(rawId || '').trim();
             if (!v) return '';
@@ -7610,21 +7610,21 @@
             if (!res.ok || !data.idToken) {
                 const fbMsg = (data && data.error && data.error.message) ? data.error.message : '';
                 if (fbMsg.includes('OPERATION_NOT_ALLOWED')) {
-                    return { ok: false, message: 'Firebase Console मध्ये Email/Password Sign-in पद्धत Enable केलेली नाही!' };
+                    return { ok: false, message: 'ईमेल/पासवर्ड लॉगिन पद्धत सक्रिय केलेली नाही. कृपया प्रशासकाशी संपर्क साधा.' };
                 }
                 if (fbMsg.includes('EMAIL_EXISTS')) {
-                    return { ok: false, message: 'हा ईमेल/मोबाईल आधीच Firebase मध्ये नोंदणीकृत आहे. कृपया लॉगिन करा.' };
+                    return { ok: false, message: 'हा ईमेल/मोबाईल आधीच नोंदणीकृत आहे. कृपया लॉगिन करा.' };
                 }
                 if (fbMsg.includes('INVALID_LOGIN_CREDENTIALS') || fbMsg.includes('INVALID_PASSWORD') || fbMsg.includes('EMAIL_NOT_FOUND')) {
-                    return { ok: false, message: 'Firebase प्रमाणीकरण यशस्वी झाले नाही: ईमेल/युजर किंवा पासवर्ड जुळत नाही.' };
+                    return { ok: false, message: 'प्रमाणीकरण यशस्वी झाले नाही: ईमेल/युजर किंवा पासवर्ड जुळत नाही.' };
                 }
                 if (fbMsg.includes('WEAK_PASSWORD')) {
-                    return { ok: false, message: 'पासवर्ड किमान ६ अक्षरांचा असावा (Firebase नियम).' };
+                    return { ok: false, message: 'पासवर्ड किमान ६ अक्षरांचा असावा.' };
                 }
                 if (fbMsg.includes('TOO_MANY_ATTEMPTS')) {
                     return { ok: false, message: 'अनेक वेळा चुकीचा प्रयत्न केल्यामुळे तात्पुरते थांबवले आहे. थोड्या वेळाने प्रयत्न करा.' };
                 }
-                return { ok: false, message: 'Firebase प्रमाणीकरण त्रुटी: ' + (fbMsg || 'कृपया तपशील तपासा.') };
+                return { ok: false, message: 'प्रमाणीकरण त्रुटी: ' + (fbMsg || 'कृपया तपशील तपासा.') };
             }
             return {
                 ok: true,
@@ -7684,13 +7684,13 @@
             try {
                 ticketRes = await requestFirebaseAuthTicket(fbEmail, pass, false);
             } catch (err) {
-                errEl.textContent = 'इंटरनेट कनेक्शन किंवा Firebase Auth तिकीट मिळवताना त्रुटी आली.';
+                errEl.textContent = 'इंटरनेट कनेक्शन किंवा लॉगिन तिकीट मिळवताना त्रुटी आली.';
                 errEl.style.display = 'block';
                 return;
             }
 
             if (!ticketRes || !ticketRes.ok || !ticketRes.idToken) {
-                errEl.textContent = (ticketRes && ticketRes.message) || 'Firebase प्रमाणीकरण अपयशी ठरले.';
+                errEl.textContent = (ticketRes && ticketRes.message) || 'प्रमाणीकरण अपयशी ठरले. कृपया तपशील तपासा.';
                 errEl.style.display = 'block';
                 return;
             }
@@ -7734,7 +7734,7 @@
                 updateNavLoginButton();
                 closeModals();
                 openCitizenDashboard();
-                showToast('Firebase लॉगिन यशस्वी!');
+                showToast('लॉगिन यशस्वी!');
                 return;
             }
 
@@ -7748,7 +7748,7 @@
             updateNavLoginButton();
             closeModals();
             enterAdminDashboard();
-            showToast(role === 'developer' ? 'मास्टर डेव्हलपर Firebase लॉगिन यशस्वी!' : 'Firebase लॉगिन यशस्वी!');
+            showToast(role === 'developer' ? 'मास्टर डेव्हलपर लॉगिन यशस्वी!' : 'लॉगिन यशस्वी!');
         }
 
         function enterAdminDashboard() {
@@ -8834,7 +8834,7 @@
             document.getElementById('newStaffUser').value = '';
             saveStateToStorage();
             refreshMasterControlsUI();
-            showToast('कर्मचारी खाते नोंदवले गेले! (Firebase Authentication मध्ये वापरकर्ता सक्रिय असल्याची खात्री करा)');
+            showToast('कर्मचारी खाते नोंदवले गेले! (खाते लॉगिनसाठी सक्रिय असल्याची खात्री करा)');
         }
 
         function toggleStaffActive(idx) {
@@ -8877,7 +8877,7 @@
                 if (res.ok && data.idToken) {
                     firebaseMasterIdToken = data.idToken;
                     document.getElementById('mstDevPass').value = '';
-                    showToast('Firebase मास्टर पासवर्ड यशस्वीरित्या बदलला गेला!');
+                    showToast('मास्टर पासवर्ड यशस्वीरित्या बदलला गेला!');
                 } else {
                     showToast('पासवर्ड बदलताना त्रुटी आली. कृपया पुन्हा प्रयत्न करा.');
                 }
@@ -8945,7 +8945,7 @@
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
                             <div>
                                 <strong>${st.name}</strong>
-                                <div style="font-size:14px; color:var(--text-muted);">ID / Email: ${st.user} • पासवर्ड: Firebase Auth</div>
+                                <div style="font-size:14px; color:var(--text-muted);">ID / Email: ${st.user} • पासवर्ड: लॉगिन</div>
                             </div>
                             <div style="display:flex; gap:8px; align-items:center;">
                                 <button type="button" class="inweb-switch ${st.active !== false ? 'on' : ''}" onclick="toggleStaffActive(${idx})"><span class="inweb-switch-knob"></span></button>
