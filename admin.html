@@ -1952,6 +1952,12 @@
                     <p style="color: var(--text-muted); margin-bottom: 16px;">तुमची घरपट्टी आणि पाणीपट्टी ऑनलाइन भरण्यासाठी सेवा.</p>
                     <button type="button" class="btn btn-primary" onclick="openTaxComingSoonModal()">कर भरा</button>
                 </div>
+                <div class="card-item" style="text-align: center;">
+                    <div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                    <h3 style="font-size: 22px; margin-bottom: 8px;">आपले सरकार केंद्र</h3>
+                    <p style="color: var(--text-muted); margin-bottom: 16px;">उत्पन्न, जात, रहिवासी, ७/१२ व इतर शासकीय ई-सेवांसाठी आपले सरकार सेवा केंद्राचे पान उघडा.</p>
+                    <a href="aaple-sarkar.html" class="btn btn-primary">केंद्र उघडा</a>
+                </div>
             </div>
         </section>
 
@@ -9693,21 +9699,30 @@
                             <button type="button" class="btn btn-danger" style="padding:8px 12px; font-size:15px;" onclick="deleteSingleRequest(${idx})">डिलीट करा</button>
                         </div>
                     </div>
-                    <div class="grid-2" style="background:var(--bg-card);padding:12px;border-radius:10px;border:1px solid var(--border-color);">
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label style="font-size:15px;">केलेली कार्यवाही / अधिकारी शेरा (नागरिकांना दिसेल)</label>
-                            <input type="text" class="form-control" id="reqActionNote_${idx}" value="${r.actionNote || ''}" placeholder="उदा. काम पूर्ण झाले आहे / दाखला तयार आहे" onchange="updateRequestAction(${idx})">
-                        </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label style="font-size:15px;">तयार दाखला PDF किंवा कार्यवाहीचा फोटो जोडा</label>
-                            <div style="display:flex;gap:8px;">
-                                <input type="hidden" id="reqActionProof_${idx}" value="${r.actionProof || ''}">
-                                <div id="reqActionProof_${idx}_status" class="unclickable-file-status ${r.actionProof ? 'ready' : ''}" aria-hidden="true">${getCleanUploadedFileLabel(r.actionProof, r.actionProofName)}</div>
-                                <label class="btn btn-secondary" style="cursor:pointer;margin:0;padding:8px 12px;font-size:15px;flex-shrink:0;">
-                                    <span>फाईल निवडा</span>
-                                    <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUploadAndSaveReq(this, ${idx})">
-                                </label>
+                    <div style="background:var(--bg-card);padding:12px;border-radius:10px;border:1px solid var(--border-color);">
+                        <div class="grid-2">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:15px;">केलेली कार्यवाही / अधिकारी शेरा (नागरिकांना दिसेल)</label>
+                                <input type="text" class="form-control" id="reqActionNote_${idx}" value="${r.actionNote || ''}" placeholder="उदा. काम पूर्ण झाले आहे / दाखला तयार आहे">
                             </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label style="font-size:15px;">तयार दाखला PDF किंवा कार्यवाहीचा फोटो जोडा</label>
+                                <div style="display:flex;gap:8px;">
+                                    <input type="hidden" id="reqActionProof_${idx}" value="${r.actionProof || ''}">
+                                    <div id="reqActionProof_${idx}_status" class="unclickable-file-status ${r.actionProof ? 'ready' : ''}" aria-hidden="true">${getCleanUploadedFileLabel(r.actionProof, r.actionProofName)}</div>
+                                    <label class="btn btn-secondary" style="cursor:pointer;margin:0;padding:8px 12px;font-size:15px;flex-shrink:0;">
+                                        <span>फाईल निवडा</span>
+                                        <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUploadAndSaveReq(this, ${idx})">
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px; padding-top:10px; border-top:1px dashed var(--border-color);">
+                            <span style="font-size:14.5px; color:var(--text-muted);">सद्यस्थिती, कार्यवाहीचा शेरा व जोडलेला PDF/फोटो सुरक्षित करण्यासाठी उजवीकडील बटण दाबा:</span>
+                            <button type="button" class="btn btn-primary" style="padding:8px 18px; font-size:15.5px; gap:6px;" onclick="updateRequestAction(${idx})">
+                                <svg class="icon" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>कार्यवाही अपडेट करा</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -9737,17 +9752,25 @@
         }
 
         function updateRequestAction(idx) {
+            if (!appState.requests || !appState.requests[idx]) return;
+            const selectedStatus = customDropdownValues[`ddReqStatus_${idx}`];
+            if (selectedStatus) {
+                appState.requests[idx].status = selectedStatus;
+            }
             const noteEl = document.getElementById(`reqActionNote_${idx}`);
             const proofEl = document.getElementById(`reqActionProof_${idx}`);
             if (noteEl) appState.requests[idx].actionNote = noteEl.value.trim();
             if (proofEl) appState.requests[idx].actionProof = proofEl.value.trim();
-            if (appState.requests[idx].status === 'पूर्ण झाले' && !appState.requests[idx].resolvedAt) {
-                appState.requests[idx].resolvedAt = Date.now();
+            if (appState.requests[idx].status === 'पूर्ण झाले') {
+                if (!appState.requests[idx].resolvedAt) appState.requests[idx].resolvedAt = Date.now();
+            } else {
+                appState.requests[idx].resolvedAt = null;
             }
+            logPortalActivity(`नोंद ${appState.requests[idx].trackingId || ''} वर कार्यवाही व स्थिती ("${appState.requests[idx].status || 'प्रलंबित'}") अपडेट केली.`);
             syncArchiveRecord(appState.requests[idx]);
             saveStateToStorage();
-            renderOneYearRegister();
-            showToast('केलेली कार्यवाही अपडेट झाली!');
+            renderAdminRequests();
+            showToast(`टोकन ${appState.requests[idx].trackingId || ''} ची कार्यवाही व सद्यस्थिती यशस्वीरित्या अपडेट झाली!`);
         }
 
         async function handleCloudinaryUploadAndSaveReq(fileInput, idx) {
