@@ -2433,11 +2433,20 @@
                             </label>
                             <button type="button" class="btn btn-danger" style="padding:6px 13px; font-size:15px;" onclick="deleteSelectedRequests()">निवडलेल्या नोंदी डिलीट करा</button>
                         </div>
-                        <div class="req-filter-bar" id="reqStatusFilterBar">
-                            <button type="button" class="req-filter-btn active" onclick="setReqStatusFilter('all', this)">सर्व</button>
-                            <button type="button" class="req-filter-btn" onclick="setReqStatusFilter('प्रलंबित', this)">प्रलंबित</button>
-                            <button type="button" class="req-filter-btn" onclick="setReqStatusFilter('काम सुरू', this)">काम सुरू</button>
-                            <button type="button" class="req-filter-btn" onclick="setReqStatusFilter('पूर्ण झाले', this)">पूर्ण झाले</button>
+                        <div id="adminReqDashboardRow" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; margin-bottom:12px;"></div>
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                            <div class="req-filter-bar" id="reqStatusFilterBar" style="margin-bottom:0;">
+                                <button type="button" class="req-filter-btn active" data-req-status="all" onclick="setReqStatusFilter('all', this)">सर्व</button>
+                                <button type="button" class="req-filter-btn" data-req-status="प्रलंबित" onclick="setReqStatusFilter('प्रलंबित', this)">प्रलंबित</button>
+                                <button type="button" class="req-filter-btn" data-req-status="काम सुरू" onclick="setReqStatusFilter('काम सुरू', this)">काम सुरू</button>
+                                <button type="button" class="req-filter-btn" data-req-status="पूर्ण झाले" onclick="setReqStatusFilter('पूर्ण झाले', this)">पूर्ण झाले</button>
+                            </div>
+                            <div class="req-filter-bar" id="reqTypeFilterBar" style="margin-bottom:0;">
+                                <button type="button" class="req-filter-btn active" data-req-type="all" onclick="setReqTypeFilter('all', this)">सर्व प्रकार</button>
+                                <button type="button" class="req-filter-btn" data-req-type="अर्ज" onclick="setReqTypeFilter('अर्ज', this)">दाखले / अर्ज</button>
+                                <button type="button" class="req-filter-btn" data-req-type="तक्रार" onclick="setReqTypeFilter('तक्रार', this)">तक्रारी</button>
+                                <button type="button" class="req-filter-btn" data-req-type="चौकशी" onclick="setReqTypeFilter('चौकशी', this)">चौकशी / अपॉइंटमेंट</button>
+                            </div>
                         </div>
                         <div id="adminRequestsList"></div>
                     </div>
@@ -9938,8 +9947,57 @@
             if (btnEl) btnEl.classList.add('active');
             renderAdminRequests();
         }
+        let activeReqTypeFilter = 'all';
+
+        function setReqTypeFilter(typeVal, btnEl) {
+            activeReqTypeFilter = typeVal || 'all';
+            document.querySelectorAll('#reqTypeFilterBar .req-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderAdminRequests();
+        }
+
+        function openAdminStatusBucket(statusVal) {
+            const targetStatus = statusVal || 'all';
+            if (typeof activeReqStatusFilter !== 'undefined') {
+                activeReqStatusFilter = targetStatus;
+            }
+            document.querySelectorAll('#reqStatusFilterBar .req-filter-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-req-status') === targetStatus);
+            });
+            renderAdminRequests();
+            const listEl = document.getElementById('adminRequestsList');
+            if (listEl) listEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function renderAdminRequestsDashboardCards() {
+            const dashRow = document.getElementById('adminReqDashboardRow');
+            if (!dashRow) return;
+            const list = Array.isArray(appState.requests) ? appState.requests : [];
+            const totalCnt = list.length;
+            const pendingCnt = list.filter(r => (r.status || 'प्रलंबित') === 'प्रलंबित').length;
+            const progCnt = list.filter(r => r.status === 'काम सुरू').length;
+            const doneCnt = list.filter(r => r.status === 'पूर्ण झाले').length;
+            const curFilter = (typeof activeReqStatusFilter !== 'undefined') ? activeReqStatusFilter : 'all';
+
+            const cards = [
+                { key: 'all', label: 'एकूण नोंदी', count: totalCnt, bg: 'var(--bg-subtle)', border: curFilter === 'all' ? 'var(--primary)' : 'var(--border-color)', color: 'var(--primary)' },
+                { key: 'प्रलंबित', label: 'प्रलंबित', count: pendingCnt, bg: '#fef9c3', border: curFilter === 'प्रलंबित' ? '#ca8a04' : '#fde047', color: '#854d0e' },
+                { key: 'काम सुरू', label: 'काम सुरू', count: progCnt, bg: '#dbeafe', border: curFilter === 'काम सुरू' ? '#1d4ed8' : '#93c5fd', color: '#1e40af' },
+                { key: 'पूर्ण झाले', label: 'पूर्ण झाले', count: doneCnt, bg: '#dcfce7', border: curFilter === 'पूर्ण झाले' ? '#15803d' : '#86efac', color: '#166534' }
+            ];
+
+            dashRow.innerHTML = cards.map(c => `
+                <button type="button" onclick="openAdminStatusBucket('${c.key}')" style="text-align:left; background:${c.bg}; border:2px solid ${c.border}; border-radius:11px; padding:11px 13px; cursor:pointer; transition:transform 0.15s ease, box-shadow 0.15s ease; box-shadow:${curFilter === c.key ? '0 4px 12px rgba(0,0,0,0.08)' : 'none'};">
+                    <div style="font-size:14px; font-weight:700; color:${c.color};">${c.label}</div>
+                    <div style="font-size:24px; font-weight:800; color:${c.color}; line-height:1.2; margin-top:2px;">${c.count}</div>
+                    <div style="font-size:12.5px; color:var(--text-muted); margin-top:2px;">यादी उघडण्यासाठी क्लिक करा</div>
+                </button>
+            `).join('');
+        }
+
         function renderAdminRequests() {
             enforceRequestRetentionPolicy();
+            renderAdminRequestsDashboardCards();
             const resetBtn = document.getElementById('btnReqSubReset');
             if (resetBtn) resetBtn.style.display = (currentRole === 'developer') ? 'inline-flex' : 'none';
             const container = document.getElementById('adminRequestsList');
@@ -9947,8 +10005,10 @@
             if (selectAllEl) selectAllEl.checked = false;
 
             const filteredPairs = appState.requests.map((r, idx) => ({ r, idx })).filter(({ r }) => {
-                if (activeReqStatusFilter === 'all') return true;
-                return (r.status || 'प्रलंबित') === activeReqStatusFilter;
+                const stMatch = (activeReqStatusFilter === 'all') || ((r.status || 'प्रलंबित') === activeReqStatusFilter);
+                if (!stMatch) return false;
+                if (activeReqTypeFilter === 'all') return true;
+                return String(r.type || '').includes(activeReqTypeFilter);
             });
 
             if (!filteredPairs.length) {
@@ -9974,20 +10034,9 @@
                             </div>
                         </div>
                         <div style="display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;">
-                            <div style="min-width: 165px;">
+                            <div style="min-width: 175px;">
                                 <label style="font-size:15px;display:block;margin-bottom:4px;">सद्यस्थिती बदला</label>
                                 <div class="inweb-select" id="ddReqStatus_${idx}"></div>
-                            </div>
-                            <div style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                                <button type="button" class="btn btn-danger" style="padding:8px 13px; font-size:15px;" onclick="deleteSingleRequest(${idx})">डिलीट करा</button>
-                                <button type="button" class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#ffffff; padding:8px 14px; font-size:15px; gap:6px; box-shadow:0 3px 10px rgba(22,163,74,0.25);" onclick="sendWhatsAppReplyToCitizen(${idx})" title="नागरिकाला थेट WhatsApp वर उत्तर पाठवा">
-                                    <svg class="icon" style="width:16px; height:16px;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                                    <span>व्हॉट्सअॅप वर उत्तर पाठवा</span>
-                                </button>
-                                <button type="button" class="btn btn-primary" style="padding:8px 15px; font-size:15px; gap:6px;" onclick="updateRequestAction(${idx})">
-                                    <svg class="icon" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                                    <span>कार्यवाही अपडेट करा</span>
-                                </button>
                             </div>
                         </div>
                     </div>
@@ -10009,6 +10058,17 @@
                                     ${r.actionProof ? `<button type="button" class="btn btn-danger" style="padding:8px 11px;font-size:14.5px;flex-shrink:0;" onclick="clearRequestProof(${idx})">फोटो/PDF हटवा</button>` : ''}
                                 </div>
                             </div>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; align-items:center; gap:8px; flex-wrap:wrap; margin-top:12px; padding-top:10px; border-top:1px dashed var(--border-color);">
+                            <button type="button" class="btn btn-danger" style="padding:8px 13px; font-size:15px;" onclick="deleteSingleRequest(${idx})">डिलीट करा</button>
+                            <button type="button" class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#ffffff; padding:8px 14px; font-size:15px; gap:6px; box-shadow:0 3px 10px rgba(22,163,74,0.25);" onclick="sendWhatsAppReplyToCitizen(${idx})" title="नागरिकाला थेट WhatsApp वर उत्तर पाठवा">
+                                <svg class="icon" style="width:16px; height:16px;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                <span>व्हॉट्सअॅप वर उत्तर पाठवा</span>
+                            </button>
+                            <button type="button" class="btn btn-primary" style="padding:8px 15px; font-size:15px; gap:6px;" onclick="updateRequestAction(${idx})">
+                                <svg class="icon" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                                <span>कार्यवाही अपडेट करा</span>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -10469,32 +10529,38 @@ function toMarathiDigitsV26(n) {
 
             let baseCount = 0;
             try {
-                const savedLocal = Number(localStorage.getItem('gp_last_visitor_count_v1') || '0');
-                if (savedLocal > 0) {
-                    baseCount = savedLocal;
-                    el.textContent = toMarathiDigitsV26(savedLocal);
+                const keysToCheck = ['gp_last_visitor_count_v1', 'gp_visitor_count_v1', 'gpnipani_visitor_count'];
+                for (const k of keysToCheck) {
+                    const v = Number(localStorage.getItem(k) || '0');
+                    if (typeof v === 'number' && !isNaN(v) && v > baseCount) {
+                        baseCount = Math.floor(v);
+                    }
+                }
+                if (baseCount > 0) {
+                    el.textContent = toMarathiDigitsV26(baseCount);
                 }
             } catch (e) {}
 
-            // Increment once per 30-minute window per browser so reloads/page visits reflect real traffic cleanly
             const nowTs = Date.now();
             let lastIncTs = 0;
             try { lastIncTs = Number(localStorage.getItem('gp_visitor_last_inc_ts_v1') || '0'); } catch (e) {}
             const shouldIncrement = (!lastIncTs) || ((nowTs - lastIncTs) > (30 * 60 * 1000));
 
-            let remoteCount = null;
+            let remoteCount = 0;
             if (dbUrl) {
                 try {
                     const metaUrl = `${dbUrl}/grampanchayatPortalMeta/visitorCount.json`;
                     const res = await fetch(metaUrl, { cache: 'no-store' });
                     if (res.ok) {
                         const raw = await res.json();
-                        if (typeof raw === 'number' && !isNaN(raw) && raw >= 0) {
+                        if (typeof raw === 'number' && !isNaN(raw) && raw > 0) {
                             remoteCount = Math.floor(raw);
+                        } else if (raw && typeof raw.count === 'number' && !isNaN(raw.count) && raw.count > 0) {
+                            remoteCount = Math.floor(raw.count);
                         }
                     }
-                    const nextVal = Math.max(remoteCount || 0, baseCount) + (shouldIncrement ? 1 : 0);
-                    const finalVal = Math.max(1, nextVal);
+                    const currentMax = Math.max(remoteCount, baseCount);
+                    const finalVal = currentMax > 0 ? (currentMax + (shouldIncrement ? 1 : 0)) : 1;
                     if (shouldIncrement) {
                         try { localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs)); } catch (e) {}
                         fetch(metaUrl, {
@@ -10509,7 +10575,7 @@ function toMarathiDigitsV26(n) {
                 } catch (e) {}
             }
 
-            const fallbackVal = Math.max(1, baseCount + (shouldIncrement ? 1 : 0));
+            const fallbackVal = baseCount > 0 ? (baseCount + (shouldIncrement ? 1 : 0)) : 1;
             if (shouldIncrement) {
                 try { localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs)); } catch (e) {}
             }
