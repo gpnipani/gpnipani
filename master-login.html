@@ -2720,6 +2720,29 @@
                             <div class="form-group"><label>मास्टर पासवर्ड बदला (किमान ६ अक्षरे)</label><input type="password" class="form-control" id="mstDevPass" placeholder="नवीन पासवर्ड टाका (ऐच्छिक)"></div>
                             <button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:15px;" onclick="changeFirebaseMasterPassword()">पासवर्ड अपडेट करा</button>
                         </div>
+                        <div id="masterCitizenAccountControlBox" style="margin-top:16px; padding-top:14px; border-top:1.5px solid var(--border-color);">
+                            <h4 style="font-size:18px; color:var(--primary); margin-bottom:8px;">नागरिक खाते व डॅशबोर्ड नियंत्रण (मास्टर ॲडमिन)</h4>
+                            <p style="font-size:14.5px; color:var(--text-muted); margin-bottom:10px;">नागरिक डॅशबोर्डमधील कर प्रणाली व पर्याय तसेच नोंदणीकृत नागरिक खात्यांचे नियंत्रण येथून करा.</p>
+
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-subtle); border-radius:8px; margin-bottom:8px;">
+                                <span style="font-size:15px;">नागरिक खात्यात 'कर भरा' पर्याय दाखवा</span>
+                                <button type="button" class="inweb-switch" id="swCitShowTax" onclick="toggleCitizenDashboardSetting('showTaxInCitizen')"><span class="inweb-switch-knob"></span></button>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-subtle); border-radius:8px; margin-bottom:8px;">
+                                <span style="font-size:15px;">नागरिकांना प्रोफाइल / वॉर्ड बदलण्याची परवानगी</span>
+                                <button type="button" class="inweb-switch" id="swCitAllowEdit" onclick="toggleCitizenDashboardSetting('allowProfileEdit')"><span class="inweb-switch-knob"></span></button>
+                            </div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-subtle); border-radius:8px; margin-bottom:12px;">
+                                <span style="font-size:15px;">नवीन नागरिक खाते नोंदणी (Sign Up) सुरू ठेवा</span>
+                                <button type="button" class="inweb-switch" id="swCitAllowReg" onclick="toggleCitizenDashboardSetting('allowSelfRegister')"><span class="inweb-switch-knob"></span></button>
+                            </div>
+
+                            <div style="margin-top:12px;">
+                                <div style="font-size:16px; font-weight:700; color:var(--secondary); margin-bottom:8px;">नोंदणीकृत नागरिक खाती व्यवस्थापन</div>
+                                <div id="masterCitizenAccountsList"></div>
+                            </div>
+                        </div>
+
                         <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
                             <button type="button" class="btn btn-primary" style="padding: 10px 24px; font-size: 18px;" onclick="saveAllAdminChanges()">खाते सेटिंग्ज सेव्ह करा</button>
                         </div>
@@ -3791,6 +3814,12 @@
                 <div class="inweb-select" id="ddLoginRole"></div>
             </div>
 
+            <!-- Primary Mode Switcher: लॉगिन करा / खाते तयार करा -->
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; background:var(--bg-subtle); padding:6px; border-radius:12px; border:1px solid var(--border-color);">
+                <button type="button" class="btn btn-primary" id="btnModeLoginTab" style="justify-content:center; padding:9px 12px; font-size:15.5px;" onclick="toggleCitizenRegisterForm(false)">लॉगिन करा</button>
+                <button type="button" class="btn btn-secondary" id="btnModeCreateAccountTab" style="justify-content:center; padding:9px 12px; font-size:15.5px;" onclick="openCreateAccountOptions()">खाते तयार करा</button>
+            </div>
+
             <!-- Standard Login Fields -->
             <div id="standardLoginFields">
                 <div class="form-group"><label id="loginUserLabel">मोबाईल नंबर / युजर आयडी</label><input type="text" class="form-control" id="loginUser" name="gp_login_id_field" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" placeholder="मोबाईल नंबर किंवा युजर आयडी"></div>
@@ -3802,13 +3831,8 @@
                     </label>
                 </div>
                 <p id="loginError" style="color: #dc2626; font-size: 16px; display: none; margin-bottom: 10px;">चुकीचा युजर आयडी किंवा पासवर्ड!</p>
-                <div id="citizenRegisterPrompt" style="margin-bottom: 12px; font-size: 16px; color: var(--text-muted);">
-                    <div style="text-align:center; margin:8px 0; font-size:15px;">— किंवा —</div>
-                    <button type="button" class="btn btn-secondary" style="width:100%; justify-content:center; gap:10px; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; margin-bottom:10px;" onclick="signInCitizenWithGoogle()">
-                        <svg viewBox="0 0 24 24" style="width:18px;height:18px;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
-                        <span>Google द्वारे वन-टाईम लॉगिन / साईन अप करा</span>
-                    </button>
-                    नवीन नागरिक आहात? <a href="javascript:void(0)" style="color: var(--primary);" onclick="toggleCitizenRegisterForm(true)">मोबाईल नंबर व पासवर्डद्वारे नवीन खाते नोंदवा</a>
+                <div id="citizenRegisterPrompt" style="margin-bottom: 12px; font-size: 15.5px; color: var(--text-muted); text-align:center;">
+                    नवीन खाते तयार करण्यासाठी वर <strong>"खाते तयार करा"</strong> वर क्लिक करा (मोबाईलद्वारे किंवा Google द्वारे).
                 </div>
                 <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
                     <button type="button" class="btn btn-secondary" onclick="closeModals()">बंद करा</button>
@@ -3816,21 +3840,36 @@
                 </div>
             </div>
 
-            <!-- Citizen Self-Registration Fields -->
+            <!-- Create Account Fields: मोबाईलद्वारे किंवा Google द्वारे -->
             <div id="citizenRegisterFields" style="display:none;">
-                <h4 style="font-size: 20px; color: var(--secondary); margin-bottom: 10px;">नवीन नागरिक नोंदणी (Sign Up)</h4>
-                    <button type="button" class="btn btn-secondary" style="width:100%; justify-content:center; gap:10px; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; margin-bottom:10px;" onclick="signInCitizenWithGoogle()">
-                        <svg viewBox="0 0 24 24" style="width:18px;height:18px;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
-                        <span>Google द्वारे वन-टाईम लॉगिन / साईन अप करा</span>
+                <h4 style="font-size: 19px; color: var(--secondary); margin-bottom: 8px;">नवीन खाते तयार करा</h4>
+                <p style="font-size: 14.5px; color: var(--text-muted); margin-bottom: 10px;">मोबाईल नंबरद्वारे किंवा Google द्वारे खाते तयार करण्याचा पर्याय निवडा:</p>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+                    <button type="button" class="btn btn-secondary" id="btnCreateByMobile" style="justify-content:center; padding:8px 10px; font-size:14.5px; border-color:var(--primary); color:var(--primary);" onclick="selectAccountCreationMethod('mobile')">मोबाईलद्वारे साईन अप</button>
+                    <button type="button" class="btn btn-secondary" id="btnCreateByGoogle" style="justify-content:center; gap:8px; padding:8px 10px; font-size:14.5px; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1;" onclick="selectAccountCreationMethod('google')">
+                        <svg viewBox="0 0 24 24" style="width:16px;height:16px;flex-shrink:0;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+                        <span>Google द्वारे साईन अप</span>
                     </button>
-                <div style="text-align:center; margin:6px 0 10px; font-size:15px; color:var(--text-muted);">— किंवा मोबाईल नंबर व पासवर्ड वापरा —</div>
-                <div class="form-group"><label>पूर्ण नाव</label><input type="text" class="form-control" id="regCitName" placeholder="उदा. अनिल भाऊराव तोरमल"></div>
-                <div class="form-group"><label>मोबाईल क्रमांक (हाच तुमचा लॉगिन आयडी असेल)</label><input type="text" class="form-control" id="regCitPhone" placeholder="१० अंकी मोबाईल नंबर"></div>
-                <div class="form-group"><label>प्रभाग / पत्ता</label><input type="text" class="form-control" id="regCitWard" placeholder="प्रभाग क्र. १"></div>
-                <div class="form-group"><label>पासवर्ड तयार करा</label><input type="password" class="form-control" id="regCitPass" placeholder="नवीन पासवर्ड"></div>
-                <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
-                    <button type="button" class="btn btn-secondary" onclick="toggleCitizenRegisterForm(false)">मागे जा</button>
-                    <button type="button" class="btn btn-primary" onclick="registerNewCitizen()">नोंदणी पूर्ण करा</button>
+                </div>
+
+                <div id="createAccountGoogleBox" style="display:none; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:10px; padding:12px; margin-bottom:12px; text-align:center;">
+                    <p style="font-size:15px; color:var(--text-main); margin-bottom:10px;">तुमच्या Google खात्याद्वारे थेट खाते तयार करा किंवा साइन इन करा:</p>
+                    <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; gap:10px;" onclick="signInCitizenWithGoogle()">
+                        <svg viewBox="0 0 24 24" style="width:18px;height:18px;"><path fill="#ffffff" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/></svg>
+                        <span>Google द्वारे पुढे जा</span>
+                    </button>
+                </div>
+
+                <div id="createAccountMobileBox">
+                    <div class="form-group"><label>पूर्ण नाव</label><input type="text" class="form-control" id="regCitName" placeholder="उदा. अनिल भाऊराव तोरमल"></div>
+                    <div class="form-group"><label>मोबाईल क्रमांक (हाच तुमचा लॉगिन आयडी असेल)</label><input type="text" class="form-control" id="regCitPhone" placeholder="१० अंकी मोबाईल नंबर"></div>
+                    <div class="form-group"><label>प्रभाग / पत्ता</label><input type="text" class="form-control" id="regCitWard" placeholder="प्रभाग क्र. १"></div>
+                    <div class="form-group"><label>पासवर्ड तयार करा</label><input type="password" class="form-control" id="regCitPass" placeholder="नवीन पासवर्ड"></div>
+                    <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 14px;">
+                        <button type="button" class="btn btn-secondary" onclick="toggleCitizenRegisterForm(false)">लॉगिनकडे जा</button>
+                        <button type="button" class="btn btn-primary" onclick="registerNewCitizen()">नोंदणी पूर्ण करा</button>
+                    </div>
                 </div>
             </div>
         </div>
@@ -3873,6 +3912,7 @@
                 <button type="button" class="btn btn-primary" style="padding:7px 13px; font-size:15px;" onclick="closeModals(); openServiceModal('दाखला मागणी अर्ज')">+ नवीन दाखला अर्ज</button>
                 <button type="button" class="btn btn-secondary" style="padding:7px 13px; font-size:15px;" onclick="closeModals(); openComplaintModal()">+ नवीन तक्रार नोंदवा</button>
                 <button type="button" class="btn btn-secondary" style="padding:7px 13px; font-size:15px;" onclick="closeModals(); openInquiryModal()">+ चौकशी / अपॉइंटमेंट</button>
+                <button type="button" class="btn btn-secondary" id="btnCitTaxAction" style="padding:7px 13px; font-size:15px;" onclick="openCitizenTaxPayment()">कर भरा</button>
                 <a href="aaple-sarkar.html" class="btn btn-secondary" style="padding:7px 13px; font-size:15px;">आपले सरकार केंद्र</a>
             </div>
 
@@ -7405,9 +7445,42 @@
         }
 
         // 4-Tier Role-Based Login (Citizen, Operator, Gramsevak, Master Developer)
+        function syncLoginModeTabStyles(isRegisterMode) {
+            const loginTab = document.getElementById('btnModeLoginTab');
+            const regTab = document.getElementById('btnModeCreateAccountTab');
+            if (loginTab) {
+                loginTab.className = isRegisterMode ? 'btn btn-secondary' : 'btn btn-primary';
+            }
+            if (regTab) {
+                regTab.className = isRegisterMode ? 'btn btn-primary' : 'btn btn-secondary';
+            }
+        }
+
+        function selectAccountCreationMethod(method) {
+            const mobBox = document.getElementById('createAccountMobileBox');
+            const gBox = document.getElementById('createAccountGoogleBox');
+            const mBtn = document.getElementById('btnCreateByMobile');
+            const gBtn = document.getElementById('btnCreateByGoogle');
+            const isGoogle = method === 'google';
+            if (mobBox) mobBox.style.display = isGoogle ? 'none' : 'block';
+            if (gBox) gBox.style.display = isGoogle ? 'block' : 'none';
+            if (mBtn) {
+                mBtn.style.background = isGoogle ? '' : '#fff7ed';
+            }
+            if (gBtn) {
+                gBtn.style.background = isGoogle ? '#eff6ff' : '#ffffff';
+            }
+        }
+
+        function openCreateAccountOptions() {
+            toggleCitizenRegisterForm(true);
+            selectAccountCreationMethod('mobile');
+        }
+
         function toggleCitizenRegisterForm(showReg) {
             document.getElementById('standardLoginFields').style.display = showReg ? 'none' : 'block';
             document.getElementById('citizenRegisterFields').style.display = showReg ? 'block' : 'none';
+            syncLoginModeTabStyles(Boolean(showReg));
         }
 
                 async function registerNewCitizen() {
@@ -7468,6 +7541,115 @@
 
         let activeCitizenStatusFilter = 'all';
 
+                function ensureCitizenDashboardConfig() {
+            if (!appState.accounts) appState.accounts = {};
+            if (!appState.accounts.citizenConfig) {
+                appState.accounts.citizenConfig = {
+                    showTaxInCitizen: true,
+                    allowProfileEdit: true,
+                    allowSelfRegister: true
+                };
+            }
+            return appState.accounts.citizenConfig;
+        }
+
+        function openCitizenTaxPayment() {
+            const taxEnabled = !(appState.visibility && appState.visibility.tax === false);
+            if (!taxEnabled) {
+                showToast('कर प्रणाली सध्या प्रशासकाकडून तात्पुरती बंद आहे.');
+                return;
+            }
+            closeModals();
+            window.location.href = 'tax-payment.html';
+        }
+
+        function syncCitizenDashboardConfigUI() {
+            const cfg = ensureCitizenDashboardConfig();
+            const taxEnabled = !(appState.visibility && appState.visibility.tax === false);
+            const taxBtn = document.getElementById('btnCitTaxAction');
+            if (taxBtn) {
+                taxBtn.style.display = (cfg.showTaxInCitizen !== false && taxEnabled) ? 'inline-flex' : 'none';
+            }
+            const editBtn = document.querySelector('#citizenDashboardModal button[onclick*="toggleCitizenProfileEdit"]');
+            if (editBtn) {
+                editBtn.style.display = (cfg.allowProfileEdit !== false) ? 'inline-flex' : 'none';
+            }
+            const regTab = document.getElementById('btnModeCreateAccountTab');
+            if (regTab) {
+                regTab.style.display = (cfg.allowSelfRegister !== false) ? 'inline-flex' : 'none';
+            }
+        }
+
+        function toggleCitizenDashboardSetting(key) {
+            const cfg = ensureCitizenDashboardConfig();
+            cfg[key] = !(cfg[key] !== false);
+            saveStateToStorage();
+            renderMasterCitizenAccountsUI();
+            syncCitizenDashboardConfigUI();
+            showToast('नागरिक डॅशबोर्ड सेटिंग अपडेट झाली!');
+        }
+
+        function toggleMasterCitizenActive(idx) {
+            const list = (appState.accounts && appState.accounts.citizens) || [];
+            if (!list[idx]) return;
+            list[idx].active = !(list[idx].active !== false);
+            saveStateToStorage();
+            renderMasterCitizenAccountsUI();
+            showToast(list[idx].active ? 'नागरिक खाते सक्रिय केले!' : 'नागरिक खाते तात्पुरते बंद केले!');
+        }
+
+        function updateMasterCitizenWard(idx, newWard) {
+            const list = (appState.accounts && appState.accounts.citizens) || [];
+            if (!list[idx]) return;
+            list[idx].ward = (newWard || '').trim() || 'ग्रामस्थ';
+            saveStateToStorage();
+            showToast('नागरिकाचा प्रभाग / वॉर्ड अपडेट झाला!');
+        }
+
+        function deleteMasterCitizenAccount(idx) {
+            const list = (appState.accounts && appState.accounts.citizens) || [];
+            if (!list[idx]) return;
+            list.splice(idx, 1);
+            saveStateToStorage();
+            renderMasterCitizenAccountsUI();
+            showToast('नागरिक खाते यादीतून काढले गेले.');
+        }
+
+        function renderMasterCitizenAccountsUI() {
+            const cfg = ensureCitizenDashboardConfig();
+            const swTax = document.getElementById('swCitShowTax');
+            const swEdit = document.getElementById('swCitAllowEdit');
+            const swReg = document.getElementById('swCitAllowReg');
+            if (swTax) swTax.classList.toggle('on', cfg.showTaxInCitizen !== false);
+            if (swEdit) swEdit.classList.toggle('on', cfg.allowProfileEdit !== false);
+            if (swReg) swReg.classList.toggle('on', cfg.allowSelfRegister !== false);
+
+            const box = document.getElementById('masterCitizenAccountsList');
+            if (!box) return;
+            const list = (appState.accounts && appState.accounts.citizens) || [];
+            if (!list.length) {
+                box.innerHTML = `<div style="padding:10px; background:var(--bg-subtle); border-radius:8px; font-size:14.5px; color:var(--text-muted);">सध्या कोणतीही नोंदणीकृत नागरिक खाती यादीत नाहीत.</div>`;
+                return;
+            }
+            box.innerHTML = list.map((cit, idx) => `
+                <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:9px; padding:10px; margin-bottom:8px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                        <div>
+                            <strong>${cit.name || 'नागरिक'}</strong>
+                            <span style="font-size:13.5px; color:var(--text-muted);">(${cit.phone || cit.email || '-'})</span>
+                        </div>
+                        <div style="display:flex; align-items:center; gap:8px;">
+                            <button type="button" class="inweb-switch ${cit.active !== false ? 'on' : ''}" onclick="toggleMasterCitizenActive(${idx})"><span class="inweb-switch-knob"></span></button>
+                            <button type="button" class="btn btn-danger" style="padding:4px 10px; font-size:13.5px;" onclick="deleteMasterCitizenAccount(${idx})">काढा</button>
+                        </div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center;">
+                        <input type="text" class="form-control" style="padding:6px 10px; font-size:14px;" value="${cit.ward || 'ग्रामस्थ'}" onchange="updateMasterCitizenWard(${idx}, this.value)" placeholder="प्रभाग / वॉर्ड">
+                    </div>
+                </div>
+            `).join('');
+        }
+
         function openCitizenDashboard() {
             if (!currentCitizen) return;
             activeCitizenStatusFilter = 'all';
@@ -7478,6 +7660,7 @@
             if (editBox) editBox.style.display = 'none';
             document.getElementById('citDashName').textContent = `स्वागत आहे, ${currentCitizen.name || 'नागरिक'}`;
             document.getElementById('citDashMeta').textContent = `मोबाईल: ${currentCitizen.phone || '-'} | ${currentCitizen.ward || 'ग्रामस्थ'}`;
+            syncCitizenDashboardConfigUI();
             renderCitizenDashboard();
             document.getElementById('citizenDashboardModal').classList.add('active');
         }
@@ -9134,6 +9317,7 @@
                 if (document.getElementById('swGsActive')) {
                     document.getElementById('swGsActive').classList.toggle('on', !!(appState.accounts && appState.accounts.gramsevak && appState.accounts.gramsevak.active !== false));
                 }
+                renderMasterCitizenAccountsUI();
             }
 
             const isCfg = appState.cloudConfig.configured === true;
