@@ -3785,19 +3785,54 @@
 
     <!-- Modal: Citizen Personal Dashboard -->
     <div class="modal-backdrop" id="citizenDashboardModal">
-        <div class="modal-box" style="max-width: 680px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; border-bottom:2px solid var(--primary); padding-bottom:10px;">
+        <div class="modal-box" style="max-width: 740px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; border-bottom:2px solid var(--primary); padding-bottom:10px;">
                 <div>
                     <h3 style="font-size: 24px; color: var(--primary);" id="citDashName">नागरिक डॅशबोर्ड</h3>
-                    <p style="font-size: 16px; color: var(--text-muted);" id="citDashMeta"></p>
+                    <p style="font-size: 15.5px; color: var(--text-muted); margin:2px 0 0;" id="citDashMeta"></p>
                 </div>
-                <button type="button" class="btn btn-danger" style="padding:6px 14px; font-size:15px;" onclick="logoutCitizen()">लॉगआउट</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:14.5px;" onclick="toggleCitizenProfileEdit()">प्रोफाइल / वॉर्ड बदला</button>
+                    <button type="button" class="btn btn-danger" style="padding:6px 14px; font-size:15px;" onclick="logoutCitizen()">लॉगआउट</button>
+                </div>
             </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-                <button type="button" class="btn btn-primary" style="padding:8px 14px; font-size:16px;" onclick="closeModals(); openServiceModal('दाखला मागणी अर्ज')">+ नवीन दाखला अर्ज</button>
-                <button type="button" class="btn btn-secondary" style="padding:8px 14px; font-size:16px;" onclick="closeModals(); openComplaintModal()">+ नवीन तक्रार नोंदवा</button>
+
+            <div id="citProfileEditBox" style="display:none; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:10px; padding:12px; margin-bottom:14px;">
+                <div class="grid-2" style="gap:10px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:14.5px;">पूर्ण नाव</label>
+                        <input type="text" class="form-control" id="editCitNameInput" placeholder="पूर्ण नाव">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label style="font-size:14.5px;">प्रभाग / वॉर्ड</label>
+                        <input type="text" class="form-control" id="editCitWardInput" placeholder="उदा. प्रभाग क्र. २">
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:10px;">
+                    <button type="button" class="btn btn-secondary" style="padding:5px 12px; font-size:14.5px;" onclick="toggleCitizenProfileEdit(false)">रद्द करा</button>
+                    <button type="button" class="btn btn-primary" style="padding:5px 14px; font-size:14.5px;" onclick="saveCitizenProfileQuick()">माहिती सेव्ह करा</button>
+                </div>
             </div>
-            <h4 style="font-size: 20px; margin-bottom: 10px;">तुमचे दाखल केलेले अर्ज व तक्रारी आणि सद्यस्थिती</h4>
+
+            <div id="citSummaryStatsRow" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(125px, 1fr)); gap:8px; margin-bottom:14px;"></div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                <button type="button" class="btn btn-primary" style="padding:7px 13px; font-size:15px;" onclick="closeModals(); openServiceModal('दाखला मागणी अर्ज')">+ नवीन दाखला अर्ज</button>
+                <button type="button" class="btn btn-secondary" style="padding:7px 13px; font-size:15px;" onclick="closeModals(); openComplaintModal()">+ नवीन तक्रार नोंदवा</button>
+                <button type="button" class="btn btn-secondary" style="padding:7px 13px; font-size:15px;" onclick="closeModals(); openInquiryModal()">+ चौकशी / अपॉइंटमेंट</button>
+                <a href="aaple-sarkar.html" class="btn btn-secondary" style="padding:7px 13px; font-size:15px;">आपले सरकार केंद्र</a>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <h4 style="font-size: 19px; margin:0;">तुमचे दाखल केलेले अर्ज, तक्रारी व चौकशी नोंदी</h4>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;" id="citStatusFilterBtns">
+                    <button type="button" class="req-filter-btn active" data-cit-filter="all" onclick="setCitizenStatusFilter('all', this)">सर्व</button>
+                    <button type="button" class="req-filter-btn" data-cit-filter="प्रलंबित" onclick="setCitizenStatusFilter('प्रलंबित', this)">प्रलंबित</button>
+                    <button type="button" class="req-filter-btn" data-cit-filter="काम सुरू" onclick="setCitizenStatusFilter('काम सुरू', this)">काम सुरू</button>
+                    <button type="button" class="req-filter-btn" data-cit-filter="पूर्ण झाले" onclick="setCitizenStatusFilter('पूर्ण झाले', this)">पूर्ण झाले</button>
+                </div>
+            </div>
+
             <div id="citizenRequestsHistory"></div>
             <div style="text-align:right; margin-top:14px;">
                 <button type="button" class="btn btn-secondary" onclick="closeModals()">बंद करा</button>
@@ -7378,23 +7413,145 @@
             }
         }
 
+        let activeCitizenStatusFilter = 'all';
+
         function openCitizenDashboard() {
             if (!currentCitizen) return;
-            document.getElementById('citDashName').textContent = `स्वागत आहे, ${currentCitizen.name}`;
-            document.getElementById('citDashMeta').textContent = `मोबाईल: ${currentCitizen.phone} | ${currentCitizen.ward}`;
+            activeCitizenStatusFilter = 'all';
+            document.querySelectorAll('#citStatusFilterBtns .req-filter-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-cit-filter') === 'all');
+            });
+            const editBox = document.getElementById('citProfileEditBox');
+            if (editBox) editBox.style.display = 'none';
+            document.getElementById('citDashName').textContent = `स्वागत आहे, ${currentCitizen.name || 'नागरिक'}`;
+            document.getElementById('citDashMeta').textContent = `मोबाईल: ${currentCitizen.phone || '-'} | ${currentCitizen.ward || 'ग्रामस्थ'}`;
             renderCitizenDashboard();
             document.getElementById('citizenDashboardModal').classList.add('active');
         }
 
-        function renderCitizenDashboard() {
+        function toggleCitizenProfileEdit(forceState) {
+            const box = document.getElementById('citProfileEditBox');
+            if (!box || !currentCitizen) return;
+            const next = typeof forceState === 'boolean' ? forceState : (box.style.display === 'none');
+            box.style.display = next ? 'block' : 'none';
+            if (next) {
+                const nInp = document.getElementById('editCitNameInput');
+                const wInp = document.getElementById('editCitWardInput');
+                if (nInp) nInp.value = currentCitizen.name || '';
+                if (wInp) wInp.value = currentCitizen.ward || '';
+            }
+        }
+
+        function saveCitizenProfileQuick() {
             if (!currentCitizen) return;
-            const myItems = appState.requests.filter(r => r.phone === currentCitizen.phone || (currentCitizen.email && r.phone === currentCitizen.email) || r.name === currentCitizen.name);
-            const container = document.getElementById('citizenRequestsHistory');
-            if (!myItems.length) {
-                container.innerHTML = `<p style="color:var(--text-muted); padding:14px; background:var(--bg-subtle); border-radius:10px;">तुम्ही अद्याप कोणताही ऑनलाइन अर्ज किंवा तक्रार नोंदवलेली नाही.</p>`;
+            const nVal = (document.getElementById('editCitNameInput')?.value || '').trim();
+            const wVal = (document.getElementById('editCitWardInput')?.value || '').trim();
+            if (!nVal) {
+                showToast('कृपया पूर्ण नाव टाका.');
                 return;
             }
-            container.innerHTML = myItems.map(renderRequestTimelineCard).join('');
+            currentCitizen.name = nVal;
+            currentCitizen.ward = wVal || 'ग्रामस्थ';
+            if (appState.accounts && Array.isArray(appState.accounts.citizens)) {
+                const idx = appState.accounts.citizens.findIndex(c => c.phone === currentCitizen.phone || (currentCitizen.email && c.email === currentCitizen.email));
+                if (idx >= 0) {
+                    appState.accounts.citizens[idx].name = currentCitizen.name;
+                    appState.accounts.citizens[idx].ward = currentCitizen.ward;
+                }
+            }
+            savePersistentLoginSession('citizen', { user: currentCitizen.phone || currentCitizen.email || '', citizen: currentCitizen });
+            saveStateToStorage();
+            document.getElementById('citDashName').textContent = `स्वागत आहे, ${currentCitizen.name}`;
+            document.getElementById('citDashMeta').textContent = `मोबाईल: ${currentCitizen.phone || '-'} | ${currentCitizen.ward}`;
+            toggleCitizenProfileEdit(false);
+            showToast('नागरिक प्रोफाइल माहिती अपडेट झाली!');
+        }
+
+        function setCitizenStatusFilter(statusVal, btnEl) {
+            activeCitizenStatusFilter = statusVal || 'all';
+            document.querySelectorAll('#citStatusFilterBtns .req-filter-btn').forEach(b => b.classList.remove('active'));
+            if (btnEl) btnEl.classList.add('active');
+            renderCitizenDashboard();
+        }
+
+        function printCitizenTokenSlip(trackingId) {
+            const item = (appState.requests || []).find(r => r.trackingId === trackingId) || (appState.requestArchiveLog || []).find(r => r.trackingId === trackingId);
+            if (!item) {
+                showToast('टोकन माहिती सापडली नाही.');
+                return;
+            }
+            lastReceiptPayload = {
+                trackingId: item.trackingId || '',
+                type: item.type || 'नोंद',
+                subject: item.subject || '-',
+                name: item.name || '-',
+                phone: item.phone || '-',
+                date: item.date || getLiveMarathiDateTime(),
+                detail: item.detail || ''
+            };
+            lastGeneratedTrackingId = item.trackingId || '';
+            downloadCitizenReceiptSlip('pdf');
+        }
+
+        function shareCitizenTokenWhatsApp(trackingId) {
+            const item = (appState.requests || []).find(r => r.trackingId === trackingId) || (appState.requestArchiveLog || []).find(r => r.trackingId === trackingId);
+            if (!item) return;
+            const msg = `ग्रामपंचायत पिंपळगाव निपाणी — नोंद तपशील%0Aटोकन क्र.: ${encodeURIComponent(item.trackingId || '')}%0Aप्रकार/विषय: ${encodeURIComponent((item.type || '') + ' - ' + (item.subject || ''))}%0Aस्थिती: ${encodeURIComponent(item.status || 'प्रलंबित')}%0Aकार्यवाही शेरा: ${encodeURIComponent(item.actionNote || 'कार्यवाही प्रक्रियेत आहे.')}`;
+            window.open(`https://wa.me/?text=${msg}`, '_blank', 'noopener');
+        }
+
+        function renderCitizenDashboard() {
+            if (!currentCitizen) return;
+            const allReqs = Array.isArray(appState.requests) ? appState.requests : [];
+            const myItems = allReqs.filter(r =>
+                (currentCitizen.phone && r.phone === currentCitizen.phone) ||
+                (currentCitizen.email && r.phone === currentCitizen.email) ||
+                (currentCitizen.name && r.name === currentCitizen.name)
+            );
+            const totalCnt = myItems.length;
+            const pendingCnt = myItems.filter(i => (i.status || 'प्रलंबित') === 'प्रलंबित').length;
+            const progCnt = myItems.filter(i => i.status === 'काम सुरू').length;
+            const doneCnt = myItems.filter(i => i.status === 'पूर्ण झाले').length;
+
+            const sumRow = document.getElementById('citSummaryStatsRow');
+            if (sumRow) {
+                sumRow.innerHTML = `
+                    <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:9px; padding:8px 10px; text-align:center;">
+                        <div style="font-size:13px; color:var(--text-muted);">एकूण नोंदी</div>
+                        <div style="font-size:20px; font-weight:800; color:var(--primary);">${totalCnt}</div>
+                    </div>
+                    <div style="background:#fef9c3; border:1px solid #fde047; border-radius:9px; padding:8px 10px; text-align:center;">
+                        <div style="font-size:13px; color:#854d0e;">प्रलंबित</div>
+                        <div style="font-size:20px; font-weight:800; color:#854d0e;">${pendingCnt}</div>
+                    </div>
+                    <div style="background:#dbeafe; border:1px solid #93c5fd; border-radius:9px; padding:8px 10px; text-align:center;">
+                        <div style="font-size:13px; color:#1e40af;">काम सुरू</div>
+                        <div style="font-size:20px; font-weight:800; color:#1e40af;">${progCnt}</div>
+                    </div>
+                    <div style="background:#dcfce7; border:1px solid #86efac; border-radius:9px; padding:8px 10px; text-align:center;">
+                        <div style="font-size:13px; color:#166534;">पूर्ण झाले</div>
+                        <div style="font-size:20px; font-weight:800; color:#166534;">${doneCnt}</div>
+                    </div>
+                `;
+            }
+
+            const visibleItems = activeCitizenStatusFilter === 'all'
+                ? myItems
+                : myItems.filter(i => (i.status || 'प्रलंबित') === activeCitizenStatusFilter);
+
+            const container = document.getElementById('citizenRequestsHistory');
+            if (!visibleItems.length) {
+                container.innerHTML = `<p style="color:var(--text-muted); padding:14px; background:var(--bg-subtle); border-radius:10px;">निवडलेल्या स्थितीनुसार सध्या कोणतीही नोंद आढळली नाही.</p>`;
+                return;
+            }
+            container.innerHTML = visibleItems.map(item => {
+                const baseCard = renderRequestTimelineCard(item);
+                const slipBtns = `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; padding-top:8px; border-top:1px dashed var(--border-color);">
+                    <button type="button" class="btn btn-secondary" style="padding:4px 11px; font-size:13.5px;" onclick="printCitizenTokenSlip('${(item.trackingId || '').replace(/'/g, '')}')">टोकन पावती PDF/प्रिंट</button>
+                    <button type="button" class="btn btn-secondary" style="padding:4px 11px; font-size:13.5px;" onclick="shareCitizenTokenWhatsApp('${(item.trackingId || '').replace(/'/g, '')}')">WhatsApp वर शेअर</button>
+                </div>`;
+                return baseCard.replace(/<\/div>\s*<\/div>\s*$/, `${slipBtns}</div></div>`);
+            }).join('');
         }
 
         function logoutCitizen() {
@@ -9688,15 +9845,21 @@
                             </div>
                         </div>
                         <div style="display:flex; align-items:flex-end; gap:10px; flex-wrap:wrap;">
-                            <div style="min-width: 170px;">
+                            <div style="min-width: 165px;">
                                 <label style="font-size:15px;display:block;margin-bottom:4px;">सद्यस्थिती बदला</label>
                                 <div class="inweb-select" id="ddReqStatus_${idx}"></div>
                             </div>
-                            <button type="button" class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#ffffff; padding:8px 14px; font-size:15.5px; gap:6px; box-shadow:0 3px 10px rgba(22,163,74,0.25);" onclick="sendWhatsAppReplyToCitizen(${idx})" title="नागरिकाला थेट WhatsApp वर उत्तर पाठवा">
-                                <svg class="icon" style="width:17px; height:17px;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                                <span>WhatsApp वर उत्तर पाठवा</span>
-                            </button>
-                            <button type="button" class="btn btn-danger" style="padding:8px 12px; font-size:15px;" onclick="deleteSingleRequest(${idx})">डिलीट करा</button>
+                            <div style="display:inline-flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-danger" style="padding:8px 13px; font-size:15px;" onclick="deleteSingleRequest(${idx})">डिलीट करा</button>
+                                <button type="button" class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#ffffff; padding:8px 14px; font-size:15px; gap:6px; box-shadow:0 3px 10px rgba(22,163,74,0.25);" onclick="sendWhatsAppReplyToCitizen(${idx})" title="नागरिकाला थेट WhatsApp वर उत्तर पाठवा">
+                                    <svg class="icon" style="width:16px; height:16px;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                    <span>व्हॉट्सअॅप वर उत्तर पाठवा</span>
+                                </button>
+                                <button type="button" class="btn btn-primary" style="padding:8px 15px; font-size:15px; gap:6px;" onclick="updateRequestAction(${idx})">
+                                    <svg class="icon" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+                                    <span>कार्यवाही अपडेट करा</span>
+                                </button>
+                            </div>
                         </div>
                     </div>
                     <div style="background:var(--bg-card);padding:12px;border-radius:10px;border:1px solid var(--border-color);">
@@ -9706,23 +9869,17 @@
                                 <input type="text" class="form-control" id="reqActionNote_${idx}" value="${r.actionNote || ''}" placeholder="उदा. काम पूर्ण झाले आहे / दाखला तयार आहे">
                             </div>
                             <div class="form-group" style="margin-bottom:0;">
-                                <label style="font-size:15px;">तयार दाखला PDF किंवा कार्यवाहीचा फोटो जोडा</label>
-                                <div style="display:flex;gap:8px;">
+                                <label style="font-size:15px;">तयार दाखला PDF किंवा कार्यवाहीचा फोटो जोडा / हटवा</label>
+                                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
                                     <input type="hidden" id="reqActionProof_${idx}" value="${r.actionProof || ''}">
                                     <div id="reqActionProof_${idx}_status" class="unclickable-file-status ${r.actionProof ? 'ready' : ''}" aria-hidden="true">${getCleanUploadedFileLabel(r.actionProof, r.actionProofName)}</div>
                                     <label class="btn btn-secondary" style="cursor:pointer;margin:0;padding:8px 12px;font-size:15px;flex-shrink:0;">
                                         <span>फाईल निवडा</span>
                                         <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUploadAndSaveReq(this, ${idx})">
                                     </label>
+                                    ${r.actionProof ? `<button type="button" class="btn btn-danger" style="padding:8px 11px;font-size:14.5px;flex-shrink:0;" onclick="clearRequestProof(${idx})">फोटो/PDF हटवा</button>` : ''}
                                 </div>
                             </div>
-                        </div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:12px; padding-top:10px; border-top:1px dashed var(--border-color);">
-                            <span style="font-size:14.5px; color:var(--text-muted);">सद्यस्थिती, कार्यवाहीचा शेरा व जोडलेला PDF/फोटो सुरक्षित करण्यासाठी उजवीकडील बटण दाबा:</span>
-                            <button type="button" class="btn btn-primary" style="padding:8px 18px; font-size:15.5px; gap:6px;" onclick="updateRequestAction(${idx})">
-                                <svg class="icon" style="width:16px; height:16px;" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
-                                <span>कार्यवाही अपडेट करा</span>
-                            </button>
                         </div>
                     </div>
                 </div>
@@ -9749,6 +9906,16 @@
             });
 
             renderOneYearRegister();
+        }
+
+                function clearRequestProof(idx) {
+            if (!appState.requests || !appState.requests[idx]) return;
+            appState.requests[idx].actionProof = '';
+            appState.requests[idx].actionProofName = '';
+            syncArchiveRecord(appState.requests[idx]);
+            saveStateToStorage();
+            renderAdminRequests();
+            showToast('जोडलेला फोटो / PDF हटवला गेला!');
         }
 
         function updateRequestAction(idx) {
