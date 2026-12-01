@@ -6451,7 +6451,7 @@
             return h === '#master-login' || h === '#master' || q.get('master') === '1';
         }
 
-        function openLoginModal(forceMasterMode) {
+                function openLoginModal(forceMasterMode) {
             const masterMode = Boolean(forceMasterMode || isPrivateMasterUrl());
             if (!masterMode && (currentRole === 'developer' || currentRole === 'gramsevak' || currentRole === 'operator')) {
                 enterAdminDashboard();
@@ -6461,31 +6461,14 @@
                 openCitizenDashboard();
                 return;
             }
-            toggleCitizenRegisterForm(false);
-            const roleItems = masterMode
-                ? [
-                    { value: 'developer', label: 'मास्टर लॉगिन (Web Developer)' },
-                    { value: 'gramsevak', label: 'ग्रामपंचायत अधिकारी लॉगिन (Gramsevak)' },
-                    { value: 'operator', label: 'संगणक परिचालक लॉगिन (Operator)' },
-                    { value: 'citizen', label: 'नागरिक लॉगिन (Citizen Login)' }
-                ]
-                : [
-                    { value: 'citizen', label: 'नागरिक लॉगिन (Citizen Login)' },
-                    { value: 'operator', label: 'संगणक परिचालक लॉगिन (Operator)' },
-                    { value: 'gramsevak', label: 'ग्रामपंचायत अधिकारी लॉगिन (Gramsevak)' }
-                ];
-            const defaultRole = masterMode ? 'developer' : 'citizen';
-            renderInwebDropdown('ddLoginRole', roleItems, defaultRole, (roleVal) => {
-                toggleCitizenRegisterForm(false);
-                applyLoginRoleFieldLabels(roleVal);
-                document.getElementById('loginUser').value = '';
-                document.getElementById('loginPass').value = '';
-            });
-            applyLoginRoleFieldLabels(defaultRole);
-            document.getElementById('loginUser').value = '';
-            document.getElementById('loginPass').value = '';
-            document.getElementById('loginError').style.display = 'none';
-            document.getElementById('loginModal').classList.add('active');
+            const loginEl = document.getElementById('loginUser');
+            const passEl = document.getElementById('loginPass');
+            const errEl = document.getElementById('loginError');
+            if (loginEl) loginEl.value = '';
+            if (passEl) passEl.value = '';
+            if (errEl) errEl.style.display = 'none';
+            const modalEl = document.getElementById('loginModal');
+            if (modalEl) modalEl.classList.add('active');
         }
 
         let firebaseMasterIdToken = '';
