@@ -6160,6 +6160,1336 @@
             await signUpCitizenWithGoogle();
         }
 
+        const RTS_CERTIFICATES_DATA = {
+            'जन्म नोंद दाखला': {
+                srNo: '१',
+                timeline: '७ दिवस',
+                fee: '₹ ५० रुपये',
+                designatedOfficer: 'ग्रामपंचायत अधिकारी',
+                firstAppeal: 'सहा. गट विकास अधिकारी',
+                secondAppeal: 'गट विकास अधिकारी'
+            },
+            'मृत्यू नोंद दाखला': {
+                srNo: '२',
+                timeline: '७ दिवस',
+                fee: '₹ ५० रुपये',
+                designatedOfficer: 'ग्रामपंचायत अधिकारी',
+                firstAppeal: 'सहा. गट विकास अधिकारी',
+                secondAppeal: 'गट विकास अधिकारी'
+            },
+            'विवाह नोंद दाखला': {
+                srNo: '३',
+                timeline: '७ दिवस',
+                fee: '₹ ५० रुपये',
+                designatedOfficer: 'ग्रामपंचायत अधिकारी',
+                firstAppeal: 'सहा. गट विकास अधिकारी',
+                secondAppeal: 'गट विकास अधिकारी'
+            },
+            'दारिद्र्य रेषेखालील असल्याचा दाखला': {
+                srNo: '४',
+                timeline: '७ दिवस',
+                fee: 'सेवा निःशुल्क',
+                designatedOfficer: 'ग्रामपंचायत अधिकारी',
+                firstAppeal: 'सहा. गट विकास अधिकारी',
+                secondAppeal: 'गट विकास अधिकारी'
+            },
+            'ग्रामपंचायत येणे बाकी नसल्याचा दाखला': {
+                srNo: '५',
+                timeline: '५ दिवस',
+                fee: '₹ ५० रुपये',
+                designatedOfficer: 'ग्रामपंचायत अधिकारी',
+                firstAppeal: 'सहा. गट विकास अधिकारी',
+                secondAppeal: 'गट विकास अधिकारी'
+            },
+            'नमुना नं. ८ अ चा उतारा': {
+                srNo: '६',
+                timeline: '५ दिवस',
+                fee: '₹ ५० रुपये',
+                designatedOfficer: 'ग्रामपंचायत अधिकारी',
+                firstAppeal: 'सहा. गट विकास अधिकारी',
+                secondAppeal: 'गट विकास अधिकारी'
+            },
+            'निराधार असल्याचा दाखला': {
+                srNo: '७',
+                timeline: '२० दिवस',
+                fee: 'सेवा निःशुल्क',
+                designatedOfficer: 'ग्रामपंचायत अधिकारी',
+                firstAppeal: 'सहा. गट विकास अधिकारी',
+                secondAppeal: 'गट विकास अधिकारी'
+            }
+        };
+
+        function updateRtsServiceInfoBox(serviceName) {
+            const box = document.getElementById('rtsServiceInfoBox');
+            if (!box) return;
+            const info = RTS_CERTIFICATES_DATA[serviceName] || RTS_CERTIFICATES_DATA['जन्म नोंद दाखला'];
+            box.innerHTML = `
+                <div style="font-size: 16px; color: var(--secondary); margin-bottom: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 5px;">
+                    <strong>अधिसूचित लोकसेवा तपशील (अ.क्र. ${info.srNo} — विभाग: ग्रामविकास)</strong>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; font-size: 15px;">
+                    <div style="background: var(--bg-card); padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border-color);">
+                        <span style="color: var(--text-muted); display:block; font-size:13px;">विहित कालमर्यादा:</span>
+                        <strong style="color: var(--primary); font-size:17px;">${info.timeline}</strong>
+                    </div>
+                    <div style="background: var(--bg-card); padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border-color);">
+                        <span style="color: var(--text-muted); display:block; font-size:13px;">निर्धारित शुल्क:</span>
+                        <strong style="color: #15803d; font-size:17px;">${info.fee}</strong>
+                    </div>
+                    <div style="background: var(--bg-card); padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border-color);">
+                        <span style="color: var(--text-muted); display:block; font-size:13px;">पदनिर्देशित अधिकारी:</span>
+                        <strong>${info.designatedOfficer}</strong>
+                    </div>
+                    <div style="background: var(--bg-card); padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border-color);">
+                        <span style="color: var(--text-muted); display:block; font-size:13px;">प्रथम अपिलीय अधिकारी:</span>
+                        <strong>${info.firstAppeal}</strong>
+                    </div>
+                    <div style="background: var(--bg-card); padding: 7px 10px; border-radius: 7px; border: 1px solid var(--border-color); grid-column: 1 / -1;">
+                        <span style="color: var(--text-muted); display:block; font-size:13px;">द्वितीय अपिलीय अधिकारी:</span>
+                        <strong>${info.secondAppeal}</strong> <span style="font-size:13px; color:var(--text-muted);">(तृतीय व अंतिम अपील: आयुक्त, राज्य सेवा हक्क आयोग, नाशिक विभाग, नाशिक)</span>
+                    </div>
+                </div>
+                <div style="margin-top: 8px; font-size: 13.5px; color: var(--text-muted); line-height: 1.4;">
+                    * टीप: वरील दर कर वगळून आहेत. नागरिकांना घरपोच सेवा हवी असल्यास अतिरिक्त शुल्क रु. १००/- (कर वगळून) आकारण्यात येतील.
+                </div>
+            `;
+        }
+
+        let srvCaptchaAnswer = 8;
+        let cmpCaptchaAnswer = 9;
+        let lastReceiptPayload = null;
+
+        function refreshFormCaptcha(kind) {
+            const a = Math.floor(2 + Math.random() * 8);
+            const b = Math.floor(1 + Math.random() * 8);
+            const marDigits = ['०','१','२','३','४','५','६','७','८','९'];
+            const toMar = (n) => String(n).split('').map(d => marDigits[Number(d)] || d).join('');
+            if (kind === 'srv') {
+                srvCaptchaAnswer = a + b;
+                const qEl = document.getElementById('srvCaptchaQuestion');
+                const iEl = document.getElementById('srvCaptchaInput');
+                if (qEl) qEl.textContent = `${toMar(a)} + ${toMar(b)} = किती?`;
+                if (iEl) iEl.value = '';
+            } else {
+                cmpCaptchaAnswer = a + b;
+                const qEl = document.getElementById('cmpCaptchaQuestion');
+                const iEl = document.getElementById('cmpCaptchaInput');
+                if (qEl) qEl.textContent = `${toMar(a)} + ${toMar(b)} = किती?`;
+                if (iEl) iEl.value = '';
+            }
+        }
+
+                const maskedPhoneStore = {};
+        const fileBadgeMap = {
+            srvAttachmentUrl: 'srvAttachmentNameBadge',
+            srvAadhaarDocUrl: 'srvAadhaarDocNameBadge',
+            cmpAttachmentUrl: 'cmpAttachmentNameBadge',
+            cmpAadhaarDocUrl: 'cmpAadhaarDocNameBadge'
+        };
+
+        function formatFourDigitsCross(digits) {
+            const clean = marathiDigitsToAscii(digits || '').replace(/\D/g, '').slice(0, 10);
+            if (!clean) return '';
+            const firstFour = clean.slice(0, 4);
+            const restLen = Math.max(0, clean.length - 4);
+            return firstFour + 'X'.repeat(restLen);
+        }
+
+        function handleMaskedPhoneInput(inputEl) {
+            if (!inputEl) return;
+            const id = inputEl.id;
+            const prev = maskedPhoneStore[id] || '';
+            const rawVal = marathiDigitsToAscii(inputEl.value || '');
+
+            // Extract pure digits (ignoring X mask chars)
+            const pureDigits = rawVal.replace(/[^0-9]/g, '');
+            const maskCount = (rawVal.match(/X/gi) || []).length;
+
+            let nextDigits = '';
+            if (maskCount > 0 && prev.length > 4) {
+                // User typed or deleted while value already had X mask characters (e.g. 9822XX + new digit)
+                const totalChars = pureDigits.length + maskCount;
+                if (totalChars > prev.length) {
+                    // User added new digit(s) at the end or middle
+                    const addedDigits = pureDigits.slice(4);
+                    nextDigits = (prev + addedDigits).slice(0, 10);
+                } else if (totalChars < prev.length) {
+                    // User pressed Backspace / deleted characters
+                    const diff = prev.length - totalChars;
+                    nextDigits = prev.slice(0, Math.max(0, prev.length - diff));
+                } else {
+                    nextDigits = prev;
+                }
+            } else {
+                nextDigits = pureDigits.slice(0, 10);
+            }
+
+            maskedPhoneStore[id] = nextDigits;
+            inputEl.value = formatFourDigitsCross(nextDigits);
+        }
+
+        function setMaskedPhoneValue(inputId, rawPhone) {
+            const el = document.getElementById(inputId);
+            const clean = marathiDigitsToAscii(rawPhone || '').replace(/\D/g, '').slice(0, 10);
+            maskedPhoneStore[inputId] = clean;
+            if (el) el.value = formatFourDigitsCross(clean);
+        }
+
+        function getRawPhoneDigits(inputId) {
+            const el = document.getElementById(inputId);
+            const stored = maskedPhoneStore[inputId] || '';
+            const domDigits = marathiDigitsToAscii(el ? el.value : '').replace(/\D/g, '');
+            if (stored.length >= 4 && domDigits.startsWith(stored.slice(0, 4))) {
+                return stored;
+            }
+            return domDigits.length > stored.length ? domDigits.slice(0, 10) : stored;
+        }
+
+        function updateCitizenFileBadge(targetInputId, text, stateClass) {
+            const badgeId = fileBadgeMap[targetInputId];
+            if (!badgeId) return;
+            const badge = document.getElementById(badgeId);
+            if (!badge) return;
+            badge.textContent = text;
+            badge.classList.remove('uploading', 'ready');
+            if (stateClass) badge.classList.add(stateClass);
+        }
+
+        function isValidIndianMobile(rawPhone) {
+            const digits = marathiDigitsToAscii(rawPhone || '').replace(/\D/g, '');
+            if (!/^[6-9]\d{9}$/.test(digits)) return false;
+            if (/^(\d)\1{9}$/.test(digits)) return false;
+            if (digits === '1234567890' || digits === '9876543210') return false;
+            return true;
+        }
+
+        function isValidAadhaarNumber(rawAadhaar) {
+            const digits = marathiDigitsToAscii(rawAadhaar || '').replace(/\D/g, '');
+            if (!/^[2-9]\d{11}$/.test(digits)) return false;
+            if (/^(\d)\1{11}$/.test(digits)) return false;
+            return true;
+        }
+
+        function checkAntiSpamCooldown() {
+            try {
+                const lastTs = Number(localStorage.getItem('gp_last_submit_ts') || '0');
+                const diffSec = Math.floor((Date.now() - lastTs) / 1000);
+                if (lastTs > 0 && diffSec < 90) {
+                    const waitSec = 90 - diffSec;
+                    showToast(`स्पॅम सुरक्षा मर्यादा: कृपया पुढील अर्ज / तक्रार दाखल करण्यापूर्वी ${waitSec} सेकंद थांबा.`);
+                    return false;
+                }
+            } catch (e) {}
+            return true;
+        }
+
+        function openServiceModal(defaultType) {
+            const fc = getFormControlConfig('service');
+            if (!fc.enabled) { showServicePausedPopup('दाखला मागणी अर्ज सेवा तात्पुरती बंद आहे', fc.reason); return; }
+            document.getElementById('serviceModalTitle').textContent = defaultType || 'ऑनलाइन दाखला मागणी अर्ज';
+            const certOptions = Object.keys(RTS_CERTIFICATES_DATA).map(name => ({
+                value: name,
+                label: `${RTS_CERTIFICATES_DATA[name].srNo}. ${name} (${RTS_CERTIFICATES_DATA[name].timeline} | ${RTS_CERTIFICATES_DATA[name].fee})`
+            }));
+            const initialCert = RTS_CERTIFICATES_DATA[defaultType] ? defaultType : 'जन्म नोंद दाखला';
+            renderInwebDropdown('ddServiceType', certOptions, initialCert);
+            document.getElementById('serviceFormStep1').style.display = 'block';
+            document.getElementById('serviceConfirmStep2').style.display = 'none';
+            refreshFormCaptcha('srv');
+            const consentEl = document.getElementById('srvPrivacyConsent');
+            if (consentEl) consentEl.checked = false;
+            if (currentCitizen) {
+                document.getElementById('srvApplicantName').value = currentCitizen.name;
+                setMaskedPhoneValue('srvApplicantPhone', currentCitizen.phone);
+                document.getElementById('srvApplicantAddr').value = currentCitizen.ward;
+            }
+            document.getElementById('serviceModal').classList.add('active');
+        }
+
+        function openServiceConfirmStep() {
+            const hp = (document.getElementById('srvWebsiteHp')?.value || '').trim();
+            if (hp) return;
+
+            const name = document.getElementById('srvApplicantName').value.trim();
+            const phone = getRawPhoneDigits('srvApplicantPhone');
+            const aadhaar = marathiDigitsToAscii(document.getElementById('srvApplicantAadhaar').value.trim()).replace(/\D/g, '');
+            const addr = document.getElementById('srvApplicantAddr').value.trim();
+            const attachment = (document.getElementById('srvAttachmentUrl')?.value || '').trim();
+            const aadhaarDoc = (document.getElementById('srvAadhaarDocUrl')?.value || '').trim();
+            const captchaAns = Number(marathiDigitsToAscii(document.getElementById('srvCaptchaInput')?.value || '').replace(/\D/g, ''));
+            const consentOk = document.getElementById('srvPrivacyConsent')?.checked;
+            const chosenCert = customDropdownValues['ddServiceType'] || 'जन्म नोंद दाखला';
+
+            if (!name || name.length < 3) {
+                showToast('कृपया अर्जदाराचे पूर्ण नाव (किमान ३ अक्षरे) भरा.');
+                return;
+            }
+            if (!isValidIndianMobile(phone)) {
+                showToast('कृपया वैध १०-अंकी मोबाईल क्रमांक टाका.');
+                return;
+            }
+            if (!isValidAadhaarNumber(aadhaar)) {
+                showToast('कृपया वैध १२-अंकी आधार क्रमांक टाका.');
+                return;
+            }
+            if (!addr) {
+                showToast('कृपया प्रभाग क्रमांक व पूर्ण पत्ता भरा.');
+                return;
+            }
+            if (!attachment) {
+                showToast('कृपया लिखित दाखला अर्ज / आवश्यक कागदपत्र अपलोड करणे अनिवार्य आहे.');
+                return;
+            }
+            if (!aadhaarDoc) {
+                showToast('कृपया अर्जदाराचा आधार कार्ड फोटो / PDF अपलोड करणे अनिवार्य आहे.');
+                return;
+            }
+            if (captchaAns !== srvCaptchaAnswer) {
+                showToast('स्पॅम सुरक्षा पडताळणी (गणिती उत्तर) चुकीचे आहे. कृपया बरोबर उत्तर टाका.');
+                refreshFormCaptcha('srv');
+                return;
+            }
+            if (!consentOk) {
+                showToast('कृपया गोपनीयता व माहिती संरक्षण संमती बॉक्सवर टिक करा.');
+                return;
+            }
+            if (!checkAntiSpamCooldown()) return;
+
+            document.getElementById('confirmApplicantSummary').innerHTML = `
+                <div><strong>दाखल्याचा प्रकार:</strong> ${chosenCert}</div>
+                <div><strong>अर्जदाराचे नाव:</strong> ${name}</div>
+                <div><strong>मोबाईल क्रमांक:</strong> ${phone} | <strong>आधार क्रमांक:</strong> ${aadhaar}</div>
+                <div><strong>प्रभाग/पत्ता:</strong> ${addr}</div>
+                <div style="color:#15803d; margin-top:4px;"><strong>अपलोड कागदपत्रे:</strong> १) लिखित अर्ज/कागदपत्र जोडले आहे | २) आधार कार्ड फोटो जोडला आहे</div>
+            `;
+            updateRtsServiceInfoBox(chosenCert);
+            document.getElementById('serviceFormStep1').style.display = 'none';
+            document.getElementById('serviceConfirmStep2').style.display = 'block';
+        }
+
+        function backToServiceFormStep1() {
+            document.getElementById('serviceConfirmStep2').style.display = 'none';
+            document.getElementById('serviceFormStep1').style.display = 'block';
+        }
+
+        function extractTenDigitWhatsAppPhone(rawPhone) {
+            const ascii = marathiDigitsToAscii(rawPhone || '');
+            const parts = ascii.split(/[\/,|]+/);
+            for (const part of parts) {
+                const digits = part.replace(/\D/g, '');
+                if (digits.length === 10 && /^[6-9]/.test(digits)) return '91' + digits;
+                if (digits.length === 12 && digits.startsWith('91')) return digits;
+            }
+            const allDigits = ascii.replace(/\D/g, '');
+            if (allDigits.length >= 10) {
+                const tail10 = allDigits.slice(-10);
+                if (/^[6-9]/.test(tail10)) return '91' + tail10;
+            }
+            return '';
+        }
+
+        let activeInlineInquiryContext = null;
+
+        function resolveInquiryTargetInfo(cat, sub) {
+            if (activeInlineInquiryContext && activeInlineInquiryContext.sub === sub) {
+                return {
+                    recipientName: activeInlineInquiryContext.recipientName || sub,
+                    recipientRole: sub,
+                    rawPhone: activeInlineInquiryContext.rawPhone || ''
+                };
+            }
+            if (cat === 'आपले सरकार सेवा केंद्र') {
+                const csc = appState.aapleSarkarCenter || DEFAULT_STATE.aapleSarkarCenter;
+                return {
+                    recipientName: csc.operatorName || 'आपले सरकार सेवा केंद्र संचालक',
+                    recipientRole: 'आपले सरकार सेवा केंद्र (CSC)',
+                    rawPhone: csc.phone || ''
+                };
+            }
+            if (cat === 'पंचायत समिती अकोले विभाग') {
+                const list = appState.panchayatSamitiDepts || [];
+                const matched = list.find(d => d.dept === sub);
+                return {
+                    recipientName: matched ? (matched.contact || matched.dept) : 'पंचायत समिती अकोले अधिकारी',
+                    recipientRole: matched ? matched.dept : sub,
+                    rawPhone: (matched && (matched.whatsapp || matched.phone)) ? (matched.whatsapp || matched.phone) : ''
+                };
+            }
+            const offs = appState.villageOfficials || [];
+            const matchedOff = offs.find(o => o.role === sub);
+            return {
+                recipientName: matchedOff ? matchedOff.name : sub,
+                recipientRole: matchedOff ? matchedOff.role : sub,
+                rawPhone: (matchedOff && (matchedOff.whatsapp || matchedOff.phone)) ? (matchedOff.whatsapp || matchedOff.phone) : ''
+            };
+        }
+
+        function getInquirySubjectsByCategory(cat) {
+            if (cat === 'आपले सरकार सेवा केंद्र') {
+                const list = (appState.aapleSarkarCenter && appState.aapleSarkarCenter.servicesList) || [];
+                return list.map(s => ({ value: s.name, label: s.name })).concat([{ value: 'इतर आपले सरकार सेवा / पूर्वनोंदणी', label: 'इतर आपले सरकार सेवा / पूर्वनोंदणी' }]);
+            }
+            if (cat === 'पंचायत समिती अकोले विभाग') {
+                const list = appState.panchayatSamitiDepts || [];
+                return list.map(d => ({ value: d.dept, label: d.dept })).concat([{ value: 'पंचायत समिती अकोले इतर योजना चौकशी', label: 'पंचायत समिती अकोले इतर योजना चौकशी' }]);
+            }
+            const offs = appState.villageOfficials || [];
+            return offs.map(o => ({ value: o.role, label: `${o.role} (${o.name})` })).concat([{ value: 'इतर ग्रामस्तरीय शासकीय यंत्रणा चौकशी', label: 'इतर ग्रामस्तरीय शासकीय यंत्रणा चौकशी' }]);
+        }
+
+        function closeInlineCardInquiry() {
+            document.querySelectorAll('[id^="inlineInqHost_"]').forEach(el => {
+                el.style.display = 'none';
+                el.innerHTML = '';
+            });
+            activeInlineInquiryContext = null;
+        }
+
+        function toggleInlineCardInquiry(cardKey, cat, sub, recipientName, rawPhone) {
+            const fc = getFormControlConfig('inquiry');
+            if (!fc.enabled) { showServicePausedPopup('चौकशी फॉर्म सेवा तात्पुरती बंद आहे', fc.reason); return; }
+            const host = document.getElementById(`inlineInqHost_${cardKey}`);
+            if (!host) {
+                openInquiryModal(cat, sub);
+                return;
+            }
+            const wasOpen = (host.style.display === 'block');
+            closeInlineCardInquiry();
+            if (wasOpen) return;
+
+            activeInlineInquiryContext = { cardKey, cat, sub, recipientName, rawPhone };
+            const preName = currentCitizen ? (currentCitizen.name || '') : '';
+            const prePhone = currentCitizen ? (currentCitizen.phone || '') : '';
+            const waNumber = extractTenDigitWhatsAppPhone(rawPhone);
+
+            host.innerHTML = `
+                <div style="margin-top:8px; background:var(--bg-subtle); border:2px solid var(--primary); border-radius:12px; padding:14px; box-shadow:0 8px 20px rgba(0,0,0,0.08);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; border-bottom:1px solid var(--border-color); padding-bottom:6px;">
+                        <div>
+                            <div style="font-size:17.5px; color:var(--primary);"><strong>थेट चौकशी फॉर्म — ${sub}</strong></div>
+                            <div style="font-size:14.5px; color:var(--text-muted);">संबंधित अधिकारी/कर्मचारी: <strong>${recipientName || sub}</strong>${waNumber ? ` (${rawPhone})` : ''}</div>
+                        </div>
+                        <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:14px;" onclick="closeInlineCardInquiry()">✕ बंद</button>
+                    </div>
+                    <div class="form-group" style="margin-bottom:9px;">
+                        <label style="font-size:15.5px;">तुमचे पूर्ण नाव <span style="color:#dc2626;">*</span></label>
+                        <input type="text" class="form-control" id="inlineInqName_${cardKey}" value="${preName}" placeholder="उदा. अनिल भाऊराव तोरमल">
+                    </div>
+                    <div class="form-group" style="margin-bottom:9px;">
+                        <label style="font-size:15.5px;">तुमचा मोबाईल क्रमांक <span style="color:#dc2626;">*</span></label>
+                        <input type="text" inputmode="numeric" maxlength="10" class="form-control" id="inlineInqPhone_${cardKey}" value="${prePhone}" placeholder="फक्त १० अंकी मोबाईल नंबर" oninput="this.value=marathiDigitsToAscii(this.value).replace(/\D/g,'').slice(0,10)">
+                    </div>
+                    <div class="form-group" style="margin-bottom:10px;">
+                        <label style="font-size:15.5px;">चौकशीचा तपशील / प्रश्न <span style="color:#dc2626;">*</span></label>
+                        <textarea class="form-control" rows="2" id="inlineInqDetails_${cardKey}" placeholder="तुमचा प्रश्न येथे लिहा..."></textarea>
+                    </div>
+                    <div id="inlineInqResult_${cardKey}" style="display:none; margin-bottom:10px;"></div>
+                    <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary" style="padding:7px 13px; font-size:15px;" onclick="closeInlineCardInquiry()">रद्द करा</button>
+                        <button type="button" class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#ffffff; padding:8px 15px; font-size:15.5px;" onclick="submitInlineCardInquiry('${cardKey}')">चौकशी नोंदवा व WhatsApp वर पाठवा</button>
+                    </div>
+                </div>
+            `;
+            host.style.display = 'block';
+            setTimeout(() => {
+                host.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 60);
+        }
+
+        function submitInlineCardInquiry(cardKey) {
+            const ctx = activeInlineInquiryContext;
+            if (!ctx || ctx.cardKey !== cardKey) return;
+            const name = (document.getElementById(`inlineInqName_${cardKey}`)?.value || '').trim();
+            const phone = (document.getElementById(`inlineInqPhone_${cardKey}`)?.value || '').trim();
+            const details = (document.getElementById(`inlineInqDetails_${cardKey}`)?.value || '').trim();
+
+            if (!name || !phone || !details) {
+                showToast('कृपया तुमचे नाव, मोबाईल क्रमांक आणि चौकशीचा प्रश्न भरा.');
+                return;
+            }
+
+            const newId = generateNextTrackingId('I');
+            const todayStr = getLiveMarathiDateTime();
+            const targetName = ctx.recipientName || ctx.sub;
+            const inqEntry = {
+                trackingId: newId,
+                date: todayStr,
+                createdAt: Date.now(),
+                resolvedAt: null,
+                type: 'चौकशी',
+                subject: `${ctx.cat} — ${ctx.sub}`,
+                name,
+                phone,
+                detail: details,
+                attachment: '',
+                status: 'प्रलंबित',
+                actionNote: `चौकशी नोंदवली गेली असून संबंधित अधिकारी/कर्मचारी (${targetName}) यांना WhatsApp द्वारे पाठवण्यासाठी सज्ज आहे.`,
+                actionProof: ''
+            };
+            if (!Array.isArray(appState.requests)) appState.requests = []; appState.requests.unshift(inqEntry);
+            syncArchiveRecord(inqEntry);
+            saveCitizenEntrySafelyToFirebase(inqEntry);
+            if (currentCitizen && typeof renderCitizenRequestsHistory === 'function') {
+                renderCitizenRequestsHistory();
+            }
+
+            const waLines = [
+                `*${appState.gpName || 'ग्रामपंचायत पिंपळगाव निपाणी'} — नागरिक चौकशी संदेश*`,
+                `मागोवा क्रमांक: *${newId}* | दिनांक: ${todayStr}`,
+                ``,
+                `*विभाग:* ${ctx.cat}`,
+                `*संबंधित पद / विभाग:* ${ctx.sub}`,
+                `*अधिकारी / कर्मचारी:* ${targetName}`,
+                ``,
+                `*नागरिकाचे नाव:* ${name}`,
+                `*नागरिकाचा मोबाईल:* ${phone}`,
+                `*चौकशीचा तपशील:* ${details}`,
+                ``,
+                `पोर्टल लिंक: ${getCleanPortalUrl()}`
+            ];
+            const waNumber = extractTenDigitWhatsAppPhone(ctx.rawPhone);
+            const waUrl = waNumber
+                ? `https://wa.me/${waNumber}?text=${encodeURIComponent(waLines.join('\n'))}`
+                : `https://wa.me/?text=${encodeURIComponent(waLines.join('\n'))}`;
+
+            const resBox = document.getElementById(`inlineInqResult_${cardKey}`);
+            if (resBox) {
+                resBox.style.display = 'block';
+                resBox.innerHTML = `
+                    <div style="background:#dcfce7; border:1.5px solid #16a34a; color:#14532d; padding:10px 12px; border-radius:9px; font-size:15px;">
+                        <div><strong>✅ चौकशी यशस्वीरित्या नोंदवली गेली! (मागोवा क्र.: ${newId})</strong></div>
+                        <div style="margin-top:4px;">संबंधित अधिकारी/कर्मचारी: <strong>${targetName}</strong>${ctx.rawPhone ? ` (${ctx.rawPhone})` : ''}</div>
+                        <div style="margin-top:8px;">
+                            <a href="${waUrl}" target="_blank" rel="noopener" class="btn" style="background:#16a34a; color:#ffffff; padding:6px 13px; font-size:15px; display:inline-flex; align-items:center; gap:6px;">
+                                <span>WhatsApp मेसेज पुन्हा उघडा</span>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+
+            showToast(`✅ तुमची चौकशी यशस्वीरित्या सबमिट झाली आहे! मागोवा क्र.: ${newId}`);
+            if (getFormControlConfig('inquiryForward').enabled) {
+                setTimeout(() => { window.open(waUrl, '_blank', 'noopener'); }, 650);
+            }
+        }
+
+        function openInquiryModal(defaultCategory, defaultSubject) {
+            const fc = getFormControlConfig('inquiry');
+            if (!fc.enabled) { showServicePausedPopup('चौकशी फॉर्म सेवा तात्पुरती बंद आहे', fc.reason); return; }
+            closeInlineCardInquiry();
+            const categories = [
+                { value: 'आपले सरकार सेवा केंद्र', label: '१. आपले सरकार सेवा केंद्र (CSC)' },
+                { value: 'पंचायत समिती अकोले विभाग', label: '२. पंचायत समिती अकोले विभाग' },
+                { value: 'गावातील इतर शासकीय कर्मचारी', label: '३. गावातील इतर शासकीय कर्मचारी' }
+            ];
+            const chosenCat = defaultCategory || 'आपले सरकार सेवा केंद्र';
+            const initialSubjects = getInquirySubjectsByCategory(chosenCat);
+            const chosenSub = defaultSubject && initialSubjects.some(s => s.value === defaultSubject)
+                ? defaultSubject
+                : (initialSubjects[0] ? initialSubjects[0].value : '');
+
+            renderInwebDropdown('ddInquiryCategory', categories, chosenCat, (newCat) => {
+                const nextSubs = getInquirySubjectsByCategory(newCat);
+                renderInwebDropdown('ddInquirySubject', nextSubs, nextSubs[0] ? nextSubs[0].value : '');
+            });
+            renderInwebDropdown('ddInquirySubject', initialSubjects, chosenSub);
+
+            if (currentCitizen) {
+                document.getElementById('inqApplicantName').value = currentCitizen.name || '';
+                document.getElementById('inqApplicantPhone').value = currentCitizen.phone || '';
+            }
+            document.getElementById('inqDetails').value = '';
+            document.getElementById('inquiryModal').classList.add('active');
+        }
+
+        function submitCitizenInquiry() {
+            const cat = customDropdownValues['ddInquiryCategory'] || 'आपले सरकार सेवा केंद्र';
+            const sub = customDropdownValues['ddInquirySubject'] || '';
+            const name = document.getElementById('inqApplicantName').value.trim();
+            const phone = document.getElementById('inqApplicantPhone').value.trim();
+            const details = document.getElementById('inqDetails').value.trim();
+            if (!name || !phone || !details) {
+                showToast('कृपया तुमचे नाव, मोबाईल क्रमांक आणि चौकशीचा प्रश्न भरा.');
+                return;
+            }
+            const targetInfo = resolveInquiryTargetInfo(cat, sub);
+            const newId = generateNextTrackingId('I');
+            const todayStr = getLiveMarathiDateTime();
+            const inqEntry = {
+                trackingId: newId,
+                date: todayStr,
+                createdAt: Date.now(),
+                resolvedAt: null,
+                type: 'चौकशी',
+                subject: `${cat} — ${sub}`,
+                name,
+                phone,
+                detail: details,
+                attachment: '',
+                status: 'प्रलंबित',
+                actionNote: `चौकशी नोंदवली गेली असून संबंधित अधिकारी/कर्मचारी (${targetInfo.recipientName}) यांना WhatsApp द्वारे पाठवण्यासाठी सज्ज आहे.`,
+                actionProof: ''
+            };
+            if (!Array.isArray(appState.requests)) appState.requests = []; appState.requests.unshift(inqEntry);
+            syncArchiveRecord(inqEntry);
+            saveCitizenEntrySafelyToFirebase(inqEntry);
+            closeModals();
+            if (currentCitizen && typeof renderCitizenRequestsHistory === 'function') {
+                renderCitizenRequestsHistory();
+            }
+
+            const waLines = [
+                `*${appState.gpName || 'ग्रामपंचायत पिंपळगाव निपाणी'} — नागरिक चौकशी संदेश*`,
+                `मागोवा क्रमांक: *${newId}* | दिनांक: ${todayStr}`,
+                ``,
+                `*विभाग:* ${cat}`,
+                `*संबंधित पद / विभाग:* ${sub}`,
+                `*अधिकारी / कर्मचारी:* ${targetInfo.recipientName}`,
+                ``,
+                `*नागरिकाचे नाव:* ${name}`,
+                `*नागरिकाचा मोबाईल:* ${phone}`,
+                `*चौकशीचा तपशील:* ${details}`,
+                ``,
+                `पोर्टल लिंक: ${getCleanPortalUrl()}`
+            ];
+            const waNumber = extractTenDigitWhatsAppPhone(targetInfo.rawPhone);
+            const waUrl = waNumber
+                ? `https://wa.me/${waNumber}?text=${encodeURIComponent(waLines.join('\n'))}`
+                : `https://wa.me/?text=${encodeURIComponent(waLines.join('\n'))}`;
+            showToast(`✅ तुमची चौकशी यशस्वीरित्या सबमिट झाली आहे! मागोवा क्र.: ${newId}`);
+            if (getFormControlConfig('inquiryForward').enabled) {
+                setTimeout(() => { window.open(waUrl, '_blank', 'noopener'); }, 650);
+            }
+        }
+
+        function openComplaintModal() {
+            const fc = getFormControlConfig('complaint');
+            if (!fc.enabled) { showServicePausedPopup('तक्रार निवारण सेवा तात्पुरती बंद आहे', fc.reason); return; }
+            renderInwebDropdown('ddComplaintDept', [
+                { value: 'पाणीपुरवठा विभाग', label: 'पाणीपुरवठा विभाग' },
+                { value: 'दिवाबत्ती / स्ट्रीट लाईट', label: 'दिवाबत्ती / स्ट्रीट लाईट' },
+                { value: 'स्वच्छता व गटार व्यवस्था', label: 'स्वच्छता व गटार व्यवस्था' },
+                { value: 'रस्ते व बांधकाम', label: 'रस्ते व बांधकाम' }
+            ], 'पाणीपुरवठा विभाग');
+            refreshFormCaptcha('cmp');
+            const consentEl = document.getElementById('cmpPrivacyConsent');
+            if (consentEl) consentEl.checked = false;
+            if (currentCitizen) { document.getElementById('cmpName').value = currentCitizen.name; setMaskedPhoneValue('cmpPhone', currentCitizen.phone); }
+            document.getElementById('complaintModal').classList.add('active');
+        }
+
+        let lastGeneratedTrackingId = '';
+
+        function getLiveMarathiDateTime() {
+            try {
+                return new Date().toLocaleString('mr-IN', {
+                    day: '2-digit',
+                    month: 'long',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+            } catch (e) {
+                return new Date().toLocaleString();
+            }
+        }
+
+        function generateNextTrackingId(kindCode) {
+            const yr = new Date().getFullYear();
+            let code = 'I';
+            if (kindCode === 'C' || kindCode === 'अर्ज') code = 'C';
+            else if (kindCode === 'T' || kindCode === 'तक्रार') code = 'T';
+            else code = 'I';
+
+            const usedIds = new Set();
+            (Array.isArray(appState.requests) ? appState.requests : []).forEach(r => {
+                if (r && r.trackingId) usedIds.add(String(r.trackingId).trim().toUpperCase());
+            });
+            (Array.isArray(appState.requestArchiveLog) ? appState.requestArchiveLog : []).forEach(a => {
+                if (a && a.trackingId) usedIds.add(String(a.trackingId).trim().toUpperCase());
+            });
+
+            let candidate = '';
+            for (let attempt = 0; attempt < 200; attempt++) {
+                const randNum = Math.floor(1000 + Math.random() * 9000);
+                candidate = `GP-${yr}-${code}-${randNum}`;
+                if (!usedIds.has(candidate.toUpperCase())) return candidate;
+            }
+            const fallbackTail = String(Date.now()).slice(-5);
+            return `GP-${yr}-${code}-${fallbackTail}`;
+        }
+
+        async function saveCitizenEntrySafelyToFirebase(entryObj) {
+            try {
+                localStorage.setItem('gp_portal_v6', JSON.stringify(appState));
+            } catch (e) {}
+            const dbUrl = (appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl || '').trim().replace(/\/$/, '');
+            if (!dbUrl) return;
+            try {
+                const [rRes, aRes] = await Promise.all([
+                    fetch(`${dbUrl}/grampanchayatPortal/requests.json`),
+                    fetch(`${dbUrl}/grampanchayatPortal/requestArchiveLog.json`)
+                ]);
+                const rData = await rRes.json();
+                const aData = await aRes.json();
+                let reqList = Array.isArray(rData) ? rData : (Array.isArray(appState.requests) ? appState.requests.slice() : []);
+                let archList = Array.isArray(aData) ? aData : (Array.isArray(appState.requestArchiveLog) ? appState.requestArchiveLog.slice() : []);
+
+                reqList = reqList.filter(x => x && x.trackingId !== entryObj.trackingId);
+                reqList.unshift(entryObj);
+
+                const archEntry = Object.assign({}, entryObj, { archivedAt: Date.now(), isDeleted: false });
+                archList = archList.filter(x => x && x.trackingId !== entryObj.trackingId);
+                archList.unshift(archEntry);
+
+                appState.requests = reqList;
+                appState.requestArchiveLog = archList;
+                try { localStorage.setItem('gp_portal_v6', JSON.stringify(appState)); } catch (e) {}
+
+                await Promise.all([
+                    fetch(`${dbUrl}/grampanchayatPortal/requests.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(reqList)
+                    }),
+                    fetch(`${dbUrl}/grampanchayatPortal/requestArchiveLog.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(archList)
+                    })
+                ]);
+            } catch (err) {
+                console.warn('Safe citizen Firebase sync fallback:', err);
+            }
+        }
+
+        function submitCitizenRequest(kind) {
+            const todayStr = getLiveMarathiDateTime();
+            if (kind === 'अर्ज') {
+                const name = document.getElementById('srvApplicantName').value.trim();
+                const phone = getRawPhoneDigits('srvApplicantPhone');
+                const aadhaar = marathiDigitsToAscii(document.getElementById('srvApplicantAadhaar').value.trim()).replace(/\D/g, '');
+                const detail = document.getElementById('srvApplicantAddr').value.trim();
+                const attachment = (document.getElementById('srvAttachmentUrl')?.value || '').trim();
+                const aadhaarDoc = (document.getElementById('srvAadhaarDocUrl')?.value || '').trim();
+
+                if (!name || !isValidIndianMobile(phone) || !isValidAadhaarNumber(aadhaar) || !attachment || !aadhaarDoc) {
+                    showToast('कृपया सर्व अनिवार्य माहिती, आधार क्रमांक व दोन्ही कागदपत्रे अपलोड करा.');
+                    return;
+                }
+                if (!checkAntiSpamCooldown()) return;
+
+                const newId = generateNextTrackingId('C');
+                const chosenCert = customDropdownValues['ddServiceType'];
+                const certMeta = RTS_CERTIFICATES_DATA[chosenCert];
+                const metaNote = certMeta ? ` (कालमर्यादा: ${certMeta.timeline}, निर्धारित शुल्क: ${certMeta.fee})` : '';
+                const reqEntry = {
+                    trackingId: newId,
+                    date: todayStr,
+                    createdAt: Date.now(),
+                    resolvedAt: null,
+                    type: 'अर्ज',
+                    subject: chosenCert,
+                    name, phone, aadhaar,
+                    detail: (detail || 'ऑनलाइन अर्ज') + metaNote,
+                    attachment,
+                    aadhaarDoc,
+                    status: 'प्रलंबित',
+                    actionNote: 'अर्ज प्राप्त झाला असून पडताळणीसाठी संबंधित कर्मचाऱ्यांकडे वर्ग केला आहे.',
+                    actionProof: ''
+                };
+                if (!Array.isArray(appState.requests)) appState.requests = []; appState.requests.unshift(reqEntry);
+                syncArchiveRecord(reqEntry);
+                lastReceiptPayload = reqEntry;
+                lastGeneratedTrackingId = newId;
+                try {
+                    localStorage.setItem('gp_last_submit_ts', String(Date.now()));
+                    localStorage.setItem('gp_last_tracking_id', newId);
+                } catch (e) {}
+
+                document.getElementById('srvApplicantName').value = '';
+                setMaskedPhoneValue('srvApplicantPhone', '');
+                document.getElementById('srvApplicantAadhaar').value = '';
+                document.getElementById('srvApplicantAddr').value = '';
+                if (document.getElementById('srvAttachmentUrl')) document.getElementById('srvAttachmentUrl').value = '';
+                updateCitizenFileBadge('srvAttachmentUrl', 'कोणतीही फाईल निवडलेली नाही', '');
+                if (document.getElementById('srvAadhaarDocUrl')) document.getElementById('srvAadhaarDocUrl').value = '';
+                updateCitizenFileBadge('srvAadhaarDocUrl', 'कोणतीही फाईल निवडलेली नाही', '');
+            } else {
+                const hp = (document.getElementById('cmpWebsiteHp')?.value || '').trim();
+                if (hp) return;
+
+                const name = document.getElementById('cmpName').value.trim();
+                const phone = getRawPhoneDigits('cmpPhone');
+                const aadhaar = marathiDigitsToAscii(document.getElementById('cmpAadhaar').value.trim()).replace(/\D/g, '');
+                const detail = document.getElementById('cmpDetails').value.trim();
+                const attachment = (document.getElementById('cmpAttachmentUrl')?.value || '').trim();
+                const aadhaarDoc = (document.getElementById('cmpAadhaarDocUrl')?.value || '').trim();
+                const captchaAns = Number(marathiDigitsToAscii(document.getElementById('cmpCaptchaInput')?.value || '').replace(/\D/g, ''));
+                const consentOk = document.getElementById('cmpPrivacyConsent')?.checked;
+
+                if (!name || name.length < 3) { showToast('कृपया तक्रारदाराचे पूर्ण नाव भरा.'); return; }
+                if (!isValidIndianMobile(phone)) { showToast('कृपया वैध १०-अंकी मोबाईल क्रमांक टाका.'); return; }
+                if (!isValidAadhaarNumber(aadhaar)) { showToast('कृपया वैध १२-अंकी आधार क्रमांक टाका.'); return; }
+                if (!detail || detail.length < 5) { showToast('कृपया तक्रारीचा सविस्तर तपशील भरा.'); return; }
+                if (!attachment) { showToast('कृपया समस्येचा फोटो किंवा लिखित तक्रार अर्ज अपलोड करणे अनिवार्य आहे.'); return; }
+                if (!aadhaarDoc) { showToast('कृपया तक्रारदाराचा आधार कार्ड फोटो / PDF अपलोड करणे अनिवार्य आहे.'); return; }
+                if (captchaAns !== cmpCaptchaAnswer) {
+                    showToast('स्पॅम सुरक्षा पडताळणी (गणिती उत्तर) चुकीचे आहे. कृपया बरोबर उत्तर टाका.');
+                    refreshFormCaptcha('cmp');
+                    return;
+                }
+                if (!consentOk) {
+                    showToast('कृपया गोपनीयता व माहिती संरक्षण संमती बॉक्सवर टिक करा.');
+                    return;
+                }
+                if (!checkAntiSpamCooldown()) return;
+
+                const newId = generateNextTrackingId('T');
+                const cmpEntry = {
+                    trackingId: newId,
+                    date: todayStr,
+                    createdAt: Date.now(),
+                    resolvedAt: null,
+                    type: 'तक्रार',
+                    subject: customDropdownValues['ddComplaintDept'],
+                    name, phone, aadhaar, detail,
+                    attachment,
+                    aadhaarDoc,
+                    status: 'प्रलंबित',
+                    actionNote: 'तक्रार नोंदवली गेली असून ग्रामपंचायत प्रशासनाकडून पाहणी सुरू आहे.',
+                    actionProof: ''
+                };
+                if (!Array.isArray(appState.requests)) appState.requests = []; appState.requests.unshift(cmpEntry);
+                syncArchiveRecord(cmpEntry);
+                lastReceiptPayload = cmpEntry;
+                lastGeneratedTrackingId = newId;
+                try {
+                    localStorage.setItem('gp_last_submit_ts', String(Date.now()));
+                    localStorage.setItem('gp_last_tracking_id', newId);
+                } catch (e) {}
+
+                document.getElementById('cmpName').value = '';
+                setMaskedPhoneValue('cmpPhone', '');
+                document.getElementById('cmpAadhaar').value = '';
+                document.getElementById('cmpDetails').value = '';
+                if (document.getElementById('cmpAttachmentUrl')) document.getElementById('cmpAttachmentUrl').value = '';
+                updateCitizenFileBadge('cmpAttachmentUrl', 'कोणतीही फाईल निवडलेली नाही', '');
+                if (document.getElementById('cmpAadhaarDocUrl')) document.getElementById('cmpAadhaarDocUrl').value = '';
+                updateCitizenFileBadge('cmpAadhaarDocUrl', 'कोणतीही फाईल निवडलेली नाही', '');
+            }
+            if (lastReceiptPayload) saveCitizenEntrySafelyToFirebase(lastReceiptPayload);
+            closeModals();
+            if (currentCitizen) renderCitizenDashboard();
+            document.getElementById('receiptTrackingCode').textContent = lastGeneratedTrackingId;
+            const metaEl = document.getElementById('receiptSummaryMeta');
+            if (metaEl && lastReceiptPayload) {
+                metaEl.textContent = `${lastReceiptPayload.type}: ${lastReceiptPayload.subject} | अर्जदार: ${lastReceiptPayload.name} (${lastReceiptPayload.phone})`;
+            }
+            const formTitleMar = kind === 'अर्ज' ? 'तुमचा दाखला मागणी अर्ज' : 'तुमची तक्रार';
+            showToast(`✅ ${formTitleMar} यशस्वीरित्या सबमिट झाली आहे! मागोवा क्रमांक: ${lastGeneratedTrackingId}`);
+            setTimeout(() => {
+                document.getElementById('receiptModal').classList.add('active');
+            }, 450);
+        }
+
+
+        function printTokenReceiptSlip() {
+            const rec = lastReceiptPayload || {
+                trackingId: lastGeneratedTrackingId || 'GP-2026-1001',
+                type: 'अर्ज',
+                subject: '-',
+                name: '-',
+                phone: '-',
+                date: getLiveMarathiDateTime()
+            };
+            const gpName = (appState && appState.gpName) || 'ग्रामपंचायत पिंपळगाव निपाणी';
+            const gpAddr = (appState && appState.gpAddress) || 'ता. अकोले, जि. अहिल्यानगर';
+            const w = window.open('', '_blank', 'width=680,height=760');
+            if (!w) { downloadReceiptSlip('pdf'); return; }
+            w.document.write(`<!DOCTYPE html><html lang="mr"><head><meta charset="UTF-8"><title>टोकन पावती - ${rec.trackingId}</title>
+                <style>body{font-family:sans-serif;padding:28px;color:#0f172a;}.box{border:2.5px solid #1e3a8a;border-radius:12px;padding:22px;max-width:560px;margin:0 auto;}.hdr{text-align:center;border-bottom:2px solid #ea580c;padding-bottom:12px;margin-bottom:16px;}.tok{background:#fff7ed;border:2px dashed #ea580c;padding:12px;text-align:center;font-size:24px;font-weight:700;color:#c2410c;border-radius:8px;margin:14px 0;}.row{margin:8px 0;font-size:16px;}@media print{.no-print{display:none;}}</style>
+                </head><body><div class="box"><div class="hdr"><h2 style="margin:0;color:#ea580c;">${gpName}</h2><p style="margin:4px 0 0;color:#475569;">${gpAddr}</p><h3 style="margin:8px 0 0;color:#1e3a8a;">नागरिक सेवा / तक्रार टोकन पोचपावती</h3></div>
+                <div class="tok">टोकन / मागोवा क्रमांक: ${rec.trackingId}</div>
+                <div class="row"><strong>प्रकार:</strong> ${rec.type || 'अर्ज'}</div>
+                <div class="row"><strong>विषय / दाखला:</strong> ${rec.subject || '-'}</div>
+                <div class="row"><strong>अर्जदाराचे नाव:</strong> ${rec.name || '-'}</div>
+                <div class="row"><strong>मोबाईल क्रमांक:</strong> ${rec.phone || '-'}</div>
+                <div class="row"><strong>दिनांक व वेळ:</strong> ${rec.date || '-'}</div>
+                <div style="margin-top:16px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:13.5px;color:#475569;text-align:center;">अधिकृत वेबपोर्टल: https://gpnipani.online | Website Design by Anil Bhaurao Tormal</div>
+                <div class="no-print" style="text-align:center;margin-top:18px;"><button onclick="window.print()" style="padding:10px 22px;font-size:16px;background:#ea580c;color:#fff;border:none;border-radius:8px;cursor:pointer;">प्रिंट करा / Save as PDF</button></div>
+                </div></body></html>`);
+            w.document.close();
+            setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 350);
+        }
+
+        function copyReceiptTrackingCode() {
+            const code = (document.getElementById('receiptTrackingCode')?.textContent || lastGeneratedTrackingId || '').trim();
+            if (!code) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(code).then(() => showToast(`मागोवा क्रमांक (${code}) कॉपी झाला आहे!`));
+            } else {
+                showToast(`तुमचा मागोवा क्रमांक: ${code}`);
+            }
+        }
+
+        function saveReceiptToOwnWhatsApp() {
+            const rec = lastReceiptPayload || { trackingId: lastGeneratedTrackingId, type: 'अर्ज', subject: '', name: '', phone: '', date: getLiveMarathiDateTime() };
+            const digits = marathiDigitsToAscii(rec.phone || '').replace(/\D/g, '');
+            const waPhone = digits.length === 10 ? ('91' + digits) : '';
+            const portalUrl = OFFICIAL_PORTAL_URL;
+            const lines = [
+                `*ग्रामपंचायत पिंपळगाव निपाणी — पोचपावती*`,
+                `ता. अकोले, जि. अहिल्यानगर`,
+                ``,
+                `• *मागोवा क्रमांक (Tracking ID):* *${rec.trackingId}*`,
+                `• *प्रकार व विषय:* ${rec.type} — ${rec.subject}`,
+                `• *अर्जदार:* ${rec.name}`,
+                `• *नोंदणी दिनांक:* ${rec.date}`,
+                ``,
+                `स्थिती तपासण्यासाठी थेट लिंक: ${portalUrl}/?track=${encodeURIComponent(rec.trackingId || '')}`
+            ];
+            const url = waPhone
+                ? `https://wa.me/${waPhone}?text=${encodeURIComponent(lines.join('\n'))}`
+                : `https://wa.me/?text=${encodeURIComponent(lines.join('\n'))}`;
+            window.open(url, '_blank', 'noopener');
+        }
+
+        
+        // Block direct right-click / long-press save & drag on website images
+        (function protectWebsiteImagesFromDirectDownload() {
+            document.addEventListener('contextmenu', (e) => {
+                const target = e.target;
+                if (target && (target.tagName === 'IMG' || target.closest('img') || target.closest('.member-avatar'))) {
+                    e.preventDefault();
+                    return false;
+                }
+            }, { capture: true });
+
+            document.addEventListener('dragstart', (e) => {
+                const target = e.target;
+                if (target && (target.tagName === 'IMG' || target.closest('img') || target.closest('.member-avatar'))) {
+                    e.preventDefault();
+                    return false;
+                }
+            }, { capture: true });
+        })();
+
+                function downloadOfficialNoticeByIndex(idx) {
+            const n = (appState.notices || [])[idx];
+            if (!n || !n.pdf) return;
+            downloadOfficialNoticePdf(n.pdf, n.title || 'GramSabha_Notice');
+        }
+
+        // Official Notice PDF / Document Download with gpnipani.online watermark stamp when PDF-lib available
+        async function downloadOfficialNoticePdf(pdfUrl, noticeTitle) {
+            if (!pdfUrl) return;
+            const safeTitle = (noticeTitle || 'GramSabha_Notice').replace(/[^a-zA-Z0-9_-]+/g, '_');
+            const outName = `gpnipani.online_${safeTitle}.pdf`;
+            try {
+                if (typeof PDFLib !== 'undefined') {
+                    const resp = await fetch(pdfUrl);
+                    const buf = await resp.arrayBuffer();
+                    const pdfDoc = await PDFLib.PDFDocument.load(buf);
+                    const pages = pdfDoc.getPages();
+                    for (const page of pages) {
+                        const { width } = page.getSize();
+                        page.drawText('ग्रामपंचायत पिंपळगाव निपाणी | अधिकृत वेबपोर्टल: https://gpnipani.online', {
+                            x: 24,
+                            y: 16,
+                            size: 9,
+                            opacity: 0.72
+                        });
+                        page.drawText('https://gpnipani.online', {
+                            x: Math.max(24, width - 110),
+                            y: 16,
+                            size: 9,
+                            opacity: 0.72
+                        });
+                    }
+                    const bytes = await pdfDoc.save();
+                    const blob = new Blob([bytes], { type: 'application/pdf' });
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = outName;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+                    showToast('अधिकृत नोटीस PDF (gpnipani.online वॉटरमार्कसह) डाउनलोड झाली!');
+                    return;
+                }
+            } catch (e) {}
+            const a = document.createElement('a');
+            a.href = pdfUrl;
+            a.download = outName;
+            a.target = '_blank';
+            a.rel = 'noopener';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        async function downloadPhotoWithDomainStamp(imgUrl, filenamePrefix) {
+            if (!imgUrl) return;
+            const cleanPrefix = (filenamePrefix || 'GP_Pimpalgaon_Nipani').replace(/[^a-zA-Z0-9_-]+/g, '_');
+            const outName = `gpnipani.online_${cleanPrefix}_${Date.now()}.jpg`;
+            try {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                await new Promise((resolve, reject) => {
+                    img.onload = resolve;
+                    img.onerror = reject;
+                    img.src = imgUrl;
+                });
+                const canvas = document.createElement('canvas');
+                canvas.width = img.naturalWidth || img.width || 1000;
+                canvas.height = img.naturalHeight || img.height || 700;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+                const barH = Math.max(36, Math.round(canvas.height * 0.055));
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.86)';
+                ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
+                const fSize = Math.max(15, Math.round(barH * 0.46));
+                ctx.font = `bold ${fSize}px Khand, sans-serif`;
+                ctx.fillStyle = '#ffffff';
+                ctx.textBaseline = 'middle';
+                ctx.textAlign = 'left';
+                ctx.fillText('ग्रामपंचायत पिंपळगाव निपाणी | अधिकृत वेबपोर्टल: https://gpnipani.online', Math.round(barH * 0.4), canvas.height - barH / 2);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#fb923c';
+                ctx.fillText('Design by Anil Bhaurao Tormal', canvas.width - Math.round(barH * 0.4), canvas.height - barH / 2);
+
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.93);
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = outName;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast('फोटो gpnipani.online नावासह डाउनलोड झाला!');
+            } catch (e) {
+                const a = document.createElement('a');
+                a.href = imgUrl;
+                a.download = outName;
+                a.target = '_blank';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+        }
+
+
+        function buildReceiptQrDataUrl(targetUrl) {
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    const tmpDiv = document.createElement('div');
+                    tmpDiv.style.cssText = 'position:fixed;left:-9999px;top:0;';
+                    document.body.appendChild(tmpDiv);
+                    new QRCode(tmpDiv, {
+                        text: targetUrl,
+                        width: 140,
+                        height: 140,
+                        colorDark: '#0f172a',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                    const qrCanvas = tmpDiv.querySelector('canvas');
+                    const qrImg = tmpDiv.querySelector('img');
+                    let out = '';
+                    if (qrCanvas) {
+                        out = qrCanvas.toDataURL('image/png');
+                    } else if (qrImg && qrImg.src) {
+                        out = qrImg.src;
+                    }
+                    document.body.removeChild(tmpDiv);
+                    if (out) return out;
+                }
+            } catch (e) {}
+
+            // Deterministic offline QR-style verification matrix fallback
+            const size = 25;
+            const scale = 5;
+            const c = document.createElement('canvas');
+            c.width = size * scale;
+            c.height = size * scale;
+            const ctx = c.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, c.width, c.height);
+            ctx.fillStyle = '#0f172a';
+
+            const drawFinder = (ox, oy) => {
+                ctx.fillRect(ox * scale, oy * scale, 7 * scale, 7 * scale);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect((ox + 1) * scale, (oy + 1) * scale, 5 * scale, 5 * scale);
+                ctx.fillStyle = '#0f172a';
+                ctx.fillRect((ox + 2) * scale, (oy + 2) * scale, 3 * scale, 3 * scale);
+            };
+            drawFinder(0, 0);
+            drawFinder(size - 7, 0);
+            drawFinder(0, size - 7);
+
+            let hash = 2166136261;
+            for (let i = 0; i < targetUrl.length; i++) {
+                hash ^= targetUrl.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            for (let y = 0; y < size; y++) {
+                for (let x = 0; x < size; x++) {
+                    const inTopLeft = x < 8 && y < 8;
+                    const inTopRight = x >= size - 8 && y < 8;
+                    const inBotLeft = x < 8 && y >= size - 8;
+                    if (inTopLeft || inTopRight || inBotLeft) continue;
+                    const bit = ((hash >>> ((x + y) % 24)) ^ (x * 7 + y * 13 + targetUrl.length)) & 1;
+                    if (bit) ctx.fillRect(x * scale, y * scale, scale, scale);
+                }
+            }
+            return c.toDataURL('image/png');
+        }
+
+        function downloadCitizenReceiptSlip(formatType) {
+            const fmt = (formatType || 'jpg').toLowerCase() === 'pdf' ? 'pdf' : 'jpg';
+            const rec = lastReceiptPayload || { trackingId: lastGeneratedTrackingId, type: 'अर्ज', subject: '-', name: '-', phone: '-', date: getLiveMarathiDateTime() };
+            const trackLink = `${OFFICIAL_PORTAL_URL}/?track=${encodeURIComponent(rec.trackingId || '')}`;
+            const qrDataUrl = buildReceiptQrDataUrl(trackLink);
+            const slip = document.createElement('div');
+            slip.style.cssText = 'position:fixed;left:-9999px;top:0;width:720px;background:#ffffff;color:#0f172a;padding:28px;border:3px solid #1e3a8a;font-family:"Noto Sans Devanagari",sans-serif;font-weight:700;letter-spacing:0;line-height:1.5;';
+            slip.innerHTML = `
+                <div style="background:#1e3a8a;color:#fff;padding:14px 18px;border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                    <div>
+                        <div style="font-size:24px;"><strong>ग्रामपंचायत कार्यालय, पिंपळगाव निपाणी</strong></div>
+                        <div style="font-size:15px;">ता. अकोले, जि. अहिल्यानगर (महाराष्ट्र) - ४२२६०५ | अधिकृत ऑनलाइन पोचपावती</div>
+                    </div>
+                    <div style="background:rgba(255,255,255,0.16);padding:6px 12px;border-radius:8px;font-size:14.5px;white-space:nowrap;display:inline-flex;align-items:center;">
+                        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-2px; margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg><strong>https://gpnipani.online</strong>
+                    </div>
+                </div>
+                <div style="background:#fff7ed;border:2px dashed #ea580c;padding:14px 16px;border-radius:10px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;gap:16px;">
+                    <div style="text-align:left;flex:1;">
+                        <div style="font-size:15px;color:#475569;font-family:'Poppins',sans-serif;">मागोवा क्रमांक (Tracking ID)</div>
+                        <div style="font-size:30px;color:#ea580c;line-height:1.2;font-family:'Poppins',sans-serif;"><strong>${rec.trackingId}</strong></div>
+                        <div style="font-size:13.5px;color:#1e3a8a;margin-top:6px;letter-spacing:0;word-spacing:0;">
+                            <strong>थेट पडताळणी लिंक:</strong>
+                            <div style="font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:13px;letter-spacing:0;word-spacing:0;margin-top:2px;color:#1e3a8a;white-space:nowrap;">${trackLink}</div>
+                        </div>
+                        <div style="font-size:13px;color:#475569;margin-top:4px;">QR कोड स्कॅन करून किंवा वरील लिंक उघडून अर्जाची सद्यस्थिती पहा.</div>
+                    </div>
+                    <div style="background:#ffffff;padding:8px;border-radius:10px;border:1.5px solid #cbd5e1;text-align:center;flex-shrink:0;">
+                        <img src="${qrDataUrl}" alt="QR Code" style="width:112px;height:112px;display:block;">
+                        <div style="font-size:11.5px;color:#334155;margin-top:3px;"><strong>स्कॅन करा</strong></div>
+                    </div>
+                </div>
+                <div style="font-size:18px;line-height:1.7;margin-bottom:18px;">
+                    <div><strong>नोंदणी दिनांक:</strong> ${rec.date}</div>
+                    <div><strong>प्रकार व विषय:</strong> ${rec.type} — ${rec.subject}</div>
+                    <div><strong>अर्जदाराचे नाव:</strong> ${rec.name}</div>
+                    <div><strong>मोबाईल क्रमांक:</strong> ${rec.phone}</div>
+                    <div><strong>सद्यस्थिती:</strong> प्रलंबित (कार्यालयीन तपासणी सुरू)</div>
+                </div>
+                <div style="border-top:1.5px solid #cbd5e1;padding-top:10px;font-size:14.5px;color:#475569;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <span style="display:inline-flex;align-items:center;">अधिकृत वेबपोर्टल: <strong style="color:#1e3a8a;display:inline-flex;align-items:center;margin-left:4px;"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" style="display:inline-block; vertical-align:-2px; margin-right:4px;"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>https://gpnipani.online</strong></span>
+                    <span>Website Design by Anil Bhaurao Tormal</span>
+                </div>
+                <div style="margin-top:10px;padding:8px 10px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;font-size:12.5px;color:#334155;line-height:1.45;text-align:center;">
+                    <strong>कायदेशीर सूचना:</strong> ही पोचपावती संगणक प्रणालीद्वारे (Computer Generated) तयार केलेली असून केवळ अर्ज / तक्रार नोंदणीच्या संदर्भासाठी आहे; यासाठी प्रत्यक्ष स्वाक्षरी किंवा शिक्क्याची आवश्यकता नाही. अधिकृत मूळ दाखला व अंतिम कार्यवाहीसाठी ग्रामपंचायत कार्यालयाची पडताळणी व नियम बंधनकारक राहतील.
+                </div>
+            `;
+            document.body.appendChild(slip);
+
+            const cleanup = () => {
+                if (slip && slip.parentNode) slip.parentNode.removeChild(slip);
+            };
+
+            if (typeof html2canvas === 'undefined') {
+                cleanup();
+                return;
+            }
+
+            html2canvas(slip, { scale: 2, backgroundColor: '#ffffff' }).then(async (canvas) => {
+                if (fmt === 'jpg') {
+                    const a = document.createElement('a');
+                    a.download = `gpnipani.online_Pochpavati_${rec.trackingId}.jpg`;
+                    a.href = canvas.toDataURL('image/jpeg', 0.94);
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    cleanup();
+                    showToast('पोचपावती JPG स्वरूपात डाउनलोड झाली आहे!');
+                    return;
+                }
+
+                // PDF export using PDFLib if loaded
+                try {
+                    if (typeof PDFLib !== 'undefined') {
+                        const jpgDataUrl = canvas.toDataURL('image/jpeg', 0.94);
+                        const base64 = jpgDataUrl.split(',')[1];
+                        const binaryStr = atob(base64);
+                        const bytes = new Uint8Array(binaryStr.length);
+                        for (let i = 0; i < binaryStr.length; i++) {
+                            bytes[i] = binaryStr.charCodeAt(i);
+                        }
+                        const pdfDoc = await PDFLib.PDFDocument.create();
+                        const jpgImg = await pdfDoc.embedJpg(bytes);
+                        const pageW = 595.28;
+                        const pageH = 841.89;
+                        const page = pdfDoc.addPage([pageW, pageH]);
+                        const margin = 36;
+                        const maxW = pageW - margin * 2;
+                        const maxH = pageH - margin * 2;
+                        const scale = Math.min(maxW / jpgImg.width, maxH / jpgImg.height);
+                        const drawW = jpgImg.width * scale;
+                        const drawH = jpgImg.height * scale;
+                        page.drawImage(jpgImg, {
+                            x: (pageW - drawW) / 2,
+                            y: pageH - margin - drawH,
+                            width: drawW,
+                            height: drawH
+                        });
+                        const pdfBytes = await pdfDoc.save();
+                        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+                        const blobUrl = URL.createObjectURL(blob);
+                        const a = document.createElement('a');
+                        a.href = blobUrl;
+                        a.download = `gpnipani.online_Pochpavati_${rec.trackingId}.pdf`;
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                        setTimeout(() => URL.revokeObjectURL(blobUrl), 2500);
+                        cleanup();
+                        showToast('पोचपावती PDF स्वरूपात डाउनलोड झाली आहे!');
+                        return;
+                    }
+                } catch (e) {}
+
+                // Fallback to JPG if PDFLib unavailable
+                const a = document.createElement('a');
+                a.download = `gpnipani.online_Pochpavati_${rec.trackingId}.jpg`;
+                a.href = canvas.toDataURL('image/jpeg', 0.94);
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                cleanup();
+                showToast('पोचपावती डाउनलोड झाली आहे!');
+            }).catch(() => {
+                cleanup();
+            });
+        }
+
+        function useSavedLastTrackCode() {
+            const code = (document.getElementById('savedLastTrackText')?.textContent || '').trim();
+            if (!code) return;
+            document.getElementById('trackQueryInput').value = code;
+            searchTrackingStatus();
+        }
+
+        function openTrackModal() {
+            document.getElementById('trackQueryInput').value = '';
+            document.getElementById('trackResultsContainer').innerHTML = '';
+            let savedCode = lastGeneratedTrackingId;
+            try {
+                if (!savedCode) savedCode = localStorage.getItem('gp_last_tracking_id') || '';
+            } catch (e) {}
+            const banner = document.getElementById('savedLastTrackBanner');
+            const textEl = document.getElementById('savedLastTrackText');
+            if (banner && textEl && savedCode) {
+                textEl.textContent = savedCode;
+                banner.style.display = 'flex';
+            } else if (banner) {
+                banner.style.display = 'none';
+            }
+            document.getElementById('trackStatusModal').classList.add('active');
+        }
+
+        function openTrackModalWithCode() {
+            openTrackModal();
+            document.getElementById('trackQueryInput').value = lastGeneratedTrackingId;
+            searchTrackingStatus();
+        }
+
+                function renderSingleDocFrame(docUrl, docLabel) {
+            const safeUrl = String(docUrl || '').trim();
+            if (!safeUrl) return '';
+            const isPdf = /^data:application\/pdf/i.test(safeUrl) || /\.pdf(\?|#|$)/i.test(safeUrl);
+            const mediaHtml = isPdf
+                ? `<iframe src="${safeUrl}" style="width:100%; height:340px; border:none; border-radius:6px;"></iframe>`
+                : `<img src="${safeUrl}" alt="${docLabel}" style="max-width:100%; max-height:340px; object-fit:contain; border-radius:6px; filter:none !important;">`;
+            return `
+                <div style="border:1.5px solid var(--border-color); border-radius:10px; padding:10px; background:var(--bg-card); margin-bottom:10px; text-align:center;">
+                    <div style="font-size:15px; color:var(--secondary); margin-bottom:6px; text-align:left;"><strong>${docLabel}</strong></div>
+                    ${mediaHtml}
+                </div>
+            `;
+        }
+
+        function toggleCitizenAttachmentPreview(boxId, attUrl, aadhaarDocUrl) {
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            if (box.style.display === 'block') {
+                box.style.display = 'none';
+                box.innerHTML = '';
+                return;
+            }
+            const parts = [];
+            if (attUrl && String(attUrl).trim()) {
+                parts.push(renderSingleDocFrame(attUrl, '१) अर्ज / तक्रार कागदपत्र किंवा फोटो'));
+            }
+            if (aadhaarDocUrl && String(aadhaarDocUrl).trim()) {
+                parts.push(renderSingleDocFrame(aadhaarDocUrl, '२) आधार कार्ड कागदपत्र / फोटो'));
+            }
+            if (!parts.length) return;
+            box.style.display = 'block';
+            box.innerHTML = parts.join('');
+        }
+
+        function renderRequestTimelineCard(item) {
+            const statusClass = item.status === 'पूर्ण झाले' ? 'status-done' : (item.status === 'काम सुरू' ? 'status-progress' : 'status-pending');
+            return `
+                <div style="background:var(--bg-subtle); padding:15px; border-radius:12px; margin-bottom:12px; border-left:5px solid var(--primary);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                        <div>
+                            <span class="badge" style="margin:0;">${item.trackingId}</span>
+                            <span class="badge" style="margin:0 0 0 6px;">${item.type}: ${item.subject}</span>
+                        </div>
+                        <span class="status-pill ${statusClass}">${item.status}</span>
+                    </div>
+                    <div style="font-size:18px; color:var(--text-main);">${item.name} <span style="font-size:15px; color:var(--text-muted);">(${item.date || 'नोंदणीकृत'})</span></div>
+                    <div style="font-size:16px; color:var(--text-muted); margin-bottom:8px;">तपशील: ${item.detail}</div>
+                    ${(item.attachment || item.aadhaarDoc) ? `<div style="margin-bottom:8px;"><a href="javascript:void(0)" style="font-size:15.5px; color:var(--primary); text-decoration:underline; font-weight:700;" onclick="toggleCitizenAttachmentPreview('citAttBox_${item.trackingId || 'idx'}', '${(item.attachment || '').replace(/'/g, "&#39;")}', '${(item.aadhaarDoc || '').replace(/'/g, "&#39;")}')">नागरिकाने जोडलेले कागदपत्र / फोटो पहा</a><div id="citAttBox_${item.trackingId || 'idx'}" style="display:none; margin-top:8px;"></div></div>` : ''}
+                    <div style="background:var(--bg-card); padding:10px 12px; border-radius:8px; border:1px solid var(--border-color);">
+                        <div style="font-size:15px; color:var(--secondary);">ग्रामपंचायत कार्यवाही शेरा (Action Taken):</div>
+                        <div style="font-size:16px; color:var(--text-main);">${item.actionNote || 'कार्यवाही प्रक्रियेत आहे.'}</div>
+                        ${item.actionProof ? `<div style="margin-top:6px;"><a href="${item.actionProof}" target="_blank" rel="noopener" class="btn btn-primary" style="padding:5px 12px; font-size:15px;">तयार दाखला / कार्यवाही पुरावा पहा</a><div style="font-size:14.5px; color:#9a3412; margin-top:5px;">टीप: मूळ प्रमाणित प्रत किंवा अधिकृत स्वाक्षरी व शिक्क्यासह दस्तऐवज हवा असल्यास कृपया ग्रामपंचायत कार्यालयाशी संपर्क साधावा.</div></div>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function searchTrackingStatus() {
+            const q = document.getElementById('trackQueryInput').value.trim().toLowerCase();
+            const out = document.getElementById('trackResultsContainer');
+            if (!q) {
+                out.innerHTML = `<p style="color:#dc2626;">कृपया टोकन क्रमांक (उदा. GP-2026-C-1001) किंवा मोबाईल क्रमांक टाका.</p>`;
+                return;
+            }
+            const matches = appState.requests.filter(r =>
+                (r.trackingId && r.trackingId.toLowerCase() === q) ||
+                (r.phone && r.phone.trim() === q)
+            );
+            if (!matches.length) {
+                out.innerHTML = `<p style="color:#dc2626; background:var(--bg-subtle); padding:12px; border-radius:8px;">या क्रमांकाशी संबंधित कोणताही अर्ज किंवा तक्रार आढळली नाही. कृपया क्रमांक तपासून पुन्हा प्रयत्न करा.</p>`;
+                return;
+            }
+            out.innerHTML = matches.map(renderRequestTimelineCard).join('');
+        }
+
+        // 4-Tier Role-Based Login (Citizen, Operator, Gramsevak, Master Developer)
+        
+
         function updateNavLoginButton() {
             const lbl = document.getElementById('navLoginLabel');
             if (!lbl) return;
