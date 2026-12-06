@@ -535,6 +535,20 @@
 
         <div id="bmPublicWorkspace" style="display:none;">
             
+        <!-- Smart Prompt Banner Generator Box -->
+        <div class="bm-controls-card" style="border:2px solid var(--primary); background:var(--bg-subtle); margin-bottom:16px;">
+            <label style="display:block; margin-bottom:6px; color:var(--primary); font-size:17px;">प्रॉम्प्टवरून बॅनर तयार करा (Smart Banner Prompt)</label>
+            <p style="font-size:14px; color:var(--text-muted); margin-bottom:10px;">तुम्हाला हवा असलेला बॅनर मजकूर, कार्यक्रम, सूचना किंवा शुभेच्छा येथे लिहा — बॅनरची रचना, रंग व मजकूर आपोआप तयार होईल.</p>
+            <textarea class="form-control" rows="2" id="bmSmartPromptInput" placeholder="उदा. ग्रामसभा सूचना — रविवार सकाळी १० वाजता, स्थळ ग्रामपंचायत कार्यालय पिंपळगाव निपाणी" style="margin-bottom:10px;"></textarea>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn btn-primary" style="padding:7px 14px; font-size:14.5px;" onclick="applySmartBannerPrompt()">प्रॉम्प्टवरून बॅनर बनवा</button>
+                <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:13.5px;" onclick="fillSampleBannerPrompt('gramsabha')">उदा. ग्रामसभा</button>
+                <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:13.5px;" onclick="fillSampleBannerPrompt('camp')">उदा. शिबिर</button>
+                <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:13.5px;" onclick="fillSampleBannerPrompt('tax')">उदा. कर भरणा</button>
+                <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:13.5px;" onclick="fillSampleBannerPrompt('jayanti')">उदा. अभिवादन</button>
+            </div>
+        </div>
+
 <div class="bm-studio-grid">
     <!-- Left: Controls -->
     <div class="bm-controls-card">
@@ -1408,6 +1422,78 @@ function closeAllBannerDropdowns() {
                 ctx.restore();
             }
             ctx.restore();
+        }
+
+                function fillSampleBannerPrompt(kind) {
+            const inp = document.getElementById('bmSmartPromptInput');
+            if (!inp) return;
+            const samples = {
+                gramsabha: 'ग्रामसभा सूचना — रविवार सकाळी १०:३० वाजता, स्थळ ग्रामपंचायत कार्यालय पिंपळगाव निपाणी. सर्व ग्रामस्थांनी उपस्थित राहावे.',
+                camp: 'आरोग्य तपासणी व लसीकरण शिबिर — सोमवार सकाळी ९:०० ते दुपारी २:००, स्थळ प्राथमिक शाळा पिंपळगाव निपाणी.',
+                tax: 'घरपट्टी व पाणीपट्टी कर भरणा आवाहन — ग्रामपंचायत पिंपळगाव निपाणी. वेळेत कर भरून गावाच्या विकासात हातभार लावा.',
+                jayanti: 'पुण्यश्लोक अहिल्यादेवी होळकर यांना जयंतीनिमित्त विनम्र अभिवादन! त्यांच्या कार्यातून प्रेरणा घेऊया.'
+            };
+            inp.value = samples[kind] || samples.gramsabha;
+            applySmartBannerPrompt();
+        }
+
+        function applySmartBannerPrompt() {
+            const raw = (document.getElementById('bmSmartPromptInput')?.value || '').trim();
+            if (!raw) {
+                showToast('कृपया प्रॉम्प्ट बॉक्समध्ये बॅनरसाठी मजकूर लिहा.');
+                return;
+            }
+            let tpl = 'custom';
+            let bgPreset = 'saffron-rays';
+            let intro = 'ग्रामपंचायत पिंपळगाव निपाणी';
+            let greeting = 'महत्त्वाची माहिती व आवाहन';
+
+            if (raw.includes('ग्रामसभा') || raw.includes('सभा')) {
+                tpl = 'gramsabha';
+                bgPreset = 'royal-gold';
+                intro = 'ग्रामपंचायत पिंपळगाव निपाणी — अधिकृत सूचना';
+                greeting = 'मासिक / विशेष ग्रामसभा आयोजन';
+            } else if (raw.includes('शिबिर') || raw.includes('आरोग्य') || raw.includes('लसीकरण') || raw.includes('पाणी') || raw.includes('कर')) {
+                tpl = 'development';
+                bgPreset = 'emerald-vil';
+                intro = 'ग्रामपंचायत पिंपळगाव निपाणी — जनहित सूचना';
+                greeting = 'नागरिकांसाठी महत्त्वाची माहिती';
+            } else if (raw.includes('पुण्यतिथी') || raw.includes('स्मृतिदिन')) {
+                tpl = 'punyatithi';
+                bgPreset = 'pink-glow';
+                intro = 'विनम्र श्रद्धांजली व स्मरण';
+                greeting = 'स्मृतिदिनी विनम्र अभिवादन!';
+            } else if (raw.includes('जयंती') || raw.includes('अभिवादन')) {
+                tpl = 'jayanti';
+                bgPreset = 'saffron-rays';
+                intro = 'महान विचारांना व कार्यास वंदन';
+                greeting = 'जयंतीनिमित्त विनम्र अभिवादन!';
+            } else if (raw.includes('वाढदिवस') || raw.includes('शुभेच्छा') || raw.includes('सण') || raw.includes('उत्सव')) {
+                tpl = 'festival';
+                bgPreset = 'crimson-fest';
+                intro = 'हार्दिक शुभेच्छा व मंगलमय सण';
+                greeting = 'सर्वांना मनःपूर्वक शुभेच्छा!';
+            }
+
+            const parts = raw.split(/[-–—:|]/).map(s => s.trim()).filter(Boolean);
+            const mainTitle = parts[0] || raw;
+            const bodyText = parts.length > 1 ? parts.slice(1).join(' | ') : raw;
+
+            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+            setVal('bmTemplateType', tpl);
+            setVal('bmTopBadge', intro);
+            setVal('bmMainTitle', mainTitle);
+            setVal('bmSubGreeting', greeting);
+            setVal('bmBodyText', bodyText);
+            setVal('bmBgPreset', bgPreset);
+
+            if (typeof applyPresetColorsToPickers === 'function') {
+                applyPresetColorsToPickers(bgPreset);
+            }
+            if (typeof renderGpBannerCanvas === 'function') {
+                renderGpBannerCanvas();
+            }
+            showToast('प्रॉम्प्टनुसार बॅनर तयार केला आहे!');
         }
 
         function renderGpBannerCanvas() {
