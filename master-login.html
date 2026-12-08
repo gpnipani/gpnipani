@@ -3667,7 +3667,7 @@
                         <input type="hidden" id="srvAadhaarDocUrl" value="">
                         <div id="srvAadhaarDocNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
                         <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
-                            <span>कागदपत्र निवडा (Private)</span>
+                            <span>कागदपत्र निवडा</span>
                             <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePrivateDocUpload(this, 'srvAadhaarDocUrl')">
                         </label>
                     </div>
@@ -3683,7 +3683,7 @@
                 <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; font-size: 15px; color: #1e3a8a; line-height: 1.45;">
                     <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:#0f172a; font-size:15.5px;">
                         <input type="checkbox" id="srvPrivacyConsent" style="width:18px; height:18px; margin-top:3px; accent-color:var(--primary);">
-                        <span>मी वरील अटी वाचल्या असून माझी माहिती व आधार कागदपत्रे शासकीय कार्यवाहीसाठी वापरण्यास संमती देत आहे. <span style="color:#dc2626;">*</span></span>
+                        <span>मी वरील माहिती व अटी वाचल्या असून माझी माहिती शासकीय कार्यवाहीसाठी वापरण्यास संमती देत आहे. <span style="color:#dc2626;">*</span></span>
                     </label>
                 </div>
 
@@ -3718,7 +3718,7 @@
                 <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-left:5px solid #d97706; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:15px; color:#78350f; line-height:1.45;">
                     <strong>कायदेशीर व गोपनीयता सूचना:</strong> सादर केलेला अर्ज, तक्रार किंवा चौकशी फॉर्म आवश्यक कागदपत्रांसह योग्य फॉरमॅटमध्ये असणे अनिवार्य आहे; माहिती अपूर्ण किंवा चुकीची आढळल्यास तो नाकारण्याचे पूर्ण अधिकार ग्रामपंचायतीकडे राहतील. तुमची वैयक्तिक माहिती व कागदपत्रे केवळ अधिकृत शासकीय कार्यवाहीसाठी गोपनीयरीत्या वापरली जातील.
                 </div>
-            <div class="form-group">
+                <div class="form-group">
                 <label>चौकशीचा विभाग निवडा</label>
                 <div class="inweb-select" id="ddInquiryCategory"></div>
             </div>
@@ -3743,7 +3743,7 @@
                 <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-left:5px solid #d97706; border-radius:10px; padding:10px 14px; margin-bottom:14px; font-size:15px; color:#78350f; line-height:1.45;">
                     <strong>कायदेशीर व गोपनीयता सूचना:</strong> सादर केलेला अर्ज, तक्रार किंवा चौकशी फॉर्म आवश्यक कागदपत्रांसह योग्य फॉरमॅटमध्ये असणे अनिवार्य आहे; माहिती अपूर्ण किंवा चुकीची आढळल्यास तो नाकारण्याचे पूर्ण अधिकार ग्रामपंचायतीकडे राहतील. तुमची वैयक्तिक माहिती व कागदपत्रे केवळ अधिकृत शासकीय कार्यवाहीसाठी गोपनीयरीत्या वापरली जातील.
                 </div>
-            <div class="form-group">
+                <div class="form-group">
                 <label>तक्रारीचा विभाग निवडा <span style="color:#dc2626;">*</span></label>
                 <div class="inweb-select" id="ddComplaintDept"></div>
             </div>
@@ -3775,14 +3775,13 @@
             <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
                 <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी <span style="color:#dc2626;">*</span></label>
                 <div id="cmpTurnstileBox" style="min-height:36px;"></div>
-                <div id="cmpAppCheckBadge" style="font-size:14px; color:#15803d;">स्वयंचलित सुरक्षा पडताळणी (Firebase App Check + Rate Limit) सक्रिय आहे.</div>
-            </div>
+                </div>
 
             <!-- Legal Privacy & Data Protection Disclaimer -->
             <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; font-size: 15px; color: #1e3a8a; line-height: 1.45;">
                 <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:#0f172a; font-size:15.5px;">
                     <input type="checkbox" id="cmpPrivacyConsent" style="width:18px; height:18px; margin-top:3px; accent-color:var(--primary);">
-                    <span>मी वरील गोपनीयता सूचना वाचली असून माझी माहिती व आधार कागदपत्रे तक्रार निवारणासाठी वापरण्यास संमती देत आहे. <span style="color:#dc2626;">*</span></span>
+                    <span>मी वरील माहिती व अटी वाचल्या असून माझी माहिती तक्रार निवारणासाठी वापरण्यास संमती देत आहे. <span style="color:#dc2626;">*</span></span>
                 </label>
             </div>
 
