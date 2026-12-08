@@ -3640,7 +3640,7 @@
                     <div class="form-group"><label>मोबाईल क्रमांक (१० अंकी) <span style="color:#dc2626;">*</span></label><input type="text" inputmode="numeric" maxlength="10" class="form-control" id="srvApplicantPhone" placeholder="उदा. 9822XXXXXX" oninput="handleMaskedPhoneInput(this)"></div>
                 </div>
                 <div class="grid-2">
-                    <div class="form-group"><label>आधार क्रमांकाचे शेवटचे ४ अंक (DPDP नियमानुसार) <span style="color:#dc2626;">*</span></label><input type="text" inputmode="numeric" maxlength="4" class="form-control" id="srvApplicantAadhaar" placeholder="उदा. 4829 (फक्त शेवटचे ४ अंक)" oninput="this.value=marathiDigitsToAscii(this.value).replace(/\D/g,'').slice(0,4)"></div>
+                    <div class="form-group"><label>आधार क्रमांकाचे शेवटचे ४ अंक <span style="color:#dc2626;">*</span></label><input type="text" inputmode="numeric" maxlength="4" class="form-control" id="srvApplicantAadhaar" placeholder="उदा. 4829 (फक्त शेवटचे ४ अंक)" oninput="this.value=marathiDigitsToAscii(this.value).replace(/\D/g,'').slice(0,4)"></div>
                     <div class="form-group"><label>प्रभाग / पत्ता <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="srvApplicantAddr" placeholder="प्रभाग क्रमांक व घर नंबर"></div>
                 </div>
 
@@ -3662,7 +3662,7 @@
                 </div>
 
                 <div class="form-group">
-                    <label>२) ओळख पडताळणी कागदपत्र (Masked आधार / रेशन कार्ड — Private Encrypted Storage) <span style="color:#dc2626;">*</span></label>
+                    <label>२) ओळख पडताळणी कागदपत्र <span style="color:#dc2626;">*</span></label>
                     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                         <input type="hidden" id="srvAadhaarDocUrl" value="">
                         <div id="srvAadhaarDocNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
@@ -3671,14 +3671,12 @@
                             <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePrivateDocUpload(this, 'srvAadhaarDocUrl')">
                         </label>
                     </div>
-                    <div style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">DPDP Act 2023 नुसार पूर्ण १२-अंकी आधार क्रमांक साठवला जात नाही; फक्त शेवटचे ४ अंक व खाजगी (Authenticated) कागदपत्र जतन होते.</div>
                 </div>
 
                 <!-- Anti-Spam Verification: Firebase App Check / Cloudflare Turnstile -->
                 <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
-                    <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी (App Check / Turnstile Verified) <span style="color:#dc2626;">*</span></label>
+                    <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी <span style="color:#dc2626;">*</span></label>
                     <div id="srvTurnstileBox" style="min-height:36px;"></div>
-                    <div id="srvAppCheckBadge" style="font-size:14px; color:#15803d;">स्वयंचलित सुरक्षा पडताळणी (Firebase App Check + Rate Limit) सक्रिय आहे.</div>
                 </div>
 
                 <!-- Legal Privacy & Data Protection Disclaimer -->
@@ -3773,13 +3771,9 @@
                 </div>
             </div>
 
-            <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:9px; padding:8px 12px; margin-bottom:12px; font-size:14px; color:#166534;">
-                DPDP Act 2023 च्या "कमीत कमी माहिती" तत्त्वानुसार तक्रार नोंदणीसाठी आधार क्रमांक किंवा आधार प्रत आवश्यक नाही.
-            </div>
-
             <!-- Anti-Spam Verification: Firebase App Check / Cloudflare Turnstile -->
             <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
-                <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी (App Check / Turnstile Verified) <span style="color:#dc2626;">*</span></label>
+                <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी <span style="color:#dc2626;">*</span></label>
                 <div id="cmpTurnstileBox" style="min-height:36px;"></div>
                 <div id="cmpAppCheckBadge" style="font-size:14px; color:#15803d;">स्वयंचलित सुरक्षा पडताळणी (Firebase App Check + Rate Limit) सक्रिय आहे.</div>
             </div>
