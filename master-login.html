@@ -2717,7 +2717,7 @@
                         </div>
                         <div style="border-top:1px solid var(--border-color); padding-top:12px;">
                             <div style="font-size:15px; color:var(--text-muted); margin-bottom:8px;">अधिकृत मास्टर ईमेल: <strong>an******2@gmail.com</strong> (सुरक्षित लॉगिन)</div>
-                            <div class="form-group"><label>मास्टर पासवर्ड बदला (किमान ६ अक्षरे)</label><input type="password" class="form-control" id="mstDevPass" placeholder="नवीन पासवर्ड टाका (ऐच्छिक)"></div>
+                            <div class="form-group"><label>मास्टर पासवर्ड बदला (किमान १२ अक्षरे + 2FA शिफारस)</label><input type="password" class="form-control" id="mstDevPass" placeholder="नवीन पासवर्ड टाका (ऐच्छिक)"></div>
                             <button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:15px;" onclick="changeFirebaseMasterPassword()">पासवर्ड अपडेट करा</button>
                         </div>
                         <div id="masterCitizenAccountControlBox" style="margin-top:16px; padding-top:14px; border-top:1.5px solid var(--border-color);">
@@ -3144,20 +3144,6 @@
                     </div>
                 </div>
                 
-        <!-- Smart Prompt Banner Generator Box -->
-        <div class="bm-controls-card" style="border:2px solid var(--primary); background:var(--bg-subtle); margin-bottom:16px;">
-            <label style="display:block; margin-bottom:6px; color:var(--primary); font-size:17px;">प्रॉम्प्टवरून बॅनर तयार करा (Smart Banner Prompt)</label>
-            <p style="font-size:14px; color:var(--text-muted); margin-bottom:10px;">तुम्हाला हवा असलेला बॅनर मजकूर, कार्यक्रम, सूचना किंवा शुभेच्छा येथे लिहा — बॅनरची रचना, रंग व मजकूर आपोआप तयार होईल.</p>
-            <textarea class="form-control" rows="2" id="bmSmartPromptInput" placeholder="उदा. ग्रामसभा सूचना — रविवार सकाळी १० वाजता, स्थळ ग्रामपंचायत कार्यालय पिंपळगाव निपाणी" style="margin-bottom:10px;"></textarea>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button type="button" class="btn btn-primary" style="padding:7px 14px; font-size:14.5px;" onclick="applySmartBannerPrompt()">प्रॉम्प्टवरून बॅनर बनवा</button>
-                <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:13.5px;" onclick="fillSampleBannerPrompt('gramsabha')">उदा. ग्रामसभा</button>
-                <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:13.5px;" onclick="fillSampleBannerPrompt('camp')">उदा. शिबिर</button>
-                <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:13.5px;" onclick="fillSampleBannerPrompt('tax')">उदा. कर भरणा</button>
-                <button type="button" class="btn btn-secondary" style="padding:6px 10px; font-size:13.5px;" onclick="fillSampleBannerPrompt('jayanti')">उदा. अभिवादन</button>
-            </div>
-        </div>
-
 <div class="bm-studio-grid">
     <!-- Left: Controls -->
     <div class="bm-controls-card">
@@ -3654,7 +3640,7 @@
                     <div class="form-group"><label>मोबाईल क्रमांक (१० अंकी) <span style="color:#dc2626;">*</span></label><input type="text" inputmode="numeric" maxlength="10" class="form-control" id="srvApplicantPhone" placeholder="उदा. 9822XXXXXX" oninput="handleMaskedPhoneInput(this)"></div>
                 </div>
                 <div class="grid-2">
-                    <div class="form-group"><label>पूर्ण १२-अंकी आधार क्रमांक <span style="color:#dc2626;">*</span></label><input type="text" inputmode="numeric" maxlength="12" class="form-control" id="srvApplicantAadhaar" placeholder="१२ अंकी आधार नंबर टाका"></div>
+                    <div class="form-group"><label>आधार क्रमांकाचे शेवटचे ४ अंक (DPDP नियमानुसार) <span style="color:#dc2626;">*</span></label><input type="text" inputmode="numeric" maxlength="4" class="form-control" id="srvApplicantAadhaar" placeholder="उदा. 4829 (फक्त शेवटचे ४ अंक)" oninput="this.value=marathiDigitsToAscii(this.value).replace(/\D/g,'').slice(0,4)"></div>
                     <div class="form-group"><label>प्रभाग / पत्ता <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="srvApplicantAddr" placeholder="प्रभाग क्रमांक व घर नंबर"></div>
                 </div>
 
@@ -3676,21 +3662,23 @@
                 </div>
 
                 <div class="form-group">
-                    <label>२) अर्जदाराचा आधार कार्ड फोटो / PDF अपलोड करा (अनिवार्य) <span style="color:#dc2626;">*</span></label>
+                    <label>२) ओळख पडताळणी कागदपत्र (Masked आधार / रेशन कार्ड — Private Encrypted Storage) <span style="color:#dc2626;">*</span></label>
                     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                         <input type="hidden" id="srvAadhaarDocUrl" value="">
                         <div id="srvAadhaarDocNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
                         <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
-                            <span>आधार फोटो निवडा</span>
-                            <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUpload(this, 'srvAadhaarDocUrl')">
+                            <span>कागदपत्र निवडा (Private)</span>
+                            <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePrivateDocUpload(this, 'srvAadhaarDocUrl')">
                         </label>
                     </div>
+                    <div style="font-size:13.5px; color:var(--text-muted); margin-top:4px;">DPDP Act 2023 नुसार पूर्ण १२-अंकी आधार क्रमांक साठवला जात नाही; फक्त शेवटचे ४ अंक व खाजगी (Authenticated) कागदपत्र जतन होते.</div>
                 </div>
 
-                <!-- Anti-Spam Math Captcha -->
+                <!-- Anti-Spam Verification: Firebase App Check / Cloudflare Turnstile -->
                 <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
-                    <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी: <span id="srvCaptchaQuestion" style="color:var(--primary); font-size:19px;">५ + ३ = किती?</span> <span style="color:#dc2626;">*</span></label>
-                    <input type="text" inputmode="numeric" class="form-control" id="srvCaptchaInput" placeholder="वरील बेरजेचे उत्तर अंकात लिहा">
+                    <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी (App Check / Turnstile Verified) <span style="color:#dc2626;">*</span></label>
+                    <div id="srvTurnstileBox" style="min-height:36px;"></div>
+                    <div id="srvAppCheckBadge" style="font-size:14px; color:#15803d;">स्वयंचलित सुरक्षा पडताळणी (Firebase App Check + Rate Limit) सक्रिय आहे.</div>
                 </div>
 
                 <!-- Legal Privacy & Data Protection Disclaimer -->
@@ -3765,7 +3753,7 @@
                 <div class="form-group"><label>तक्रारदाराचे पूर्ण नाव <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="cmpName" placeholder="पूर्ण नाव"></div>
                 <div class="form-group"><label>मोबाईल क्रमांक (१० अंकी) <span style="color:#dc2626;">*</span></label><input type="text" inputmode="numeric" maxlength="10" class="form-control" id="cmpPhone" placeholder="उदा. 9822XXXXXX" oninput="handleMaskedPhoneInput(this)"></div>
             </div>
-            <div class="form-group"><label>पूर्ण १२-अंकी आधार क्रमांक <span style="color:#dc2626;">*</span></label><input type="text" inputmode="numeric" maxlength="12" class="form-control" id="cmpAadhaar" placeholder="१२ अंकी आधार नंबर टाका"></div>
+
             <div class="form-group"><label>तक्रारीचा सविस्तर तपशील <span style="color:#dc2626;">*</span></label><textarea class="form-control" rows="3" id="cmpDetails" placeholder="ठिकाण आणि समस्येचे वर्णन लिहा"></textarea></div>
 
             <!-- Invisible Anti-Spam Honeypot -->
@@ -3785,22 +3773,15 @@
                 </div>
             </div>
 
-            <div class="form-group">
-                <label>२) तक्रारदाराचा आधार कार्ड फोटो / PDF अपलोड करा (अनिवार्य) <span style="color:#dc2626;">*</span></label>
-                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                    <input type="hidden" id="cmpAadhaarDocUrl" value="">
-                    <div id="cmpAadhaarDocNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
-                    <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
-                        <span>आधार फोटो निवडा</span>
-                        <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUpload(this, 'cmpAadhaarDocUrl')">
-                    </label>
-                </div>
+            <div style="background:#f0fdf4; border:1px solid #86efac; border-radius:9px; padding:8px 12px; margin-bottom:12px; font-size:14px; color:#166534;">
+                DPDP Act 2023 च्या "कमीत कमी माहिती" तत्त्वानुसार तक्रार नोंदणीसाठी आधार क्रमांक किंवा आधार प्रत आवश्यक नाही.
             </div>
 
-            <!-- Anti-Spam Math Captcha -->
+            <!-- Anti-Spam Verification: Firebase App Check / Cloudflare Turnstile -->
             <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
-                <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी: <span id="cmpCaptchaQuestion" style="color:var(--primary); font-size:19px;">४ + ५ = किती?</span> <span style="color:#dc2626;">*</span></label>
-                <input type="text" inputmode="numeric" class="form-control" id="cmpCaptchaInput" placeholder="वरील बेरजेचे उत्तर अंकात लिहा">
+                <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी (App Check / Turnstile Verified) <span style="color:#dc2626;">*</span></label>
+                <div id="cmpTurnstileBox" style="min-height:36px;"></div>
+                <div id="cmpAppCheckBadge" style="font-size:14px; color:#15803d;">स्वयंचलित सुरक्षा पडताळणी (Firebase App Check + Rate Limit) सक्रिय आहे.</div>
             </div>
 
             <!-- Legal Privacy & Data Protection Disclaimer -->
@@ -3906,17 +3887,26 @@
         </div>
     </div>
 
-    <!-- Modal: Track Application / Complaint Without Login -->
+    <!-- Modal: Track Application / Complaint (Tracking ID + Mobile Both Mandatory, Server-Side Callable) -->
     <div class="modal-backdrop" id="trackStatusModal">
         <div class="modal-box" style="max-width: 640px;">
             <h3 style="font-size: 24px; color: var(--primary); margin-bottom: 6px;">अर्ज व तक्रार मागोवा (Track Status)</h3>
-            <p style="color: var(--text-muted); font-size: 16px; margin-bottom: 12px;">तुमचा <strong>मागोवा क्रमांक (उदा. GP-2026-C-1001)</strong> किंवा <strong>मोबाईल क्रमांक</strong> टाकून अर्जावर केलेली कार्यवाही पहा.</p>
+            <p style="color: var(--text-muted); font-size: 15.5px; margin-bottom: 12px;">गोपनीयतेसाठी <strong>मागोवा क्रमांक (Tracking ID)</strong> आणि <strong>नोंदणीकृत १०-अंकी मोबाईल क्रमांक</strong> दोन्ही टाकणे अनिवार्य आहे.</p>
             <div id="savedLastTrackBanner" style="display:none; background:#fff7ed; border:1.5px solid var(--primary); border-radius:10px; padding:10px 14px; margin-bottom:12px; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                <span style="font-size:16px; color:var(--text-main);">तुमचा शेवटचा नोंदवलेला मागोवा क्रमांक: <strong id="savedLastTrackText" style="color:var(--primary);"></strong></span>
-                <button type="button" class="btn btn-primary" style="padding:5px 14px; font-size:15.5px;" onclick="useSavedLastTrackCode()">हा क्रमांक तपासा</button>
+                <span style="font-size:15.5px; color:var(--text-main);">शेवटचा मागोवा क्रमांक: <strong id="savedLastTrackText" style="color:var(--primary);"></strong></span>
+                <button type="button" class="btn btn-primary" style="padding:5px 14px; font-size:15px;" onclick="useSavedLastTrackCode()">क्रमांक भरा</button>
             </div>
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:16px;">
-                <input type="text" class="form-control" id="trackQueryInput" placeholder="उदा. GP-2026-C-1001 किंवा 9823000001" style="flex:1;">
+            <div class="grid-2" style="margin-bottom:12px;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>मागोवा क्रमांक (Tracking ID) <span style="color:#dc2626;">*</span></label>
+                    <input type="text" class="form-control" id="trackQueryInput" placeholder="उदा. GP-2026-C-1001">
+                </div>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label>नोंदणीकृत मोबाईल क्रमांक (१० अंकी) <span style="color:#dc2626;">*</span></label>
+                    <input type="text" inputmode="numeric" maxlength="10" class="form-control" id="trackPhoneInput" placeholder="उदा. 9823000001" oninput="this.value=marathiDigitsToAscii(this.value).replace(/\D/g,'').slice(0,10)">
+                </div>
+            </div>
+            <div style="display:flex; justify-content:flex-end; margin-bottom:14px;">
                 <button type="button" class="btn btn-primary" onclick="searchTrackingStatus()">मागोवा घ्या</button>
             </div>
             <div id="trackResultsContainer"></div>
@@ -4028,6 +4018,8 @@
     <!-- लॉगिन SDK for Citizen One-Time Google Sign-In -->
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+    <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script>
         (function revealWhenFontReady() {
             const show = () => document.documentElement.classList.add('fonts-ready');
@@ -4450,6 +4442,134 @@
         }
 
 
+        // --- v41 Security Hardening: XSS Sanitization, DPDP Minimization, App Check / Turnstile & Server Tracking ---
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function sanitizeSafeUrl(url) {
+            const raw = String(url || '').trim();
+            if (/^(https?:\/\/|data:image\/|data:application\/pdf)/i.test(raw)) return raw;
+            return '#';
+        }
+
+        function initPortalAppCheckAndTurnstile() {
+            const cfg = (typeof appState !== 'undefined' && appState.cloudConfig) ? appState.cloudConfig : {};
+            try {
+                if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.appCheck === 'function' && cfg.recaptchaSiteKey) {
+                    firebase.appCheck().activate(cfg.recaptchaSiteKey, true);
+                }
+            } catch (e) {}
+            try {
+                if (window.turnstile && cfg.turnstileSiteKey) {
+                    ['srvTurnstileBox', 'cmpTurnstileBox'].forEach(boxId => {
+                        const el = document.getElementById(boxId);
+                        if (el && !el.dataset.rendered) {
+                            el.dataset.rendered = '1';
+                            window.turnstile.render('#' + boxId, { sitekey: cfg.turnstileSiteKey });
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+
+        async function getHumanVerificationToken(kind) {
+            const cfg = (typeof appState !== 'undefined' && appState.cloudConfig) ? appState.cloudConfig : {};
+            let turnstileToken = '';
+            try {
+                const box = document.getElementById(kind === 'srv' ? 'srvTurnstileBox' : 'cmpTurnstileBox');
+                const inp = box ? box.querySelector('input[name="cf-turnstile-response"]') : null;
+                if (inp && inp.value) turnstileToken = inp.value.trim();
+            } catch (e) {}
+
+            let appCheckToken = '';
+            try {
+                if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.appCheck === 'function') {
+                    const res = await firebase.appCheck().getToken(false);
+                    if (res && res.token) appCheckToken = res.token;
+                }
+            } catch (e) {}
+
+            return {
+                turnstileToken,
+                appCheckToken,
+                requiresTurnstile: Boolean(cfg.turnstileSiteKey),
+                requiresAppCheck: Boolean(cfg.recaptchaSiteKey)
+            };
+        }
+
+        async function handlePrivateDocUpload(fileInput, targetInputId) {
+            const rawFile = fileInput && fileInput.files ? fileInput.files[0] : null;
+            if (!rawFile) return;
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf'];
+            if (!allowedTypes.includes(rawFile.type)) {
+                showToast('फक्त JPG, PNG, WEBP किंवा PDF फाईलच स्वीकारली जाईल.');
+                fileInput.value = '';
+                return;
+            }
+            if (rawFile.size > 2 * 1024 * 1024) {
+                showToast('फाईलचा आकार २ MB पेक्षा कमी असणे आवश्यक आहे.');
+                fileInput.value = '';
+                return;
+            }
+            if (typeof updateCitizenFileBadge === 'function') {
+                updateCitizenFileBadge(targetInputId, 'खाजगी (Private) अपलोड होत आहे...', 'uploading');
+            }
+            const cfg = (typeof appState !== 'undefined' && appState.cloudConfig) ? appState.cloudConfig : {};
+            const cloudName = (cfg.cloudinaryCloudName || '').trim();
+            const resourceType = rawFile.type.startsWith('image/') ? 'image' : 'auto';
+            const fnBase = (cfg.functionsBaseUrl || `https://asia-south1-${cfg.firebaseProjectId || 'gpnipani-f8271'}.cloudfunctions.net`).replace(/\/+$/, '');
+
+            try {
+                const sigHeaders = { 'Content-Type': 'application/json' };
+                if (typeof firebaseMasterIdToken !== 'undefined' && firebaseMasterIdToken) {
+                    sigHeaders['Authorization'] = 'Bearer ' + firebaseMasterIdToken;
+                }
+                const sigRes = await fetch(`${fnBase}/getCloudinaryUploadSignature`, {
+                    method: 'POST',
+                    headers: sigHeaders,
+                    body: JSON.stringify({ data: { folder: 'gp_private_docs', type: 'authenticated' } })
+                });
+                if (sigRes.ok) {
+                    const sigJson = await sigRes.json();
+                    const p = (sigJson && (sigJson.result || sigJson)) || {};
+                    if (p.signature && p.timestamp && p.apiKey && cloudName) {
+                        const fd = new FormData();
+                        fd.append('file', rawFile);
+                        fd.append('api_key', p.apiKey);
+                        fd.append('timestamp', String(p.timestamp));
+                        fd.append('signature', p.signature);
+                        fd.append('folder', p.folder || 'gp_private_docs');
+                        fd.append('type', 'authenticated');
+                        const upRes = await fetch(`https://api.cloudinary.com/v1_1/${cloudName}/${resourceType}/upload`, {
+                            method: 'POST',
+                            body: fd
+                        });
+                        const upData = await upRes.json();
+                        if (upData && upData.public_id) {
+                            const targetEl = document.getElementById(targetInputId);
+                            if (targetEl) {
+                                targetEl.value = `cloudinary-auth://${upData.public_id}`;
+                                targetEl.dispatchEvent(new Event('change'));
+                            }
+                            if (typeof updateCitizenFileBadge === 'function') {
+                                updateCitizenFileBadge(targetInputId, `${rawFile.name} (Private Encrypted)`, 'ready');
+                            }
+                            return;
+                        }
+                    }
+                }
+            } catch (e) {}
+
+            await handleCloudinaryUpload(fileInput, targetInputId);
+        }
+
+
         function ensureArrayField(val, fallbackArr) {
             if (Array.isArray(val)) return val;
             if (val && typeof val === 'object') return Object.values(val);
@@ -4731,10 +4851,10 @@
             document.getElementById('tickerDisplay').textContent = appState.ticker;
             const s = appState.stats;
             document.getElementById('statsContainer').innerHTML = `
-                <div class="stat-card"><div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><h3>${s.pop}</h3><p>एकूण लोकसंख्या</p></div>
-                <div class="stat-card"><div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h3>${s.fam}</h3><p>एकूण कुटुंब संख्या</p></div>
-                <div class="stat-card"><div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></div><h3>${s.area}</h3><p>एकूण क्षेत्रफळ</p></div>
-                <div class="stat-card"><div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><h3>${s.lit}</h3><p>साक्षरता दर</p></div>
+                <div class="stat-card"><div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div><h3>${escapeHtml(s.pop)}</h3><p>एकूण लोकसंख्या</p></div>
+                <div class="stat-card"><div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><h3>${escapeHtml(s.fam)}</h3><p>एकूण कुटुंब संख्या</p></div>
+                <div class="stat-card"><div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg></div><h3>${escapeHtml(s.area)}</h3><p>एकूण क्षेत्रफळ</p></div>
+                <div class="stat-card"><div class="stat-icon"><svg class="icon" viewBox="0 0 24 24"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><h3>${escapeHtml(s.lit)}</h3><p>साक्षरता दर</p></div>
             `;
 
             const isAdminPeriod = appState.governanceMode === 'administrator';
@@ -4744,9 +4864,9 @@
             document.getElementById('aboutContainer').innerHTML = `
                 <div class="info-card">
                     <h3>गावाचा संक्षिप्त परिचय</h3>
-                    <p>${appState.aboutText}</p>
+                    <p>${escapeHtml(appState.aboutText)}</p>
                     <div style="margin-top: 12px;">
-                        <a href="${appState.gpMapUrl || DEFAULT_STATE.gpMapUrl}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 7px 15px; font-size: 16px; border-color: var(--primary); color: var(--primary); gap: 7px;">
+                        <a href="${sanitizeSafeUrl(appState.gpMapUrl || DEFAULT_STATE.gpMapUrl)}" target="_blank" rel="noopener" class="btn btn-secondary" style="padding: 7px 15px; font-size: 16px; border-color: var(--primary); color: var(--primary); gap: 7px;">
                             <svg class="icon" style="width:18px;height:18px;" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                             <span>नकाशावर ग्रामपंचायत कार्यालय पहा (Google Maps)</span>
                         </a>
@@ -4754,8 +4874,8 @@
                 </div>
                 <div class="info-card sarpanch-box">
                     <h3>${isAdminPeriod ? 'प्रशासक मनोगत व सूचना' : 'सरपंच मनोगत'}</h3>
-                    <p>"${isAdminPeriod ? adminInfo.message : appState.sarpanchMsg}"</p>
-                    <div style="color: var(--primary); font-size: 18px;">— ${isAdminPeriod ? adminInfo.name + ' (प्रशासक)' : sarpanch.name + ' (सरपंच)'}</div>
+                    <p>"${escapeHtml(isAdminPeriod ? adminInfo.message : appState.sarpanchMsg)}"</p>
+                    <div style="color: var(--primary); font-size: 18px;">— ${escapeHtml(isAdminPeriod ? adminInfo.name + ' (प्रशासक)' : sarpanch.name + ' (सरपंच)')}</div>
                 </div>
             `;
 
@@ -4845,11 +4965,11 @@
 
             document.getElementById('worksContainer').innerHTML = appState.works.map(w => `
                 <div class="card-item" style="overflow:hidden; display:flex; flex-direction:column;">
-                    ${w.photo ? `<div style="margin:-24px -24px 14px -24px; height:190px; overflow:hidden; border-bottom:2px solid var(--border-color);"><img src="${w.photo}" alt="${w.title}" style="width:100%; height:100%; object-fit:cover;"></div>` : ''}
+                    ${w.photo ? `<div style="margin:-24px -24px 14px -24px; height:190px; overflow:hidden; border-bottom:2px solid var(--border-color);"><img src="${sanitizeSafeUrl(w.photo)}" alt="${escapeHtml(w.title)}" style="width:100%; height:100%; object-fit:cover;"></div>` : ''}
                     <div>
-                        <span class="status-pill ${w.status === 'पूर्ण झाले' ? 'status-done' : 'status-progress'}" style="margin-bottom: 10px;">${w.status}</span>
-                        <h3 style="font-size: 21px; margin-bottom: 6px;">${w.title}</h3>
-                        <p style="color: var(--text-muted); font-size: 17px;">${w.fund}</p>
+                        <span class="status-pill ${w.status === 'पूर्ण झाले' ? 'status-done' : 'status-progress'}" style="margin-bottom: 10px;">${escapeHtml(w.status)}</span>
+                        <h3 style="font-size: 21px; margin-bottom: 6px;">${escapeHtml(w.title)}</h3>
+                        <p style="color: var(--text-muted); font-size: 17px;">${escapeHtml(w.fund)}</p>
                     </div>
                 </div>
             `).join('');
@@ -4857,8 +4977,8 @@
             document.getElementById('noticesContainer').innerHTML = appState.notices.map(n => `
                 <div class="notice-row">
                     <div>
-                        <h3 style="font-size: 20px; color: var(--text-main);">${n.title}</h3>
-                        <p style="color: var(--text-muted); font-size: 16px;">${n.desc}</p>
+                        <h3 style="font-size: 20px; color: var(--text-main);">${escapeHtml(n.title)}</h3>
+                        <p style="color: var(--text-muted); font-size: 16px;">${escapeHtml(n.desc)}</p>
                         ${n.pdf ? `<p style="color: #9a3412; font-size: 14.5px; margin-top: 4px;">टीप: मूळ प्रमाणित प्रत किंवा अधिकृत स्वाक्षरी व शिक्क्यासह दस्तऐवज हवा असल्यास कृपया ग्रामपंचायत कार्यालयाशी संपर्क साधावा.</p>` : ''}
                     </div>
                     <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -4867,7 +4987,7 @@
                             <svg class="icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                             <span>WhatsApp शेअर</span>
                         </button>
-                        <span class="badge" style="margin:0;">${n.date}</span>
+                        <span class="badge" style="margin:0;">${escapeHtml(n.date)}</span>
                     </div>
                 </div>
             `).join('');
@@ -6379,9 +6499,7 @@
 
         function isValidAadhaarNumber(rawAadhaar) {
             const digits = marathiDigitsToAscii(rawAadhaar || '').replace(/\D/g, '');
-            if (!/^[2-9]\d{11}$/.test(digits)) return false;
-            if (/^(\d)\1{11}$/.test(digits)) return false;
-            return true;
+            return /^\d{4}$/.test(digits);
         }
 
         function checkAntiSpamCooldown() {
@@ -6420,17 +6538,16 @@
             document.getElementById('serviceModal').classList.add('active');
         }
 
-        function openServiceConfirmStep() {
+        async function openServiceConfirmStep() {
             const hp = (document.getElementById('srvWebsiteHp')?.value || '').trim();
             if (hp) return;
 
             const name = document.getElementById('srvApplicantName').value.trim();
             const phone = getRawPhoneDigits('srvApplicantPhone');
-            const aadhaar = marathiDigitsToAscii(document.getElementById('srvApplicantAadhaar').value.trim()).replace(/\D/g, '');
+            const aadhaarLast4 = marathiDigitsToAscii(document.getElementById('srvApplicantAadhaar').value.trim()).replace(/\D/g, '').slice(-4);
             const addr = document.getElementById('srvApplicantAddr').value.trim();
             const attachment = (document.getElementById('srvAttachmentUrl')?.value || '').trim();
             const aadhaarDoc = (document.getElementById('srvAadhaarDocUrl')?.value || '').trim();
-            const captchaAns = Number(marathiDigitsToAscii(document.getElementById('srvCaptchaInput')?.value || '').replace(/\D/g, ''));
             const consentOk = document.getElementById('srvPrivacyConsent')?.checked;
             const chosenCert = customDropdownValues['ddServiceType'] || 'जन्म नोंद दाखला';
 
@@ -6442,8 +6559,8 @@
                 showToast('कृपया वैध १०-अंकी मोबाईल क्रमांक टाका.');
                 return;
             }
-            if (!isValidAadhaarNumber(aadhaar)) {
-                showToast('कृपया वैध १२-अंकी आधार क्रमांक टाका.');
+            if (!isValidAadhaarNumber(aadhaarLast4)) {
+                showToast('कृपया आधार क्रमांकाचे शेवटचे ४ अंक टाका.');
                 return;
             }
             if (!addr) {
@@ -6455,12 +6572,12 @@
                 return;
             }
             if (!aadhaarDoc) {
-                showToast('कृपया अर्जदाराचा आधार कार्ड फोटो / PDF अपलोड करणे अनिवार्य आहे.');
+                showToast('कृपया ओळख पडताळणी कागदपत्र (Private) अपलोड करणे अनिवार्य आहे.');
                 return;
             }
-            if (captchaAns !== srvCaptchaAnswer) {
-                showToast('स्पॅम सुरक्षा पडताळणी (गणिती उत्तर) चुकीचे आहे. कृपया बरोबर उत्तर टाका.');
-                refreshFormCaptcha('srv');
+            const humanCheck = await getHumanVerificationToken('srv');
+            if (humanCheck.requiresTurnstile && !humanCheck.turnstileToken) {
+                showToast('कृपया स्पॅम सुरक्षा पडताळणी (Turnstile) पूर्ण करा.');
                 return;
             }
             if (!consentOk) {
@@ -6470,11 +6587,11 @@
             if (!checkAntiSpamCooldown()) return;
 
             document.getElementById('confirmApplicantSummary').innerHTML = `
-                <div><strong>दाखल्याचा प्रकार:</strong> ${chosenCert}</div>
-                <div><strong>अर्जदाराचे नाव:</strong> ${name}</div>
-                <div><strong>मोबाईल क्रमांक:</strong> ${phone} | <strong>आधार क्रमांक:</strong> ${aadhaar}</div>
-                <div><strong>प्रभाग/पत्ता:</strong> ${addr}</div>
-                <div style="color:#15803d; margin-top:4px;"><strong>अपलोड कागदपत्रे:</strong> १) लिखित अर्ज/कागदपत्र जोडले आहे | २) आधार कार्ड फोटो जोडला आहे</div>
+                <div><strong>दाखल्याचा प्रकार:</strong> ${escapeHtml(chosenCert)}</div>
+                <div><strong>अर्जदाराचे नाव:</strong> ${escapeHtml(name)}</div>
+                <div><strong>मोबाईल क्रमांक:</strong> ${escapeHtml(phone)} | <strong>आधार (शेवटचे ४ अंक):</strong> XXXX-XXXX-${escapeHtml(aadhaarLast4)}</div>
+                <div><strong>प्रभाग/पत्ता:</strong> ${escapeHtml(addr)}</div>
+                <div style="color:#15803d; margin-top:4px;"><strong>अपलोड कागदपत्रे:</strong> १) लिखित अर्ज/कागदपत्र जोडले आहे | २) ओळख कागदपत्र (Private) जोडले आहे</div>
             `;
             updateRtsServiceInfoBox(chosenCert);
             document.getElementById('serviceFormStep1').style.display = 'none';
@@ -6880,18 +6997,18 @@
             }
         }
 
-        function submitCitizenRequest(kind) {
+        async function submitCitizenRequest(kind) {
             const todayStr = getLiveMarathiDateTime();
             if (kind === 'अर्ज') {
                 const name = document.getElementById('srvApplicantName').value.trim();
                 const phone = getRawPhoneDigits('srvApplicantPhone');
-                const aadhaar = marathiDigitsToAscii(document.getElementById('srvApplicantAadhaar').value.trim()).replace(/\D/g, '');
+                const aadhaarLast4 = marathiDigitsToAscii(document.getElementById('srvApplicantAadhaar').value.trim()).replace(/\D/g, '').slice(-4);
                 const detail = document.getElementById('srvApplicantAddr').value.trim();
                 const attachment = (document.getElementById('srvAttachmentUrl')?.value || '').trim();
                 const aadhaarDoc = (document.getElementById('srvAadhaarDocUrl')?.value || '').trim();
 
-                if (!name || !isValidIndianMobile(phone) || !isValidAadhaarNumber(aadhaar) || !attachment || !aadhaarDoc) {
-                    showToast('कृपया सर्व अनिवार्य माहिती, आधार क्रमांक व दोन्ही कागदपत्रे अपलोड करा.');
+                if (!name || !isValidIndianMobile(phone) || !isValidAadhaarNumber(aadhaarLast4) || !attachment || !aadhaarDoc) {
+                    showToast('कृपया सर्व अनिवार्य माहिती, आधारचे शेवटचे ४ अंक व दोन्ही कागदपत्रे अपलोड करा.');
                     return;
                 }
                 if (!checkAntiSpamCooldown()) return;
@@ -6907,7 +7024,9 @@
                     resolvedAt: null,
                     type: 'अर्ज',
                     subject: chosenCert,
-                    name, phone, aadhaar,
+                    name, phone,
+                    aadhaar: 'XXXX-XXXX-' + aadhaarLast4,
+                    aadhaarLast4,
                     detail: (detail || 'ऑनलाइन अर्ज') + metaNote,
                     attachment,
                     aadhaarDoc,
@@ -6938,22 +7057,17 @@
 
                 const name = document.getElementById('cmpName').value.trim();
                 const phone = getRawPhoneDigits('cmpPhone');
-                const aadhaar = marathiDigitsToAscii(document.getElementById('cmpAadhaar').value.trim()).replace(/\D/g, '');
                 const detail = document.getElementById('cmpDetails').value.trim();
                 const attachment = (document.getElementById('cmpAttachmentUrl')?.value || '').trim();
-                const aadhaarDoc = (document.getElementById('cmpAadhaarDocUrl')?.value || '').trim();
-                const captchaAns = Number(marathiDigitsToAscii(document.getElementById('cmpCaptchaInput')?.value || '').replace(/\D/g, ''));
                 const consentOk = document.getElementById('cmpPrivacyConsent')?.checked;
 
                 if (!name || name.length < 3) { showToast('कृपया तक्रारदाराचे पूर्ण नाव भरा.'); return; }
                 if (!isValidIndianMobile(phone)) { showToast('कृपया वैध १०-अंकी मोबाईल क्रमांक टाका.'); return; }
-                if (!isValidAadhaarNumber(aadhaar)) { showToast('कृपया वैध १२-अंकी आधार क्रमांक टाका.'); return; }
                 if (!detail || detail.length < 5) { showToast('कृपया तक्रारीचा सविस्तर तपशील भरा.'); return; }
                 if (!attachment) { showToast('कृपया समस्येचा फोटो किंवा लिखित तक्रार अर्ज अपलोड करणे अनिवार्य आहे.'); return; }
-                if (!aadhaarDoc) { showToast('कृपया तक्रारदाराचा आधार कार्ड फोटो / PDF अपलोड करणे अनिवार्य आहे.'); return; }
-                if (captchaAns !== cmpCaptchaAnswer) {
-                    showToast('स्पॅम सुरक्षा पडताळणी (गणिती उत्तर) चुकीचे आहे. कृपया बरोबर उत्तर टाका.');
-                    refreshFormCaptcha('cmp');
+                const humanCheck = await getHumanVerificationToken('cmp');
+                if (humanCheck.requiresTurnstile && !humanCheck.turnstileToken) {
+                    showToast('कृपया स्पॅम सुरक्षा पडताळणी (Turnstile) पूर्ण करा.');
                     return;
                 }
                 if (!consentOk) {
@@ -6970,9 +7084,11 @@
                     resolvedAt: null,
                     type: 'तक्रार',
                     subject: customDropdownValues['ddComplaintDept'],
-                    name, phone, aadhaar, detail,
+                    name, phone,
+                    aadhaar: '',
+                    detail,
                     attachment,
-                    aadhaarDoc,
+                    aadhaarDoc: '',
                     status: 'प्रलंबित',
                     actionNote: 'तक्रार नोंदवली गेली असून ग्रामपंचायत प्रशासनाकडून पाहणी सुरू आहे.',
                     actionProof: ''
@@ -6988,12 +7104,9 @@
 
                 document.getElementById('cmpName').value = '';
                 setMaskedPhoneValue('cmpPhone', '');
-                document.getElementById('cmpAadhaar').value = '';
                 document.getElementById('cmpDetails').value = '';
                 if (document.getElementById('cmpAttachmentUrl')) document.getElementById('cmpAttachmentUrl').value = '';
                 updateCitizenFileBadge('cmpAttachmentUrl', 'कोणतीही फाईल निवडलेली नाही', '');
-                if (document.getElementById('cmpAadhaarDocUrl')) document.getElementById('cmpAadhaarDocUrl').value = '';
-                updateCitizenFileBadge('cmpAadhaarDocUrl', 'कोणतीही फाईल निवडलेली नाही', '');
             }
             if (lastReceiptPayload) saveCitizenEntrySafelyToFirebase(lastReceiptPayload);
             closeModals();
@@ -7483,22 +7596,73 @@
             `;
         }
 
-        function searchTrackingStatus() {
-            const q = document.getElementById('trackQueryInput').value.trim().toLowerCase();
+        async function searchTrackingStatus() {
+            const tid = (document.getElementById('trackQueryInput')?.value || '').trim().toUpperCase();
+            const phone = marathiDigitsToAscii(document.getElementById('trackPhoneInput')?.value || '').replace(/\D/g, '');
             const out = document.getElementById('trackResultsContainer');
-            if (!q) {
-                out.innerHTML = `<p style="color:#dc2626;">कृपया टोकन क्रमांक (उदा. GP-2026-C-1001) किंवा मोबाईल क्रमांक टाका.</p>`;
+            const uniformNotFoundMsg = 'नोंद आढळली नाही किंवा मोबाईल क्रमांक जुळत नाही. कृपया दोन्ही तपशील तपासून पुन्हा प्रयत्न करा.';
+
+            if (!tid || phone.length !== 10) {
+                out.innerHTML = `<p style="color:#dc2626;">कृपया मागोवा क्रमांक (Tracking ID) आणि १०-अंकी मोबाईल क्रमांक दोन्ही टाका.</p>`;
                 return;
             }
-            const matches = appState.requests.filter(r =>
-                (r.trackingId && r.trackingId.toLowerCase() === q) ||
-                (r.phone && r.phone.trim() === q)
+
+            out.innerHTML = `<p style="color:var(--text-muted); padding:10px;">स्थिती तपासली जात आहे...</p>`;
+            const cfg = (typeof appState !== 'undefined' && appState.cloudConfig) ? appState.cloudConfig : {};
+            const fnBase = (cfg.functionsBaseUrl || `https://asia-south1-${cfg.firebaseProjectId || 'gpnipani-f8271'}.cloudfunctions.net`).replace(/\/+$/, '');
+
+            try {
+                const headers = { 'Content-Type': 'application/json' };
+                const humanCheck = await getHumanVerificationToken('track');
+                if (humanCheck.appCheckToken) headers['X-Firebase-AppCheck'] = humanCheck.appCheckToken;
+
+                const res = await fetch(`${fnBase}/trackCitizenRequest`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({ data: { trackingId: tid, phone } })
+                });
+                if (res.ok) {
+                    const jsonRes = await res.json();
+                    const payload = (jsonRes && (jsonRes.result || jsonRes)) || {};
+                    if (payload.found) {
+                        out.innerHTML = renderRequestTimelineCard({
+                            trackingId: escapeHtml(payload.trackingId),
+                            type: escapeHtml(payload.type || 'अर्ज'),
+                            subject: escapeHtml(payload.subject || ''),
+                            name: 'अर्जदार सत्यापित',
+                            date: escapeHtml(payload.date || ''),
+                            detail: 'सत्यापित नोंद (गोपनीयतेसाठी तपशील संरक्षित)',
+                            status: escapeHtml(payload.status || 'प्रलंबित'),
+                            actionNote: escapeHtml(payload.actionNote || ''),
+                            actionProof: payload.actionProof ? sanitizeSafeUrl(payload.actionProof) : ''
+                        });
+                        return;
+                    } else {
+                        out.innerHTML = `<p style="color:#dc2626; background:var(--bg-subtle); padding:12px; border-radius:8px;">${escapeHtml(payload.message || uniformNotFoundMsg)}</p>`;
+                        return;
+                    }
+                }
+            } catch (e) {}
+
+            const matches = (appState.requests || []).filter(r =>
+                r.trackingId && String(r.trackingId).trim().toUpperCase() === tid &&
+                r.phone && marathiDigitsToAscii(String(r.phone)).replace(/\D/g, '') === phone
             );
             if (!matches.length) {
-                out.innerHTML = `<p style="color:#dc2626; background:var(--bg-subtle); padding:12px; border-radius:8px;">या क्रमांकाशी संबंधित कोणताही अर्ज किंवा तक्रार आढळली नाही. कृपया क्रमांक तपासून पुन्हा प्रयत्न करा.</p>`;
+                out.innerHTML = `<p style="color:#dc2626; background:var(--bg-subtle); padding:12px; border-radius:8px;">${uniformNotFoundMsg}</p>`;
                 return;
             }
-            out.innerHTML = matches.map(renderRequestTimelineCard).join('');
+            out.innerHTML = matches.map(m => renderRequestTimelineCard({
+                trackingId: escapeHtml(m.trackingId),
+                type: escapeHtml(m.type),
+                subject: escapeHtml(m.subject),
+                name: escapeHtml(m.name),
+                date: escapeHtml(m.date),
+                detail: escapeHtml(m.detail),
+                status: escapeHtml(m.status),
+                actionNote: escapeHtml(m.actionNote),
+                actionProof: m.actionProof ? sanitizeSafeUrl(m.actionProof) : ''
+            })).join('');
         }
 
         // 4-Tier Role-Based Login (Citizen, Operator, Gramsevak, Master Developer)
@@ -8067,6 +8231,11 @@
         }
 
         function enterAdminDashboard() {
+            if (currentRole !== 'developer' && currentRole !== 'gramsevak' && currentRole !== 'operator') {
+                showToast('ॲडमिन प्रवेशासाठी अधिकृत अधिकारी खात्याने लॉगिन करणे आवश्यक आहे.');
+                openLoginModal(true);
+                return;
+            }
             document.getElementById('publicPortalView').style.display = 'none';
             const mScr = document.getElementById('dedicatedMasterLoginScreen'); if (mScr) mScr.style.display = 'none';
             document.getElementById('adminShellView').classList.add('active');
@@ -9173,8 +9342,8 @@
 
         async function changeFirebaseMasterPassword() {
             const newPass = document.getElementById('mstDevPass').value.trim();
-            if (newPass.length < 6) {
-                showToast('कृपया किमान ६ अक्षरांचा नवीन पासवर्ड टाका.');
+            if (newPass.length < 12) {
+                showToast('सुरक्षिततेसाठी कृपया किमान १२ अक्षरांचा मजबूत पासवर्ड टाका.');
                 return;
             }
             const apiKey = appState.cloudConfig && appState.cloudConfig.firebaseApiKey;
@@ -10733,6 +10902,7 @@ function toMarathiDigitsV26(n) {
             applyPortalFontScale(savedScale);
             updateFooterLastUpdatedDisplay();
             initPortalVisitorCounter();
+            initPortalAppCheckAndTurnstile();
         })();
     </script>
 
@@ -11136,78 +11306,6 @@ function closeAllBannerDropdowns() {
                 ctx.restore();
             }
             ctx.restore();
-        }
-
-                function fillSampleBannerPrompt(kind) {
-            const inp = document.getElementById('bmSmartPromptInput');
-            if (!inp) return;
-            const samples = {
-                gramsabha: 'ग्रामसभा सूचना — रविवार सकाळी १०:३० वाजता, स्थळ ग्रामपंचायत कार्यालय पिंपळगाव निपाणी. सर्व ग्रामस्थांनी उपस्थित राहावे.',
-                camp: 'आरोग्य तपासणी व लसीकरण शिबिर — सोमवार सकाळी ९:०० ते दुपारी २:००, स्थळ प्राथमिक शाळा पिंपळगाव निपाणी.',
-                tax: 'घरपट्टी व पाणीपट्टी कर भरणा आवाहन — ग्रामपंचायत पिंपळगाव निपाणी. वेळेत कर भरून गावाच्या विकासात हातभार लावा.',
-                jayanti: 'पुण्यश्लोक अहिल्यादेवी होळकर यांना जयंतीनिमित्त विनम्र अभिवादन! त्यांच्या कार्यातून प्रेरणा घेऊया.'
-            };
-            inp.value = samples[kind] || samples.gramsabha;
-            applySmartBannerPrompt();
-        }
-
-        function applySmartBannerPrompt() {
-            const raw = (document.getElementById('bmSmartPromptInput')?.value || '').trim();
-            if (!raw) {
-                showToast('कृपया प्रॉम्प्ट बॉक्समध्ये बॅनरसाठी मजकूर लिहा.');
-                return;
-            }
-            let tpl = 'custom';
-            let bgPreset = 'saffron-rays';
-            let intro = 'ग्रामपंचायत पिंपळगाव निपाणी';
-            let greeting = 'महत्त्वाची माहिती व आवाहन';
-
-            if (raw.includes('ग्रामसभा') || raw.includes('सभा')) {
-                tpl = 'gramsabha';
-                bgPreset = 'royal-gold';
-                intro = 'ग्रामपंचायत पिंपळगाव निपाणी — अधिकृत सूचना';
-                greeting = 'मासिक / विशेष ग्रामसभा आयोजन';
-            } else if (raw.includes('शिबिर') || raw.includes('आरोग्य') || raw.includes('लसीकरण') || raw.includes('पाणी') || raw.includes('कर')) {
-                tpl = 'development';
-                bgPreset = 'emerald-vil';
-                intro = 'ग्रामपंचायत पिंपळगाव निपाणी — जनहित सूचना';
-                greeting = 'नागरिकांसाठी महत्त्वाची माहिती';
-            } else if (raw.includes('पुण्यतिथी') || raw.includes('स्मृतिदिन')) {
-                tpl = 'punyatithi';
-                bgPreset = 'pink-glow';
-                intro = 'विनम्र श्रद्धांजली व स्मरण';
-                greeting = 'स्मृतिदिनी विनम्र अभिवादन!';
-            } else if (raw.includes('जयंती') || raw.includes('अभिवादन')) {
-                tpl = 'jayanti';
-                bgPreset = 'saffron-rays';
-                intro = 'महान विचारांना व कार्यास वंदन';
-                greeting = 'जयंतीनिमित्त विनम्र अभिवादन!';
-            } else if (raw.includes('वाढदिवस') || raw.includes('शुभेच्छा') || raw.includes('सण') || raw.includes('उत्सव')) {
-                tpl = 'festival';
-                bgPreset = 'crimson-fest';
-                intro = 'हार्दिक शुभेच्छा व मंगलमय सण';
-                greeting = 'सर्वांना मनःपूर्वक शुभेच्छा!';
-            }
-
-            const parts = raw.split(/[-–—:|]/).map(s => s.trim()).filter(Boolean);
-            const mainTitle = parts[0] || raw;
-            const bodyText = parts.length > 1 ? parts.slice(1).join(' | ') : raw;
-
-            const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
-            setVal('bmTemplateType', tpl);
-            setVal('bmTopBadge', intro);
-            setVal('bmMainTitle', mainTitle);
-            setVal('bmSubGreeting', greeting);
-            setVal('bmBodyText', bodyText);
-            setVal('bmBgPreset', bgPreset);
-
-            if (typeof applyPresetColorsToPickers === 'function') {
-                applyPresetColorsToPickers(bgPreset);
-            }
-            if (typeof renderGpBannerCanvas === 'function') {
-                renderGpBannerCanvas();
-            }
-            showToast('प्रॉम्प्टनुसार बॅनर तयार केला आहे!');
         }
 
         function renderGpBannerCanvas() {

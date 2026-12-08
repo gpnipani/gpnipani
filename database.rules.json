@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "grampanchayatPortal": {
+      ".read": true,
+      ".write": "auth != null && (auth.token.role === 'developer' || auth.token.role === 'gramsevak' || auth.token.role === 'operator')",
+      "requests": {
+        ".read": "auth != null && (auth.token.role === 'developer' || auth.token.role === 'gramsevak' || auth.token.role === 'operator')",
+        ".write": "auth != null && (auth.token.role === 'developer' || auth.token.role === 'gramsevak' || auth.token.role === 'operator')"
+      },
+      "requestArchiveLog": {
+        ".read": "auth != null && (auth.token.role === 'developer' || auth.token.role === 'gramsevak')",
+        ".write": "auth != null && (auth.token.role === 'developer' || auth.token.role === 'gramsevak')"
+      },
+      "accounts": {
+        ".read": "auth != null && auth.token.role === 'developer'",
+        ".write": "auth != null && auth.token.role === 'developer'"
+      }
+    },
+    "citizenSubmissions": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || auth.token.role === 'developer' || auth.token.role === 'gramsevak' || auth.token.role === 'operator')",
+        ".write": "auth != null && (auth.uid === $uid || auth.token.role === 'developer' || auth.token.role === 'gramsevak' || auth.token.role === 'operator')"
+      }
+    },
+    "grampanchayatPortalMeta": {
+      "visitorCount": {
+        ".read": true,
+        ".write": "newData.isNumber() && (!data.exists() || newData.val() === data.val() + 1)"
+      }
+    },
+    "rateLimits": {
+      ".read": false,
+      ".write": false
+    }
+  }
+}
