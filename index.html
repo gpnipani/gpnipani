@@ -2110,12 +2110,6 @@
                     </div>
                 </div>
 
-                <!-- Anti-Spam Verification: Firebase App Check / Cloudflare Turnstile -->
-                <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
-                    <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी <span style="color:#dc2626;">*</span></label>
-                    <div id="srvTurnstileBox" style="min-height:36px;"></div>
-                </div>
-
                 <!-- Legal Privacy & Data Protection Disclaimer -->
                 <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; font-size: 15px; color: #1e3a8a; line-height: 1.45;">
                     <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:#0f172a; font-size:15.5px;">
@@ -2207,12 +2201,6 @@
                     </label>
                 </div>
             </div>
-
-            <!-- Anti-Spam Verification: Firebase App Check / Cloudflare Turnstile -->
-            <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
-                <label style="margin-bottom:6px; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी <span style="color:#dc2626;">*</span></label>
-                <div id="cmpTurnstileBox" style="min-height:36px;"></div>
-                </div>
 
             <!-- Legal Privacy & Data Protection Disclaimer -->
             <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; font-size: 15px; color: #1e3a8a; line-height: 1.45;">
@@ -9136,7 +9124,11 @@
         // --- v16: Font Scale (A-, A, A+), Session-Safe Firebase Visitors Count & Auto Last Updated ---
         function applyPortalFontScale(scaleVal) {
             const clamped = Math.max(0.84, Math.min(1.24, Number(scaleVal) || 1));
-            document.documentElement.style.zoom = clamped === 1 ? '' : String(clamped);
+            const pct = Math.round(clamped * 100);
+            document.documentElement.style.fontSize = clamped === 1 ? '' : (pct + '%');
+            if (document.body) {
+                document.body.style.fontSize = clamped === 1 ? '' : (Math.round(18 * clamped) + 'px');
+            }
             try { localStorage.setItem('gp_font_scale_v1', String(clamped)); } catch (e) {}
             document.querySelectorAll('.font-size-btn').forEach(btn => {
                 const role = btn.getAttribute('data-fscale');
@@ -9180,17 +9172,17 @@ function toMarathiDigitsV26(n) {
                 || (typeof FB_DB_URL !== 'undefined' ? FB_DB_URL : '')
                 || 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app').trim().replace(/\/$/, '');
 
-            let baseCount = 0;
+            let localCount = 0;
             try {
                 const keysToCheck = ['gp_last_visitor_count_v1', 'gp_visitor_count_v1', 'gpnipani_visitor_count'];
                 for (const k of keysToCheck) {
                     const v = Number(localStorage.getItem(k) || '0');
-                    if (typeof v === 'number' && !isNaN(v) && v > baseCount) {
-                        baseCount = Math.floor(v);
+                    if (typeof v === 'number' && !isNaN(v) && v > localCount) {
+                        localCount = Math.floor(v);
                     }
                 }
-                if (baseCount > 0) {
-                    el.textContent = toMarathiDigitsV26(baseCount);
+                if (localCount > 0) {
+                    el.textContent = toMarathiDigitsV26(localCount);
                 }
             } catch (e) {}
 
@@ -9199,36 +9191,63 @@ function toMarathiDigitsV26(n) {
             try { lastIncTs = Number(localStorage.getItem('gp_visitor_last_inc_ts_v1') || '0'); } catch (e) {}
             const shouldIncrement = (!lastIncTs) || ((nowTs - lastIncTs) > (30 * 60 * 1000));
 
-            let remoteCount = 0;
             if (dbUrl) {
                 try {
                     const metaUrl = `${dbUrl}/grampanchayatPortalMeta/visitorCount.json`;
-                    const res = await fetch(metaUrl, { cache: 'no-store' });
-                    if (res.ok) {
+                    for (let attempt = 0; attempt < 3; attempt++) {
+                        const res = await fetch(metaUrl, {
+                            cache: 'no-store',
+                            headers: { 'X-Firebase-ETag': 'true' }
+                        });
+                        if (!res.ok) break;
+                        const etag = res.headers.get('ETag') || '';
                         const raw = await res.json();
-                        if (typeof raw === 'number' && !isNaN(raw) && raw > 0) {
-                            remoteCount = Math.floor(raw);
-                        } else if (raw && typeof raw.count === 'number' && !isNaN(raw.count) && raw.count > 0) {
-                            remoteCount = Math.floor(raw.count);
+                        let serverCount = 0;
+                        if (typeof raw === 'number' && !isNaN(raw) && raw >= 0) {
+                            serverCount = Math.floor(raw);
+                        } else if (raw && typeof raw.count === 'number' && !isNaN(raw.count) && raw.count >= 0) {
+                            serverCount = Math.floor(raw.count);
+                        }
+
+                        const displayOrBase = serverCount > 0 ? serverCount : localCount;
+                        if (!shouldIncrement) {
+                            const finalVal = displayOrBase > 0 ? displayOrBase : 1;
+                            try { localStorage.setItem('gp_last_visitor_count_v1', String(finalVal)); } catch (e) {}
+                            el.textContent = toMarathiDigitsV26(finalVal);
+                            return;
+                        }
+
+                        const nextVal = serverCount + 1;
+                        const putHeaders = { 'Content-Type': 'application/json' };
+                        if (etag) putHeaders['if-match'] = etag;
+
+                        const putRes = await fetch(metaUrl, {
+                            method: 'PUT',
+                            headers: putHeaders,
+                            body: JSON.stringify(nextVal)
+                        });
+                        if (putRes.ok) {
+                            try {
+                                localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs));
+                                localStorage.setItem('gp_last_visitor_count_v1', String(nextVal));
+                            } catch (e) {}
+                            el.textContent = toMarathiDigitsV26(nextVal);
+                            return;
+                        }
+                        if (putRes.status === 412) {
+                            continue;
+                        } else {
+                            break;
                         }
                     }
-                    const currentMax = Math.max(remoteCount, baseCount);
-                    const finalVal = currentMax > 0 ? (currentMax + (shouldIncrement ? 1 : 0)) : 1;
-                    if (shouldIncrement) {
-                        try { localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs)); } catch (e) {}
-                        fetch(metaUrl, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(finalVal)
-                        }).catch(() => {});
+                    if (localCount > 0) {
+                        el.textContent = toMarathiDigitsV26(localCount);
+                        return;
                     }
-                    try { localStorage.setItem('gp_last_visitor_count_v1', String(finalVal)); } catch (e) {}
-                    el.textContent = toMarathiDigitsV26(finalVal);
-                    return;
                 } catch (e) {}
             }
 
-            const fallbackVal = baseCount > 0 ? (baseCount + (shouldIncrement ? 1 : 0)) : 1;
+            const fallbackVal = localCount > 0 ? (localCount + (shouldIncrement ? 1 : 0)) : 1;
             if (shouldIncrement) {
                 try { localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs)); } catch (e) {}
             }
