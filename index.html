@@ -892,6 +892,122 @@
             font-weight: 600;
         }
 
+
+        /* Theme-Aware Document Upload Button & Action Effects (Light + Dark Mode) */
+        .btn-upload-doc {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            margin: 0;
+            padding: 8px 15px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            color: #1d4ed8;
+            border: 1.5px dashed #2563eb;
+            box-shadow: 0 2px 8px rgba(37, 99, 235, 0.12);
+            transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.22s ease, border-color 0.22s ease, color 0.22s ease;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .btn-upload-doc .upload-btn-icon {
+            width: 17px;
+            height: 17px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.22s ease;
+        }
+        .btn-upload-doc:hover {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-style: solid;
+            border-color: #1d4ed8;
+            color: #1e3a8a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.22);
+        }
+        .btn-upload-doc:hover .upload-btn-icon {
+            transform: translateY(-2px);
+        }
+        .btn-upload-doc:active {
+            transform: scale(0.97);
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.16);
+        }
+        @keyframes uploadPulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(234, 88, 12, 0.32); }
+            50% { box-shadow: 0 0 0 7px rgba(234, 88, 12, 0); }
+        }
+        @keyframes uploadSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .btn-upload-doc.uploading {
+            background: linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%);
+            color: #c2410c;
+            border: 1.5px solid #ea580c;
+            animation: uploadPulseGlow 1.3s infinite;
+            pointer-events: none;
+        }
+        .btn-upload-doc.uploading .upload-btn-icon {
+            animation: uploadSpin 1s linear infinite;
+        }
+        .btn-upload-doc.ready {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            color: #15803d;
+            border: 1.5px solid #16a34a;
+            box-shadow: 0 3px 10px rgba(22, 163, 74, 0.16);
+        }
+        .btn-upload-doc.ready:hover {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534;
+        }
+        /* Dark Mode Harmony */
+        [data-theme="dark"] .btn-upload-doc {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.22) 0%, rgba(30, 58, 138, 0.34) 100%);
+            color: #93c5fd;
+            border: 1.5px dashed #60a5fa;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+        }
+        [data-theme="dark"] .btn-upload-doc:hover {
+            background: linear-gradient(135deg, rgba(37, 99, 235, 0.36) 0%, rgba(30, 64, 175, 0.48) 100%);
+            border-style: solid;
+            border-color: #93c5fd;
+            color: #dbeafe;
+            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.28);
+        }
+        [data-theme="dark"] .btn-upload-doc.uploading {
+            background: rgba(234, 88, 12, 0.22);
+            color: #fdba74;
+            border: 1.5px solid #fb923c;
+        }
+        [data-theme="dark"] .btn-upload-doc.ready {
+            background: rgba(22, 163, 74, 0.22);
+            color: #86efac;
+            border: 1.5px solid #4ade80;
+            box-shadow: 0 3px 12px rgba(34, 197, 94, 0.2);
+        }
+        [data-theme="dark"] .btn-upload-doc.ready:hover {
+            background: rgba(22, 163, 74, 0.32);
+            color: #bbf7d0;
+        }
+        [data-theme="dark"] .unclickable-file-status.ready {
+            background-color: rgba(34, 197, 94, 0.16);
+            border-color: #4ade80;
+            color: #dcfce7;
+        }
+        [data-theme="dark"] .unclickable-file-status.uploading {
+            background-color: rgba(234, 88, 12, 0.14);
+            border-color: #fb923c;
+            color: #fdba74;
+        }
+
         /* Admin Dashboard Fullscreen View */
         .admin-shell {
             display: none;
@@ -2091,8 +2207,9 @@
                     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                         <input type="hidden" id="srvAttachmentUrl" value="">
                         <div id="srvAttachmentNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
-                        <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
-                            <span>अर्ज / कागदपत्र निवडा</span>
+                        <label class="btn-upload-doc" data-default-label="अर्ज / कागदपत्र निवडा">
+                            <svg class="upload-btn-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <span class="upload-btn-text">अर्ज / कागदपत्र निवडा</span>
                             <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUpload(this, 'srvAttachmentUrl')">
                         </label>
                     </div>
@@ -2104,8 +2221,9 @@
                     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                         <input type="hidden" id="srvAadhaarDocUrl" value="">
                         <div id="srvAadhaarDocNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
-                        <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
-                            <span>कागदपत्र निवडा</span>
+                        <label class="btn-upload-doc" data-default-label="कागदपत्र निवडा">
+                            <svg class="upload-btn-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                            <span class="upload-btn-text">कागदपत्र निवडा</span>
                             <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePrivateDocUpload(this, 'srvAadhaarDocUrl')">
                         </label>
                     </div>
@@ -2214,8 +2332,9 @@
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                     <input type="hidden" id="inqAttachmentUrl" value="">
                     <div id="inqAttachmentNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
-                    <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
-                        <span>कागदपत्र निवडा</span>
+                    <label class="btn-upload-doc" data-default-label="कागदपत्र निवडा">
+                        <svg class="upload-btn-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span class="upload-btn-text">कागदपत्र निवडा</span>
                         <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUpload(this, 'inqAttachmentUrl')">
                     </label>
                 </div>
@@ -2227,8 +2346,9 @@
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                     <input type="hidden" id="inqAadhaarDocUrl" value="">
                     <div id="inqAadhaarDocNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
-                    <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
-                        <span>कागदपत्र निवडा</span>
+                    <label class="btn-upload-doc" data-default-label="कागदपत्र निवडा">
+                        <svg class="upload-btn-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span class="upload-btn-text">कागदपत्र निवडा</span>
                         <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePrivateDocUpload(this, 'inqAadhaarDocUrl')">
                     </label>
                 </div>
@@ -2286,8 +2406,9 @@
                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
                     <input type="hidden" id="cmpAttachmentUrl" value="">
                     <div id="cmpAttachmentNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
-                    <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
-                        <span>तक्रार अर्ज / फोटो निवडा</span>
+                    <label class="btn-upload-doc" data-default-label="तक्रार अर्ज / फोटो निवडा">
+                        <svg class="upload-btn-icon" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span class="upload-btn-text">तक्रार अर्ज / फोटो निवडा</span>
                         <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUpload(this, 'cmpAttachmentUrl')">
                     </label>
                 </div>
@@ -5021,6 +5142,30 @@
             return domDigits.length > stored.length ? domDigits.slice(0, 10) : stored;
         }
 
+        const GP_UPLOAD_ICON_DEFAULT = '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>';
+        const GP_UPLOAD_ICON_SPIN = '<path d="M21 12a9 9 0 1 1-6.219-8.56"/>';
+        const GP_UPLOAD_ICON_DONE = '<polyline points="20 6 9 17 4 12"/>';
+        function syncUploadBtnVisualState(badgeEl, stateClass) {
+            if (!badgeEl || !badgeEl.parentElement) return;
+            const btnLabel = badgeEl.parentElement.querySelector('.btn-upload-doc');
+            if (!btnLabel) return;
+            btnLabel.classList.remove('uploading', 'ready');
+            const textSpan = btnLabel.querySelector('.upload-btn-text');
+            const iconSvg = btnLabel.querySelector('.upload-btn-icon');
+            const defTxt = btnLabel.getAttribute('data-default-label') || 'कागदपत्र निवडा';
+            if (stateClass === 'uploading') {
+                btnLabel.classList.add('uploading');
+                if (textSpan) textSpan.textContent = 'अपलोड होत आहे...';
+                if (iconSvg) iconSvg.innerHTML = GP_UPLOAD_ICON_SPIN;
+            } else if (stateClass === 'ready') {
+                btnLabel.classList.add('ready');
+                if (textSpan) textSpan.textContent = 'जोडले (बदला)';
+                if (iconSvg) iconSvg.innerHTML = GP_UPLOAD_ICON_DONE;
+            } else {
+                if (textSpan) textSpan.textContent = defTxt;
+                if (iconSvg) iconSvg.innerHTML = GP_UPLOAD_ICON_DEFAULT;
+            }
+        }
         function updateCitizenFileBadge(targetInputId, text, stateClass) {
             const badgeId = fileBadgeMap[targetInputId];
             if (!badgeId) return;
@@ -5029,6 +5174,7 @@
             badge.textContent = text;
             badge.classList.remove('uploading', 'ready');
             if (stateClass) badge.classList.add(stateClass);
+            syncUploadBtnVisualState(badge, stateClass);
         }
 
         function isValidIndianMobile(rawPhone) {
