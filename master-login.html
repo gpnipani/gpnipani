@@ -10915,21 +10915,22 @@
             if (clamped === 1) {
                 styleEl.textContent = '';
             } else {
-                const fz = Math.round(18 * clamped);
+                const baseFz = Math.round(18 * clamped);
+                const hFz = Math.round(24 * clamped);
+                const smFz = Math.round(15 * clamped);
                 styleEl.textContent = `
-                    body, body * {
-                        font-size: var(--gp-scaled-fz, inherit);
+                    #publicPortalView p, #publicPortalView li, #publicPortalView a, #publicPortalView span, #publicPortalView label, #publicPortalView button {
+                        font-size: ${baseFz}px;
                     }
-                    #publicPortalView, #publicPortalView p, #publicPortalView span, #publicPortalView a,
-                    #publicPortalView li, #publicPortalView label, #publicPortalView button,
-                    #publicPortalView input, #publicPortalView select, #publicPortalView textarea,
-                    .modal-box, .modal-box p, .modal-box span, .modal-box label, .modal-box button,
-                    .modal-box input, .modal-box select, .modal-box textarea,
-                    footer, footer p, footer a, footer span, footer li {
-                        zoom: ${clamped.toFixed(2)};
+                    #publicPortalView h1, #publicPortalView h2, #publicPortalView h3, .modal-box h3 {
+                        font-size: ${hFz}px;
                     }
-                    .font-size-controls, .font-size-controls * {
-                        zoom: 1 !important;
+                    .modal-box p, .modal-box span, .modal-box label, .modal-box button,
+                    footer p, footer a, footer span, footer li {
+                        font-size: ${smFz}px;
+                    }
+                    .font-size-controls, .font-size-controls button {
+                        font-size: 13px !important;
                     }
                 `;
             }
