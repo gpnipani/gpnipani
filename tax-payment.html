@@ -448,7 +448,8 @@
                 }
             },
             records: [],
-            payments: []
+            payments: [],
+            archives: {}
         };
 
         let taxCaptchaExpected = 7;
@@ -589,6 +590,7 @@
                         if (remote.config) taxSystemState.config = Object.assign(taxSystemState.config, remote.config);
                         if (remote.records) taxSystemState.records = Array.isArray(remote.records) ? remote.records.filter(Boolean) : Object.values(remote.records).filter(Boolean);
                         if (remote.payments) taxSystemState.payments = Array.isArray(remote.payments) ? remote.payments.filter(Boolean) : Object.values(remote.payments).filter(Boolean);
+                        if (remote.archives && typeof remote.archives === 'object') taxSystemState.archives = remote.archives;
                         try { localStorage.setItem('gp_tax_system_v50', JSON.stringify(taxSystemState)); } catch (e) {}
                     }
                 }
@@ -718,6 +720,7 @@
                                     <div style="font-size:15px; font-weight:700; color:#be123c;">${escapeHtml(hAcc.accName || 'ग्रामनिधी खाते')}</div>
                                     <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(hAcc.upiId || 'अद्याप नोंद नाही')}</strong> | रक्कम लॉक: <strong>₹ ${toMarathiDigits(rec.houseTotal)}</strong></div>
                                     ${houseUpiUrl ? `<a href="${escapeHtml(houseUpiUrl)}" class="btn btn-primary" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(rec.houseTotal)} भरा</a>` : ''}
+                                    ${houseUpiUrl ? `<button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrHouseBox', 'Gramnidhi_QR_${escapeHtml(rec.propertyNo)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>` : ''}
                                 </div>
                             </div>
                             <div style="margin-top:12px; border-top:1px dashed var(--border-color); padding-top:10px;">
@@ -766,6 +769,7 @@
                                     <div style="font-size:15px; font-weight:700; color:#0f766e;">${escapeHtml(wAcc.accName || 'पाणीपुरवठा खाते')}</div>
                                     <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(wAcc.upiId || 'अद्याप नोंद नाही')}</strong> | रक्कम लॉक: <strong>₹ ${toMarathiDigits(rec.waterTotal)}</strong></div>
                                     ${waterUpiUrl ? `<a href="${escapeHtml(waterUpiUrl)}" class="btn btn-blue" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(rec.waterTotal)} भरा</a>` : ''}
+                                    ${waterUpiUrl ? `<button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrWaterBox', 'Panipurvatha_QR_${escapeHtml(rec.propertyNo)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>` : ''}
                                 </div>
                             </div>
                             <div style="margin-top:12px; border-top:1px dashed var(--border-color); padding-top:10px;">
@@ -781,6 +785,39 @@
                     </div>
                 </div>
             `;
+
+            // Render citizen's own archived receipts from previous financial years
+            const archEntries = [];
+            const archObj = taxSystemState.archives || {};
+            Object.keys(archObj).sort().reverse().forEach(fyKey => {
+                const yr = archObj[fyKey];
+                const recs = yr && Array.isArray(yr.records) ? yr.records : (yr && yr.records ? Object.values(yr.records) : []);
+                const found = recs.find(x => x && toAsciiDigits(String(x.propertyNo).trim()) === toAsciiDigits(String(rec.propertyNo).trim()));
+                if (found && (found.houseStatus === 'भरणा पूर्ण' || found.waterStatus === 'भरणा पूर्ण')) {
+                    archEntries.push({ fyKey, fyLabel: yr.fyYear || fyKey, rec: computeRecordTotals(found) });
+                }
+            });
+            if (archEntries.length) {
+                const archDiv = document.createElement('div');
+                archDiv.className = 'info-card';
+                archDiv.style.marginTop = '16px';
+                archDiv.style.borderLeft = '5px solid #1d4ed8';
+                archDiv.innerHTML = `
+                    <h3 style="font-size:20px; color:var(--secondary); margin-bottom:10px;">मागील आर्थिक वर्षांच्या मंजूर नमुना नं. १० पावत्या (Archive)</h3>
+                    <div class="grid-2">
+                        ${archEntries.map(item => `
+                            <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:12px; padding:12px;">
+                                <div style="font-size:16.5px; font-weight:700; color:var(--primary); margin-bottom:6px;">आर्थिक वर्ष: ${escapeHtml(item.fyLabel)}</div>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    ${item.rec.houseStatus === 'भरणा पूर्ण' ? `<button type="button" class="btn btn-green" style="padding:6px 12px; font-size:14.5px;" onclick="openArchivedNamuna10('${escapeHtml(item.fyKey)}', 'house')">🧾 घरपट्टी पावती (क्र. ${escapeHtml(item.rec.houseReceiptNo || '-')})</button>` : ''}
+                                    ${item.rec.waterStatus === 'भरणा पूर्ण' ? `<button type="button" class="btn btn-blue" style="padding:6px 12px; font-size:14.5px;" onclick="openArchivedNamuna10('${escapeHtml(item.fyKey)}', 'water')">🧾 पाणीपट्टी पावती (क्र. ${escapeHtml(item.rec.waterReceiptNo || '-')})</button>` : ''}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                host.appendChild(archDiv);
+            }
 
             setTimeout(() => {
                 if (typeof QRCode !== 'undefined') {
@@ -857,9 +894,35 @@
             return n > 0 ? toMarathiDigits(n) : '-';
         }
 
-        function openNamuna10Receipt(fundType) {
+        function downloadDynamicQrPng(boxId, filename) {
+            const box = document.getElementById(boxId);
+            if (!box) return;
+            const canvas = box.querySelector('canvas');
+            const img = box.querySelector('img');
+            let dataUrl = '';
+            if (canvas) dataUrl = canvas.toDataURL('image/png');
+            else if (img && img.src) dataUrl = img.src;
+            if (!dataUrl) { showToast('QR कोड अद्याप तयार होत आहे.', true); return; }
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = filename + '.png';
+            a.click();
+            showToast('QR कोड गॅलरीत सेव्ह झाला! PhonePe / GPay मधून स्कॅन करा.', false);
+        }
+
+        function openArchivedNamuna10(fyKey, fundType) {
             if (!activeTaxRecord) return;
-            const r = activeTaxRecord;
+            const yr = (taxSystemState.archives || {})[fyKey];
+            if (!yr) return;
+            const recs = Array.isArray(yr.records) ? yr.records : Object.values(yr.records || {});
+            const found = recs.find(x => x && toAsciiDigits(String(x.propertyNo).trim()) === toAsciiDigits(String(activeTaxRecord.propertyNo).trim()));
+            if (!found) return;
+            openNamuna10Receipt(fundType, computeRecordTotals(found));
+        }
+
+        function openNamuna10Receipt(fundType, customRec) {
+            const r = customRec || activeTaxRecord;
+            if (!r) return;
             const c = taxSystemState.config || {};
             const gp = escapeHtml(c.gpName || 'पिंपळगाव निपाणी');
             const tal = escapeHtml(c.taluka || 'अकोले');
@@ -870,6 +933,8 @@
             const bookNo = escapeHtml(isHouse ? (r.houseBookNo || '-') : (r.waterBookNo || '-'));
             const paidDt = escapeHtml(isHouse ? (r.housePaidDate || new Date().toLocaleDateString('mr-IN')) : (r.waterPaidDate || new Date().toLocaleDateString('mr-IN')));
             const utr = escapeHtml(isHouse ? (r.houseUtr || '') : (r.waterUtr || ''));
+            const payMode = escapeHtml(isHouse ? (r.housePayMode || 'ऑनलाईन (UPI)') : (r.waterPayMode || 'ऑनलाईन (UPI)'));
+            const colBy = escapeHtml(isHouse ? (r.houseCollectedBy || '') : (r.waterCollectedBy || ''));
             const grandAmt = isHouse ? r.houseTotal : r.waterTotal;
             const words = numberToMarathiWords(grandAmt);
             activeReceiptMeta.filename = `Namuna10_${isHouse ? 'Gharpatti' : 'Panipatti'}_${r.propertyNo}`;
@@ -929,7 +994,7 @@
                         <span>सचिव</span>
                     </div>
                     <div class="n10-footer">ग्रामपंचायत <span class="n10-val">${gp}</span> ता. <span class="n10-val">${tal}</span> जि. <span class="n10-val">${dist}</span></div>
-                    <div class="n10-online-note">डिजिटल नमुना नं. १० पावती | ऑनलाईन UTR क्र.: ${utr || '-'} | अधिकृत पोर्टल: gpnipani.online</div>
+                    <div class="n10-online-note">डिजिटल नमुना नं. १० पावती | माध्यम: ${payMode}${utr ? ' | UTR: ' + utr : ''}${colBy ? ' | वसुली: ' + colBy : ''} | gpnipani.online</div>
                 </div>
             `;
             document.getElementById('namuna10Modal').classList.add('active');

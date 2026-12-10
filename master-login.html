@@ -3178,17 +3178,22 @@
                                 <span class="mtax-badge mtax-badge-paid">फक्त मास्टर ॲडमिन अधिकार (Master Admin Only)</span>
                                 <h3 style="color:#15803d; margin-top:4px; font-size:22px;">नमुना क्र. ९ (Excel) व नमुना क्र. १० (पावती) कर व्यवस्थापन पॅनल</h3>
                             </div>
-                            <a href="tax-payment.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="text-decoration:none; padding:7px 14px; font-size:15px;">नागरिक कर पान पहा ↗</a>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <a href="tax-collector.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:linear-gradient(135deg,#0f766e,#115e59); text-decoration:none; padding:7px 14px; font-size:15px;">वसुली कर्मचारी पोर्टल ↗</a>
+                                <a href="tax-payment.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="text-decoration:none; padding:7px 14px; font-size:15px;">नागरिक कर पान ↗</a>
+                            </div>
                         </div>
 
                         <div class="mtax-tabs-row">
-                            <button type="button" class="mtax-tab-pill active" onclick="switchEmbeddedMasterTaxTab('mtab-accounts', this)">१. ग्रामनिधी व पाणीपुरवठा खाते</button>
-                            <button type="button" class="mtax-tab-pill" onclick="switchEmbeddedMasterTaxTab('mtab-excel', this)">२. डेमो Excel व यादी अपलोड</button>
-                            <button type="button" class="mtax-tab-pill" onclick="switchEmbeddedMasterTaxTab('mtab-verify', this)">३. UTR पडताळणी व नमुना १० मंजुरी</button>
-                            <button type="button" class="mtax-tab-pill" onclick="switchEmbeddedMasterTaxTab('mtab-report', this)">४. करदाता यादी व वसुली अहवाल</button>
+                            <button type="button" class="mtax-tab-pill active" onclick="switchEmbeddedMasterTaxTab('mtab-accounts', this)">१. खाते व पावती क्र.</button>
+                            <button type="button" class="mtax-tab-pill" onclick="switchEmbeddedMasterTaxTab('mtab-excel', this)">२. Excel अपलोड</button>
+                            <button type="button" class="mtax-tab-pill" onclick="switchEmbeddedMasterTaxTab('mtab-verify', this)">३. UTR मंजुरी</button>
+                            <button type="button" class="mtax-tab-pill" onclick="switchEmbeddedMasterTaxTab('mtab-report', this)">४. वसुली अहवाल</button>
+                            <button type="button" class="mtax-tab-pill" onclick="switchEmbeddedMasterTaxTab('mtab-archive', this)">५. आर्काइव्ह व बॅकअप</button>
+                            <button type="button" class="mtax-tab-pill" onclick="switchEmbeddedMasterTaxTab('mtab-collectors', this)">६. वसुली कर्मचारी</button>
                         </div>
 
-                        <!-- Sub-Tab 1: Dual Accounts -->
+                        <!-- Sub-Tab 1: Dual Accounts + Auto Receipt Counters -->
                         <div id="mtab-accounts" class="mtax-pane">
                             <div class="grid-2">
                                 <div class="mtax-fund-card mtax-fund-house">
@@ -3212,23 +3217,26 @@
                                 <div class="form-group"><label>आर्थिक वर्ष (नमुना १० साठी)</label><input type="text" class="form-control" id="cfgTaxFy" placeholder="उदा. २०२६ - २०२७"></div>
                                 <div class="form-group"><label>ग्रामपंचायत नाव</label><input type="text" class="form-control" id="cfgTaxGpName" placeholder="पिंपळगाव निपाणी"></div>
                                 <div class="form-group"><label>तालुका व जिल्हा</label><input type="text" class="form-control" id="cfgTaxTalDist" placeholder="ता. अकोले, जि. अहिल्यानगर"></div>
+                                <div class="form-group"><label>ऑनलाईन पुस्तक क्रमांक (पोर्टलसाठी)</label><input type="text" class="form-control" id="cfgOnlineBookNo" placeholder="उदा. ONL-01"></div>
+                                <div class="form-group"><label>स्वयंचलित घरपट्टी पावती क्र. (सुरुवात)</label><input type="number" class="form-control" id="cfgNextHouseRecNo" placeholder="उदा. 1001"></div>
+                                <div class="form-group"><label>स्वयंचलित पाणीपट्टी पावती क्र. (सुरुवात)</label><input type="number" class="form-control" id="cfgNextWaterRecNo" placeholder="उदा. 2001"></div>
                             </div>
                             <div style="text-align:right; margin-top:8px;">
-                                <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#16a34a,#15803d);" onclick="saveEmbeddedMasterTaxConfig()">दोन्ही खात्यांची सेटिंग सेव्ह करा</button>
+                                <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#16a34a,#15803d);" onclick="saveEmbeddedMasterTaxConfig()">खाते व पावती क्रमांक सेटिंग सेव्ह करा</button>
                             </div>
                         </div>
 
-                        <!-- Sub-Tab 2: Demo Excel & Upload -->
+                        <!-- Sub-Tab 2: Demo Excel & Safe Upload with Confirmation Popup -->
                         <div id="mtab-excel" class="mtax-pane" style="display:none;">
                             <div class="grid-2">
                                 <div class="info-card" style="margin:0; background:var(--bg-subtle);">
                                     <h4 style="color:var(--secondary); margin-bottom:6px; font-size:18px;">पायरी १: नमुना क्र. ९ डेमो Excel डाउनलोड करा</h4>
-                                    <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">या डेमो Excel मध्ये घरपट्टी (थकबाकी + चालू + दिवाबत्ती + आरोग्य कर) आणि पाणीपट्टी (सामान्य/खास थकबाकी + चालू) यांचे तयार कॉलम्स व बेरजेचे फॉर्मुले आहेत.</p>
+                                    <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">या डेमो Excel मध्ये घरपट्टी व पाणीपट्टी (थकबाकी + चालू) यांचे तयार कॉलम्स व बेरजेचे फॉर्मुले आहेत. ग्रामपंचायतीने दरवर्षी अद्ययावत थकबाकी व चालूबाकी भरूनच फाईल अपलोड करावी.</p>
                                     <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#1d4ed8,#1e3a8a);" onclick="downloadEmbeddedDemoNamuna9Excel()">📥 डेमो Excel फाईल डाउनलोड करा (.xlsx)</button>
                                 </div>
                                 <div class="info-card" style="margin:0; background:var(--bg-subtle);">
                                     <h4 style="color:var(--primary); margin-bottom:6px; font-size:18px;">पायरी २: भरलेली नमुना क्र. ९ Excel / CSV अपलोड करा</h4>
-                                    <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">माहिती भरलेली .xlsx, .xls किंवा .csv फाईल निवडा. एकूण घरपट्टी, एकूण पाणीपट्टी व एकूण कर आपोआप मोजला जाईल.</p>
+                                    <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">फाईल निवडल्यावर थेट सेव्ह न होता आधी <strong>सुरक्षा पॉपअप</strong> उघडेल, ज्यात बॅकअप सूचना व <em>Safe Merge</em> किंवा <em>Archive & Replace</em> असे दोन स्पष्ट पर्याय मिळतील.</p>
                                     <label class="btn-upload-doc">
                                         <span>📤 नमुना ९ Excel फाईल निवडा</span>
                                         <input type="file" id="inpEmbeddedTaxExcel" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleEmbeddedNamuna9Upload(this)">
@@ -3238,7 +3246,7 @@
                             </div>
                         </div>
 
-                        <!-- Sub-Tab 3: UTR Verification & Namuna 10 Approval -->
+                        <!-- Sub-Tab 3: UTR Verification & Auto Namuna 10 Approval -->
                         <div id="mtab-verify" class="mtax-pane" style="display:none;">
                             <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
                                 <button type="button" class="btn btn-secondary" onclick="renderEmbeddedVerifyList('all')">सर्व भरणा विनंत्या</button>
@@ -3249,7 +3257,7 @@
                             <div id="embeddedMasterVerifyList"></div>
                         </div>
 
-                        <!-- Sub-Tab 4: Taxpayer Records & Recovery Report -->
+                        <!-- Sub-Tab 4: Taxpayer Records & Recovery Report (Cash vs UPI) -->
                         <div id="mtab-report" class="mtax-pane" style="display:none;">
                             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
                                 <div id="embeddedRecoverySummary" style="font-size:16px; color:var(--secondary);"></div>
@@ -3257,9 +3265,83 @@
                             </div>
                             <div class="mtax-tbl-wrap" id="embeddedMasterRecordsTable"></div>
                         </div>
+
+                        <!-- Sub-Tab 5: Archives & 1-Click Backup/Restore + Auto-Snapshots -->
+                        <div id="mtab-archive" class="mtax-pane" style="display:none;">
+                            <div class="grid-2" style="margin-bottom:16px;">
+                                <div class="info-card" style="margin:0; background:var(--bg-subtle); border-left:4px solid #15803d;">
+                                    <h4 style="color:#15803d; margin-bottom:6px; font-size:18px;">१-क्लिक संपूर्ण कर डेटा बॅकअप व रिस्टोअर</h4>
+                                    <p style="font-size:14.5px; color:var(--text-muted); margin-bottom:10px;">सर्व करदाते, UTR, नमुना १० पावत्या, आर्काइव्ह व वसुली कर्मचारी डेटा JSON मध्ये सेव्ह करा किंवा रिस्टोअर करा.</p>
+                                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                        <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#16a34a,#15803d); font-size:14.5px;" onclick="downloadTaxSystemBackupJson()">⬇ बॅकअप डाउनलोड (JSON)</button>
+                                        <label class="btn-upload-doc" style="font-size:14.5px;">
+                                            <span>⬆ बॅकअप रिस्टोअर करा</span>
+                                            <input type="file" accept=".json" style="display:none;" onchange="restoreTaxSystemBackupJson(this)">
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="info-card" style="margin:0; background:var(--bg-subtle); border-left:4px solid #1d4ed8;">
+                                    <h4 style="color:#1d4ed8; margin-bottom:6px; font-size:18px;">स्वयंचलित सेफ्टी स्नॅपशॉट्स (Auto-Backups)</h4>
+                                    <p style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">प्रत्येक Excel अपलोडपूर्वी जुन्या डेटाचा स्नॅपशॉट आपोआप Firebase मध्ये जतन होतो.</p>
+                                    <div id="embeddedTaxSnapshotsList" style="max-height:130px; overflow-y:auto; font-size:14px;">लोड होत आहे...</div>
+                                </div>
+                            </div>
+
+                            <div class="info-card" style="margin:0;">
+                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                                    <h4 style="color:var(--secondary); font-size:19px;">मागील आर्थिक वर्षांचा आर्काइव्ह डेटा व पावत्या</h4>
+                                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                        <select id="selArchivedTaxFy" class="form-control" style="width:auto; min-width:170px;" onchange="renderEmbeddedArchiveView()"></select>
+                                        <button type="button" class="btn btn-secondary" style="padding:7px 12px; font-size:14.5px;" onclick="downloadArchivedFyExcel()">⬇ निवडलेल्या वर्षाचे Excel</button>
+                                    </div>
+                                </div>
+                                <div id="embeddedArchiveSummary" style="font-size:15px; color:var(--primary); margin-bottom:10px;"></div>
+                                <div class="mtax-tbl-wrap" id="embeddedArchiveTable"></div>
+                            </div>
+                        </div>
+
+                        <!-- Sub-Tab 6: Tax Collectors Management (Dedicated Book Nos.) -->
+                        <div id="mtab-collectors" class="mtax-pane" style="display:none;">
+                            <div class="info-card" style="background:var(--bg-subtle); margin-bottom:14px;">
+                                <h4 style="color:var(--secondary); margin-bottom:8px; font-size:18.5px;">नवीन वसुली कर्मचारी जोडा व स्वतंत्र पुस्तक क्रमांक द्या</h4>
+                                <div class="grid-2">
+                                    <div class="form-group" style="margin-bottom:8px;"><label>वसुली कर्मचाऱ्याचे पूर्ण नाव <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="inpNewColName" placeholder="उदा. श्री. संतोष कदम"></div>
+                                    <div class="form-group" style="margin-bottom:8px;"><label>Google ईमेल आयडी <span style="color:#dc2626;">*</span></label><input type="email" class="form-control" id="inpNewColEmail" placeholder="उदा. santosh.gp@gmail.com"></div>
+                                    <div class="form-group" style="margin-bottom:8px;"><label>स्वतंत्र घरपट्टी पुस्तक क्रमांक <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="inpNewColHouseBook" placeholder="उदा. HB-01"></div>
+                                    <div class="form-group" style="margin-bottom:8px;"><label>स्वतंत्र पाणीपट्टी पुस्तक क्रमांक <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="inpNewColWaterBook" placeholder="उदा. WB-01"></div>
+                                </div>
+                                <div style="text-align:right; margin-top:6px;">
+                                    <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#0f766e,#115e59);" onclick="addOrUpdateTaxCollector()">+ वसुली कर्मचारी सेव्ह करा</button>
+                                </div>
+                            </div>
+                            <div id="embeddedCollectorsList"></div>
+                        </div>
                     </div>
 
-
+                    <!-- Excel Upload Safety Confirmation Modal -->
+                    <div class="modal-backdrop" id="mtaxUploadConfirmModal" style="z-index:13000;">
+                        <div class="modal-box" style="max-width:560px; border:2.5px solid #d97706;">
+                            <h3 style="color:#b45309; font-size:22px; margin-bottom:8px;">⚠ नमुना क्र. ९ Excel अपलोड — सुरक्षा पडताळणी</h3>
+                            <p id="mtaxUploadSummaryText" style="font-size:16px; color:var(--text-main); margin-bottom:10px;"></p>
+                            <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:10px; padding:10px 12px; margin-bottom:14px; font-size:14.5px; color:#78350f;">
+                                <strong>महत्त्वाची सूचना:</strong> कोणताही बदल करण्यापूर्वी सध्याच्या कर डेटाचा बॅकअप डाउनलोड करून ठेवणे सुरक्षित राहील. (सिस्टम स्वतःही Firebase मध्ये Auto-Backup जतन करेल.)
+                                <div style="margin-top:8px;">
+                                    <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:14px;" onclick="downloadTaxSystemBackupJson()">📥 आधी बॅकअप डाउनलोड करा (JSON)</button>
+                                </div>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:10px; margin-bottom:14px;">
+                                <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#1d4ed8,#1e3a8a); text-align:left; justify-content:flex-start; padding:11px 14px;" onclick="executePendingExcelUpload('merge')">
+                                    <span><strong>पर्याय १: फक्त अपडेट / नवीन नावे जोडा (Safe Merge)</strong><br><small style="font-weight:500; opacity:0.92;">फक्त Excel मधील मालमत्ता अपडेट होतील किंवा जोडल्या जातील; जुन्या इतर नोंदी व भरलेल्या पावत्या सुरक्षित राहतील.</small></span>
+                                </button>
+                                <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#d97706,#b45309); text-align:left; justify-content:flex-start; padding:11px 14px;" onclick="executePendingExcelUpload('archive_replace')">
+                                    <span><strong>पर्याय २: नवीन आर्थिक वर्षासाठी यादी बदला (Archive & Replace)</strong><br><small style="font-weight:500; opacity:0.92;">चालू वर्षाचा संपूर्ण डेटा व पावत्या 'आर्काइव्ह' मध्ये कायम सुरक्षित ठेवून नवीन वर्षाची यादी लागू होईल.</small></span>
+                                </button>
+                            </div>
+                            <div style="text-align:right;">
+                                <button type="button" class="btn btn-secondary" onclick="closeMtaxUploadModal()">रद्द करा</button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -5947,19 +6029,20 @@
         // --- Admin Editors for v17 Sections (Multi-Bank Tax, Budget, Directory, Multi-Photo Gallery, Custom Sections w/ Show in Menu) ---
         let editingTaxIdx = -1;
 
-        // ==================== MASTER ADMIN EMBEDDED TAX SYSTEM (NAMUNA 9 & 10) ====================
+        // ==================== MASTER ADMIN EMBEDDED TAX SYSTEM v54 (NAMUNA 9 & 10 + ARCHIVE + COLLECTORS) ====================
         let masterTaxSysState = {
             config: {
-                gpName: 'पिंपळगाव निपाणी',
-                taluka: 'अकोले',
-                district: 'अहिल्यानगर',
-                fyYear: '२०२६ - २०२७',
+                gpName: 'पिंपळगाव निपाणी', taluka: 'अकोले', district: 'अहिल्यानगर', fyYear: '२०२६ - २०२७',
+                onlineBookNo: 'ONL-01', nextHouseReceiptNo: 1001, nextWaterReceiptNo: 2001,
                 houseAccount: { accName: 'ग्रामनिधी खाते, ग्रामपंचायत पिंपळगाव निपाणी', bankName: '', accNo: '', upiId: '', whatsapp: '' },
                 waterAccount: { accName: 'पाणीपुरवठा निधी, ग्रामपंचायत पिंपळगाव निपाणी', bankName: '', accNo: '', upiId: '', whatsapp: '' }
             },
             records: [],
-            payments: []
+            payments: [],
+            archives: {},
+            collectors: []
         };
+        let pendingParsedExcelRows = null;
 
         function mtaxToMar(num) {
             const d = ['०','१','२','३','४','५','६','७','८','९'];
@@ -5994,9 +6077,11 @@
                 waterArrearsTotal, waterCurrentTotal, waterTotal, grandTotal: houseTotal + waterTotal
             });
         }
+        function getMasterTaxBaseDbUrl() {
+            return ((appState && appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl) || 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app').trim().replace(/\/$/, '');
+        }
         function getMasterTaxNodeUrl() {
-            const dbUrl = ((appState && appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl) || 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app').trim().replace(/\/$/, '');
-            return dbUrl + '/grampanchayatTaxSystem';
+            return getMasterTaxBaseDbUrl() + '/grampanchayatTaxSystem';
         }
         async function loadEmbeddedMasterTaxState(showMsg) {
             if (currentRole !== 'developer') return;
@@ -6015,6 +6100,8 @@
                         if (remote.config) masterTaxSysState.config = Object.assign(masterTaxSysState.config, remote.config);
                         if (remote.records) masterTaxSysState.records = Array.isArray(remote.records) ? remote.records.filter(Boolean) : Object.values(remote.records).filter(Boolean);
                         if (remote.payments) masterTaxSysState.payments = Array.isArray(remote.payments) ? remote.payments.filter(Boolean) : Object.values(remote.payments).filter(Boolean);
+                        if (remote.archives && typeof remote.archives === 'object') masterTaxSysState.archives = remote.archives;
+                        if (remote.collectors) masterTaxSysState.collectors = Array.isArray(remote.collectors) ? remote.collectors.filter(Boolean) : Object.values(remote.collectors).filter(Boolean);
                         try { localStorage.setItem('gp_tax_system_v50', JSON.stringify(masterTaxSysState)); } catch (e) {}
                     }
                 }
@@ -6022,6 +6109,7 @@
             populateEmbeddedMasterTaxInputs();
             renderEmbeddedVerifyList('all');
             renderEmbeddedRecordsTable();
+            renderEmbeddedCollectorsList();
             if (showMsg) showToast('ताजी कर व भरणा यादी लोड झाली!');
         }
         async function saveEmbeddedMasterTaxState() {
@@ -6043,6 +6131,27 @@
             }
             return false;
         }
+        async function createAutoTaxBackupSnapshot(reasonLabel) {
+            try {
+                const snapKey = 'snap_' + Date.now();
+                const snapObj = {
+                    createdAt: new Date().toLocaleString('mr-IN'),
+                    reason: reasonLabel || 'Excel Upload Pre-Snapshot',
+                    fyYear: (masterTaxSysState.config && masterTaxSysState.config.fyYear) || '',
+                    recordCount: (masterTaxSysState.records || []).length,
+                    data: masterTaxSysState
+                };
+                const base = getMasterTaxBaseDbUrl() + '/grampanchayatTaxBackups/' + snapKey + '.json';
+                let tok = '';
+                try { tok = (typeof getActiveFirebaseIdToken === 'function') ? await getActiveFirebaseIdToken() : (firebaseMasterIdToken || ''); } catch (e) {}
+                const urls = tok ? [base + '?auth=' + encodeURIComponent(tok), base] : [base];
+                for (const u of urls) {
+                    const res = await fetch(u, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(snapObj) });
+                    if (res.ok) return true;
+                }
+            } catch (e) {}
+            return false;
+        }
         function switchEmbeddedMasterTaxTab(tabId, btnEl) {
             document.querySelectorAll('#embeddedMasterTaxPanel .mtax-pane').forEach(p => p.style.display = 'none');
             document.querySelectorAll('#embeddedMasterTaxPanel .mtax-tab-pill').forEach(b => b.classList.remove('active'));
@@ -6051,6 +6160,8 @@
             if (btnEl) btnEl.classList.add('active');
             if (tabId === 'mtab-verify') renderEmbeddedVerifyList('all');
             if (tabId === 'mtab-report') renderEmbeddedRecordsTable();
+            if (tabId === 'mtab-archive') { populateArchiveFyDropdown(); loadAutoTaxSnapshotsList(); }
+            if (tabId === 'mtab-collectors') renderEmbeddedCollectorsList();
         }
         function populateEmbeddedMasterTaxInputs() {
             const c = masterTaxSysState.config || {};
@@ -6062,6 +6173,9 @@
             setV('cfgTaxFy', c.fyYear || '२०२६ - २०२७');
             setV('cfgTaxGpName', c.gpName || 'पिंपळगाव निपाणी');
             setV('cfgTaxTalDist', `ता. ${c.taluka || 'अकोले'}, जि. ${c.district || 'अहिल्यानगर'}`);
+            setV('cfgOnlineBookNo', c.onlineBookNo || 'ONL-01');
+            setV('cfgNextHouseRecNo', c.nextHouseReceiptNo || 1001);
+            setV('cfgNextWaterRecNo', c.nextWaterReceiptNo || 2001);
         }
         async function saveEmbeddedMasterTaxConfig() {
             if (currentRole !== 'developer') { showToast('हा अधिकार फक्त मास्टर ॲडमिनसाठी राखीव आहे.'); return; }
@@ -6074,11 +6188,14 @@
                 taluka: mTal ? mTal[1].trim() : 'अकोले',
                 district: mDist ? mDist[1].trim() : 'अहिल्यानगर',
                 fyYear: g('cfgTaxFy') || '२०२६ - २०२७',
+                onlineBookNo: g('cfgOnlineBookNo') || 'ONL-01',
+                nextHouseReceiptNo: Math.max(1, parseInt(g('cfgNextHouseRecNo'), 10) || 1001),
+                nextWaterReceiptNo: Math.max(1, parseInt(g('cfgNextWaterRecNo'), 10) || 2001),
                 houseAccount: { accName: g('cfgHouseAccName'), bankName: g('cfgHouseBank'), accNo: g('cfgHouseAccNo'), upiId: g('cfgHouseUpi'), whatsapp: marathiDigitsToAscii(g('cfgHouseWa')).replace(/\D/g,'').slice(-10) },
                 waterAccount: { accName: g('cfgWaterAccName'), bankName: g('cfgWaterBank'), accNo: g('cfgWaterAccNo'), upiId: g('cfgWaterUpi'), whatsapp: marathiDigitsToAscii(g('cfgWaterWa')).replace(/\D/g,'').slice(-10) }
             };
             await saveEmbeddedMasterTaxState();
-            showToast('ग्रामनिधी व पाणीपुरवठा खात्यांची सेटिंग सेव्ह झाली!');
+            showToast('ग्रामनिधी, पाणीपुरवठा व स्वयंचलित पावती क्रमांक सेटिंग सेव्ह झाली!');
         }
         function downloadEmbeddedDemoNamuna9Excel() {
             if (typeof XLSX === 'undefined') { showToast('Excel लायब्ररी लोड होत आहे, कृपया २ सेकंदांनी पुन्हा प्रयत्न करा.'); return; }
@@ -6091,7 +6208,7 @@
             ];
             const sampleRows = [
                 ['१', '101', 'उदाहरण करदाता १', '9800000001', '२०२६ - २०२७', 'B-101', 500, 600, 25, 25, 25, 25, 0, 0, 0, 1200, 0, 0, 600, 600, 0, 0, 0, 1200, 2400],
-                ['२', '102', 'उदाहरण करदाता २', '9800000002', '२०२६ - २०२७', 'B-102', 0, 800, 0, 45, 0, 45, 0, 0, 0, 890, 0, 0, 0, 0, 0, 0, 0, 0, 890]
+                ['२', '102', 'उदाहरण करदाता २', '', '२०२६ - २०२७', 'B-102', 0, 800, 0, 45, 0, 45, 0, 0, 0, 890, 0, 0, 0, 0, 0, 0, 0, 0, 890]
             ];
             const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
             ws['P2'] = { f: 'SUM(G2:O2)' }; ws['X2'] = { f: 'SUM(Q2:T2)+V2+W2' }; ws['Y2'] = { f: 'P2+X2' };
@@ -6107,7 +6224,7 @@
             if (!file) return;
             if (typeof XLSX === 'undefined') { showToast('Excel लायब्ररी लोड होत आहे, कृपया पुन्हा प्रयत्न करा.'); return; }
             const reader = new FileReader();
-            reader.onload = async (ev) => {
+            reader.onload = (ev) => {
                 try {
                     const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
                     const ws = wb.Sheets[wb.SheetNames[0]];
@@ -6124,7 +6241,7 @@
                         const name = String(getCol(['करदात्याचे नाव', 'नाव', 'Name', 'name'])).trim();
                         if (!propNo || !name) return;
                         const mobile = marathiDigitsToAscii(String(getCol(['मोबाईल क्रमांक', 'मोबाईल', 'Mobile', 'mobile']))).replace(/\D/g, '').slice(-10);
-                        const rec = mtaxComputeTotals({
+                        parsed.push(mtaxComputeTotals({
                             ward: String(getCol(['प्रभाग क्र.', 'प्रभाग', 'Ward'])).trim(),
                             propertyNo: propNo, name, mobile,
                             fyYear: String(getCol(['आर्थिक वर्ष', 'FY'])).trim() || masterTaxSysState.config.fyYear || '२०२६ - २०२७',
@@ -6146,27 +6263,18 @@
                             waterNoticeFee: getCol(['पाणीपट्टी नोटीस फी']),
                             warrantFee: getCol(['वारंट फी']),
                             houseStatus: 'प्रलंबित', waterStatus: 'प्रलंबित',
-                            houseReceiptNo: '', houseBookNo: '', housePaidDate: '', houseUtr: '',
-                            waterReceiptNo: '', waterBookNo: '', waterPaidDate: '', waterUtr: ''
-                        });
-                        const old = (masterTaxSysState.records || []).find(o => o && String(o.propertyNo) === propNo);
-                        if (old) {
-                            if (old.houseStatus === 'भरणा पूर्ण') {
-                                rec.houseStatus = old.houseStatus; rec.houseReceiptNo = old.houseReceiptNo; rec.houseBookNo = old.houseBookNo; rec.housePaidDate = old.housePaidDate; rec.houseUtr = old.houseUtr;
-                            }
-                            if (old.waterStatus === 'भरणा पूर्ण') {
-                                rec.waterStatus = old.waterStatus; rec.waterReceiptNo = old.waterReceiptNo; rec.waterBookNo = old.waterBookNo; rec.waterPaidDate = old.waterPaidDate; rec.waterUtr = old.waterUtr;
-                            }
-                        }
-                        parsed.push(rec);
+                            houseReceiptNo: '', houseBookNo: '', housePaidDate: '', houseUtr: '', housePayMode: '', houseCollectedBy: '',
+                            waterReceiptNo: '', waterBookNo: '', waterPaidDate: '', waterUtr: '', waterPayMode: '', waterCollectedBy: ''
+                        }));
                     });
                     if (!parsed.length) { showToast('फाईलमध्ये वैध करदाता नोंदी आढळल्या नाहीत. कृपया डेमो Excel फॉरमॅट वापरा.'); return; }
-                    masterTaxSysState.records = parsed;
-                    await saveEmbeddedMasterTaxState();
-                    const msgEl = document.getElementById('embeddedExcelUploadMsg');
-                    if (msgEl) msgEl.textContent = `✓ एकूण ${mtaxToMar(parsed.length)} करदात्यांची नमुना क्र. ९ माहिती यशस्वीरित्या अपलोड व सेव्ह झाली!`;
-                    showToast(`एकूण ${mtaxToMar(parsed.length)} करदाते सेव्ह झाले!`);
-                    renderEmbeddedRecordsTable();
+                    pendingParsedExcelRows = parsed;
+                    const sumTxt = document.getElementById('mtaxUploadSummaryText');
+                    if (sumTxt) {
+                        sumTxt.innerHTML = `निवडलेल्या Excel फाईलमध्ये एकूण <strong>${mtaxToMar(parsed.length)}</strong> करदात्यांच्या नोंदी आढळल्या आहेत (सध्या पोर्टलवर <strong>${mtaxToMar((masterTaxSysState.records || []).length)}</strong> नोंदी आहेत). कृपया योग्य पर्याय निवडा:`;
+                    }
+                    const mod = document.getElementById('mtaxUploadConfirmModal');
+                    if (mod) mod.classList.add('active');
                 } catch (err) {
                     console.error(err);
                     showToast('Excel फाईल वाचताना त्रुटी आली. कृपया डेमो फॉरमॅट तपासा.');
@@ -6174,6 +6282,59 @@
             };
             reader.readAsArrayBuffer(file);
             inputEl.value = '';
+        }
+        function closeMtaxUploadModal() {
+            pendingParsedExcelRows = null;
+            const mod = document.getElementById('mtaxUploadConfirmModal');
+            if (mod) mod.classList.remove('active');
+        }
+        async function executePendingExcelUpload(mode) {
+            if (currentRole !== 'developer' || !Array.isArray(pendingParsedExcelRows)) return;
+            const incoming = pendingParsedExcelRows;
+            // Always save an automatic pre-upload snapshot in Firebase first
+            if ((masterTaxSysState.records || []).length > 0) {
+                await createAutoTaxBackupSnapshot(mode === 'merge' ? 'Safe Merge पूर्वीचा बॅकअप' : 'Archive & Replace पूर्वीचा बॅकअप');
+            }
+            if (mode === 'merge') {
+                const map = new Map();
+                (masterTaxSysState.records || []).forEach(r => { if (r && r.propertyNo) map.set(String(r.propertyNo), r); });
+                incoming.forEach(rec => {
+                    const old = map.get(String(rec.propertyNo));
+                    if (old) {
+                        if (!rec.mobile && old.mobile) rec.mobile = old.mobile;
+                        if (old.houseStatus === 'भरणा पूर्ण') {
+                            rec.houseStatus = old.houseStatus; rec.houseReceiptNo = old.houseReceiptNo; rec.houseBookNo = old.houseBookNo; rec.housePaidDate = old.housePaidDate; rec.houseUtr = old.houseUtr; rec.housePayMode = old.housePayMode; rec.houseCollectedBy = old.houseCollectedBy;
+                        }
+                        if (old.waterStatus === 'भरणा पूर्ण') {
+                            rec.waterStatus = old.waterStatus; rec.waterReceiptNo = old.waterReceiptNo; rec.waterBookNo = old.waterBookNo; rec.waterPaidDate = old.waterPaidDate; rec.waterUtr = old.waterUtr; rec.waterPayMode = old.waterPayMode; rec.waterCollectedBy = old.waterCollectedBy;
+                        }
+                    }
+                    map.set(String(rec.propertyNo), rec);
+                });
+                masterTaxSysState.records = Array.from(map.values());
+            } else {
+                // Archive current year before replacing
+                if ((masterTaxSysState.records || []).length > 0) {
+                    if (!masterTaxSysState.archives || typeof masterTaxSysState.archives !== 'object') masterTaxSysState.archives = {};
+                    const oldFy = (masterTaxSysState.config && masterTaxSysState.config.fyYear) || ('FY_' + new Date().getFullYear());
+                    const archKey = oldFy.replace(/[^a-zA-Z0-9\u0900-\u097F_-]/g, '_') + '_' + String(Date.now()).slice(-4);
+                    masterTaxSysState.archives[archKey] = {
+                        fyYear: oldFy,
+                        archivedAt: new Date().toLocaleString('mr-IN'),
+                        records: masterTaxSysState.records.slice(),
+                        payments: (masterTaxSysState.payments || []).slice()
+                    };
+                }
+                if (incoming[0] && incoming[0].fyYear) masterTaxSysState.config.fyYear = incoming[0].fyYear;
+                masterTaxSysState.records = incoming;
+                masterTaxSysState.payments = [];
+            }
+            await saveEmbeddedMasterTaxState();
+            const msgEl = document.getElementById('embeddedExcelUploadMsg');
+            if (msgEl) msgEl.textContent = `✓ ${mode === 'merge' ? 'Safe Merge' : 'Archive & Replace'} यशस्वी! एकूण ${mtaxToMar(masterTaxSysState.records.length)} करदाते सक्रिय आहेत (जुना डेटा सुरक्षित जतन केला आहे).`;
+            closeMtaxUploadModal();
+            renderEmbeddedRecordsTable();
+            showToast('नमुना क्र. ९ यादी सुरक्षितपणे अपडेट झाली!');
         }
         function renderEmbeddedVerifyList(filterFund) {
             const box = document.getElementById('embeddedMasterVerifyList');
@@ -6183,31 +6344,36 @@
                 box.innerHTML = '<div style="padding:16px; text-align:center; color:var(--text-muted); background:var(--bg-subtle); border-radius:10px;">सध्या कोणतीही ऑनलाइन कर भरणा विनंती प्रलंबित नाही.</div>';
                 return;
             }
+            const cfg = masterTaxSysState.config || {};
             box.innerHTML = list.map(p => {
                 const isHouse = p.fundType === 'house';
                 const statusBadge = p.status === 'मंजूर' ? 'mtax-badge-paid' : (p.status === 'नाकारले' ? 'mtax-badge-pending' : 'mtax-badge-verify');
+                const autoRec = isHouse ? (cfg.nextHouseReceiptNo || 1001) : (cfg.nextWaterReceiptNo || 2001);
+                const defBook = cfg.onlineBookNo || 'ONL-01';
                 return `
                     <div class="info-card" style="padding:14px; border-left:5px solid ${isHouse ? '#be123c' : '#0f766e'}; margin-bottom:10px;">
                         <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
                             <div>
                                 <span class="mtax-badge ${statusBadge}">${escapeHtml(p.status || 'पडताळणी सुरू')}</span>
                                 <strong style="margin-left:6px; font-size:17.5px;">${isHouse ? 'ग्रामनिधी (घरपट्टी)' : 'पाणीपुरवठा (पाणीपट्टी)'} — ₹ ${mtaxToMar(p.amount)}</strong>
+                                ${p.paymentMode ? `<span class="mtax-badge mtax-badge-na" style="margin-left:6px;">${escapeHtml(p.paymentMode)}</span>` : ''}
                             </div>
                             <span style="font-size:14px; color:var(--text-muted);">${escapeHtml(p.submittedAt || '')}</span>
                         </div>
                         <div style="font-size:15.5px; margin-bottom:8px;">
-                            <strong>करदाता:</strong> ${escapeHtml(p.name)} | <strong>घर नं.:</strong> ${escapeHtml(p.propertyNo)} | <strong>मोबाईल:</strong> ${escapeHtml(p.mobile)} | <strong>UTR क्र.:</strong> <span style="color:var(--primary);">${escapeHtml(p.utr)}</span>
-                            ${p.proofUrl ? ` | <a href="${escapeHtml(p.proofUrl)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;">पेमेंट स्क्रीनशॉट पहा ↗</a>` : ''}
+                            <strong>करदाता:</strong> ${escapeHtml(p.name)} | <strong>घर नं.:</strong> ${escapeHtml(p.propertyNo)} | <strong>मोबाईल:</strong> ${escapeHtml(p.mobile || '-')} | <strong>UTR:</strong> <span style="color:var(--primary);">${escapeHtml(p.utr || '-')}</span>
+                            ${p.collectorName ? ` | <strong>वसुली:</strong> ${escapeHtml(p.collectorName)}` : ''}
+                            ${p.proofUrl ? ` | <a href="${escapeHtml(p.proofUrl)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;">स्क्रीनशॉट पहा ↗</a>` : ''}
                         </div>
                         ${p.status !== 'मंजूर' ? `
                         <div class="grid-3" style="align-items:end;">
-                            <div class="form-group" style="margin:0;"><label style="font-size:14px;">नमुना १० पावती नं.</label><input type="text" class="form-control" id="apvRecNo_${escapeHtml(p.id)}" placeholder="उदा. 104"></div>
-                            <div class="form-group" style="margin:0;"><label style="font-size:14px;">पुस्तक नं.</label><input type="text" class="form-control" id="apvBookNo_${escapeHtml(p.id)}" placeholder="उदा. 02"></div>
+                            <div class="form-group" style="margin:0;"><label style="font-size:14px;">स्वयंचलित पावती नं.</label><input type="text" class="form-control" id="apvRecNo_${escapeHtml(p.id)}" value="${escapeHtml(String(autoRec))}"></div>
+                            <div class="form-group" style="margin:0;"><label style="font-size:14px;">पुस्तक नं.</label><input type="text" class="form-control" id="apvBookNo_${escapeHtml(p.id)}" value="${escapeHtml(defBook)}"></div>
                             <div style="display:flex; gap:8px;">
                                 <button type="button" class="btn btn-primary" style="background:linear-gradient(135deg,#16a34a,#15803d); padding:8px 14px; font-size:15px;" onclick="approveEmbeddedTaxPayment('${escapeHtml(p.id)}')">✓ मंजूर करा</button>
                                 <button type="button" class="btn btn-secondary" style="background:#dc2626; color:#fff; border:none; padding:8px 12px; font-size:15px;" onclick="rejectEmbeddedTaxPayment('${escapeHtml(p.id)}')">✕ नाकारा</button>
                             </div>
-                        </div>` : `<div style="font-size:15px; color:#15803d;">✓ नमुना १० पावती क्र. <strong>${escapeHtml(p.receiptNo)}</strong> (पुस्तक क्र. ${escapeHtml(p.bookNo || '-')}) मंजूर झाली आहे.</div>`}
+                        </div>` : `<div style="font-size:15px; color:#15803d;">✓ नमुना १० पावती क्र. <strong>${escapeHtml(p.receiptNo)}</strong> (पुस्तक क्र. ${escapeHtml(p.bookNo || '-')}) मंजूर व लॉक झाली आहे.</div>`}
                     </div>
                 `;
             }).join('');
@@ -6216,23 +6382,32 @@
             if (currentRole !== 'developer') return;
             const p = (masterTaxSysState.payments || []).find(x => x && x.id === payId);
             if (!p) return;
-            const recNo = (document.getElementById('apvRecNo_' + payId)?.value || '').trim();
-            const bookNo = (document.getElementById('apvBookNo_' + payId)?.value || '').trim();
-            if (!recNo) { showToast('कृपया अधिकृत नमुना १० पावती क्रमांक भरा.'); return; }
+            const isHouse = p.fundType === 'house';
+            const cfg = masterTaxSysState.config || {};
+            let recNo = (document.getElementById('apvRecNo_' + payId)?.value || '').trim();
+            if (!recNo) recNo = String(isHouse ? (cfg.nextHouseReceiptNo || 1001) : (cfg.nextWaterReceiptNo || 2001));
+            const bookNo = (document.getElementById('apvBookNo_' + payId)?.value || '').trim() || (cfg.onlineBookNo || 'ONL-01');
+            const numVal = parseInt(recNo, 10);
+            if (!isNaN(numVal)) {
+                if (isHouse && numVal >= (cfg.nextHouseReceiptNo || 1001)) cfg.nextHouseReceiptNo = numVal + 1;
+                if (!isHouse && numVal >= (cfg.nextWaterReceiptNo || 2001)) cfg.nextWaterReceiptNo = numVal + 1;
+            }
             const todayMar = new Date().toLocaleDateString('mr-IN');
-            p.status = 'मंजूर'; p.receiptNo = recNo; p.bookNo = bookNo || '-'; p.approvedAt = todayMar;
+            p.status = 'मंजूर'; p.receiptNo = recNo; p.bookNo = bookNo; p.approvedAt = todayMar;
+            p.paymentMode = p.paymentMode || 'ऑनलाईन (UPI)';
             const rec = (masterTaxSysState.records || []).find(r => r && String(r.propertyNo) === String(p.propertyNo));
             if (rec) {
-                if (p.fundType === 'house') {
-                    rec.houseStatus = 'भरणा पूर्ण'; rec.houseReceiptNo = recNo; rec.houseBookNo = bookNo || '-'; rec.housePaidDate = todayMar; rec.houseUtr = p.utr;
+                if (isHouse) {
+                    rec.houseStatus = 'भरणा पूर्ण'; rec.houseReceiptNo = recNo; rec.houseBookNo = bookNo; rec.housePaidDate = todayMar; rec.houseUtr = p.utr; rec.housePayMode = p.paymentMode;
                 } else {
-                    rec.waterStatus = 'भरणा पूर्ण'; rec.waterReceiptNo = recNo; rec.waterBookNo = bookNo || '-'; rec.waterPaidDate = todayMar; rec.waterUtr = p.utr;
+                    rec.waterStatus = 'भरणा पूर्ण'; rec.waterReceiptNo = recNo; rec.waterBookNo = bookNo; rec.waterPaidDate = todayMar; rec.waterUtr = p.utr; rec.waterPayMode = p.paymentMode;
                 }
             }
             await saveEmbeddedMasterTaxState();
+            populateEmbeddedMasterTaxInputs();
             renderEmbeddedVerifyList('all');
             renderEmbeddedRecordsTable();
-            showToast('कर भरणा मंजूर झाला व नमुना १० पावती जारी झाली!');
+            showToast(`पावती क्र. ${recNo} स्वयंचलितपणे मंजूर व जारी झाली!`);
         }
         async function rejectEmbeddedTaxPayment(payId) {
             if (currentRole !== 'developer') return;
@@ -6253,14 +6428,20 @@
             const sumEl = document.getElementById('embeddedRecoverySummary');
             if (!box) return;
             const list = masterTaxSysState.records || [];
-            let totDemand = 0, totRecovered = 0;
+            let totDemand = 0, totRecovered = 0, cashTot = 0, upiTot = 0;
             list.forEach(r => {
                 totDemand += (r.houseTotal || 0) + (r.waterTotal || 0);
-                if (r.houseStatus === 'भरणा पूर्ण') totRecovered += (r.houseTotal || 0);
-                if (r.waterStatus === 'भरणा पूर्ण') totRecovered += (r.waterTotal || 0);
+                if (r.houseStatus === 'भरणा पूर्ण') {
+                    totRecovered += (r.houseTotal || 0);
+                    if ((r.housePayMode || '').includes('रोख')) cashTot += (r.houseTotal || 0); else upiTot += (r.houseTotal || 0);
+                }
+                if (r.waterStatus === 'भरणा पूर्ण') {
+                    totRecovered += (r.waterTotal || 0);
+                    if ((r.waterPayMode || '').includes('रोख')) cashTot += (r.waterTotal || 0); else upiTot += (r.waterTotal || 0);
+                }
             });
             if (sumEl) {
-                sumEl.innerHTML = `एकूण करदाते: <strong>${mtaxToMar(list.length)}</strong> | एकूण मागणी: <strong>₹ ${mtaxToMar(totDemand)}</strong> | वसूल रक्कम: <strong style="color:#15803d;">₹ ${mtaxToMar(totRecovered)}</strong>`;
+                sumEl.innerHTML = `करदाते: <strong>${mtaxToMar(list.length)}</strong> | मागणी: <strong>₹ ${mtaxToMar(totDemand)}</strong> | वसूल: <strong style="color:#15803d;">₹ ${mtaxToMar(totRecovered)}</strong> (💵 रोख: ₹ ${mtaxToMar(cashTot)} | 📱 UPI: ₹ ${mtaxToMar(upiTot)})`;
             }
             if (!list.length) {
                 box.innerHTML = '<div style="padding:16px; color:var(--text-muted);">अद्याप कोणतीही Excel यादी अपलोड केलेली नाही.</div>';
@@ -6270,7 +6451,7 @@
                 <table class="mtax-tbl">
                     <thead><tr>
                         <th>प्रभाग</th><th>घर नं.</th><th>करदात्याचे नाव</th><th>मोबाईल</th>
-                        <th>एकूण घरपट्टी</th><th>घरपट्टी स्थिती</th><th>एकूण पाणीपट्टी</th><th>पाणीपट्टी स्थिती</th>
+                        <th>घरपट्टी</th><th>स्थिती / पावती</th><th>पाणीपट्टी</th><th>स्थिती / पावती</th>
                     </tr></thead>
                     <tbody>
                         ${list.map(r => `<tr>
@@ -6279,9 +6460,9 @@
                             <td>${escapeHtml(r.name)}</td>
                             <td>${escapeHtml(r.mobile || 'नोंद नाही')}</td>
                             <td>₹ ${mtaxToMar(r.houseTotal)}</td>
-                            <td><span class="mtax-badge ${r.houseStatus==='भरणा पूर्ण'?'mtax-badge-paid':(r.houseStatus==='पडताळणी सुरू'?'mtax-badge-verify':'mtax-badge-pending')}">${escapeHtml(r.houseStatus || 'प्रलंबित')}</span></td>
+                            <td><span class="mtax-badge ${r.houseStatus==='भरणा पूर्ण'?'mtax-badge-paid':(r.houseStatus==='पडताळणी सुरू'?'mtax-badge-verify':'mtax-badge-pending')}">${escapeHtml(r.houseStatus || 'प्रलंबित')}${r.houseReceiptNo ? ' (#' + escapeHtml(r.houseReceiptNo) + ')' : ''}</span></td>
                             <td>₹ ${mtaxToMar(r.waterTotal)}</td>
-                            <td><span class="mtax-badge ${r.waterTotal<=0?'mtax-badge-na':(r.waterStatus==='भरणा पूर्ण'?'mtax-badge-paid':(r.waterStatus==='पडताळणी सुरू'?'mtax-badge-verify':'mtax-badge-pending'))}">${r.waterTotal<=0?'लागू नाही':escapeHtml(r.waterStatus || 'प्रलंबित')}</span></td>
+                            <td><span class="mtax-badge ${r.waterTotal<=0?'mtax-badge-na':(r.waterStatus==='भरणा पूर्ण'?'mtax-badge-paid':(r.waterStatus==='पडताळणी सुरू'?'mtax-badge-verify':'mtax-badge-pending'))}">${r.waterTotal<=0?'लागू नाही':escapeHtml(r.waterStatus || 'प्रलंबित')}${r.waterReceiptNo ? ' (#' + escapeHtml(r.waterReceiptNo) + ')' : ''}</span></td>
                         </tr>`).join('')}
                     </tbody>
                 </table>
@@ -6291,13 +6472,213 @@
             if (typeof XLSX === 'undefined') { showToast('Excel लायब्ररी लोड होत आहे.'); return; }
             const rows = (masterTaxSysState.records || []).map(r => ({
                 'प्रभाग क्र.': r.ward, 'मालमत्ता क्रमांक': r.propertyNo, 'करदात्याचे नाव': r.name, 'मोबाईल क्रमांक': r.mobile,
-                'एकूण घरपट्टी': r.houseTotal, 'घरपट्टी स्थिती': r.houseStatus, 'घरपट्टी नमुना १० पावती क्र.': r.houseReceiptNo || '', 'घरपट्टी UTR': r.houseUtr || '',
-                'एकूण पाणीपट्टी': r.waterTotal, 'पाणीपट्टी स्थिती': r.waterTotal <= 0 ? 'लागू नाही' : r.waterStatus, 'पाणीपट्टी नमुना १० पावती क्र.': r.waterReceiptNo || '', 'पाणीपट्टी UTR': r.waterUtr || ''
+                'एकूण घरपट्टी': r.houseTotal, 'घरपट्टी स्थिती': r.houseStatus, 'घरपट्टी पावती क्र.': r.houseReceiptNo || '', 'घरपट्टी पुस्तक क्र.': r.houseBookNo || '', 'घरपट्टी माध्यम': r.housePayMode || '', 'घरपट्टी वसुली कर्मचारी': r.houseCollectedBy || '', 'घरपट्टी UTR': r.houseUtr || '',
+                'एकूण पाणीपट्टी': r.waterTotal, 'पाणीपट्टी स्थिती': r.waterTotal <= 0 ? 'लागू नाही' : r.waterStatus, 'पाणीपट्टी पावती क्र.': r.waterReceiptNo || '', 'पाणीपट्टी पुस्तक क्र.': r.waterBookNo || '', 'पाणीपट्टी माध्यम': r.waterPayMode || '', 'पाणीपट्टी वसुली कर्मचारी': r.waterCollectedBy || '', 'पाणीपट्टी UTR': r.waterUtr || ''
             }));
             const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'Tax_Recovery_Report');
             XLSX.writeFile(wb, 'GP_Tax_Recovery_Report.xlsx');
+        }
+        function downloadTaxSystemBackupJson() {
+            const blob = new Blob([JSON.stringify(masterTaxSysState, null, 2)], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'GP_Tax_System_Backup_' + new Date().toISOString().slice(0, 10) + '.json';
+            a.click();
+            showToast('संपूर्ण कर प्रणालीचा JSON बॅकअप डाउनलोड झाला!');
+        }
+        function restoreTaxSystemBackupJson(inputEl) {
+            if (currentRole !== 'developer') return;
+            const file = inputEl && inputEl.files && inputEl.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (!parsed || !parsed.config) { showToast('अवैध बॅकअप फाईल.'); return; }
+                    if (!confirm('हा बॅकअप रिस्टोअर केल्यास सध्याचा कर डेटा बॅकअपमधील डेटाने बदलला जाईल. पुढे जायचे का?')) return;
+                    masterTaxSysState = Object.assign(masterTaxSysState, parsed);
+                    await saveEmbeddedMasterTaxState();
+                    populateEmbeddedMasterTaxInputs();
+                    renderEmbeddedVerifyList('all');
+                    renderEmbeddedRecordsTable();
+                    renderEmbeddedCollectorsList();
+                    populateArchiveFyDropdown();
+                    showToast('कर प्रणालीचा बॅकअप यशस्वीरित्या रिस्टोअर झाला!');
+                } catch (e) { showToast('बॅकअप फाईल वाचताना त्रुटी आली.'); }
+            };
+            reader.readAsText(file);
+            inputEl.value = '';
+        }
+        async function loadAutoTaxSnapshotsList() {
+            const box = document.getElementById('embeddedTaxSnapshotsList');
+            if (!box) return;
+            try {
+                const res = await fetch(getMasterTaxBaseDbUrl() + '/grampanchayatTaxBackups.json', { cache: 'no-store' });
+                const data = res.ok ? await res.json() : null;
+                if (!data || typeof data !== 'object') {
+                    box.innerHTML = '<span style="color:var(--text-muted);">अद्याप कोणताही Auto-Backup स्नॅपशॉट नाही.</span>';
+                    return;
+                }
+                const keys = Object.keys(data).sort().reverse().slice(0, 8);
+                box.innerHTML = keys.map(k => {
+                    const s = data[k] || {};
+                    return `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:5px 0; border-bottom:1px dashed var(--border-color);">
+                        <span>${escapeHtml(s.createdAt || k)} (${mtaxToMar(s.recordCount || 0)} नोंदी)</span>
+                        <button type="button" class="btn btn-secondary" style="padding:3px 9px; font-size:12.5px;" onclick="restoreAutoTaxSnapshot('${escapeHtml(k)}')">रिस्टोअर</button>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                box.innerHTML = '<span style="color:var(--text-muted);">स्नॅपशॉट लोड होऊ शकले नाहीत.</span>';
+            }
+        }
+        async function restoreAutoTaxSnapshot(snapKey) {
+            if (currentRole !== 'developer') return;
+            if (!confirm('हा Auto-Backup स्नॅपशॉट रिस्टोअर करायचा का?')) return;
+            try {
+                const res = await fetch(getMasterTaxBaseDbUrl() + '/grampanchayatTaxBackups/' + encodeURIComponent(snapKey) + '.json', { cache: 'no-store' });
+                const snap = res.ok ? await res.json() : null;
+                if (snap && snap.data && snap.data.config) {
+                    masterTaxSysState = Object.assign(masterTaxSysState, snap.data);
+                    await saveEmbeddedMasterTaxState();
+                    populateEmbeddedMasterTaxInputs();
+                    renderEmbeddedRecordsTable();
+                    showToast('स्नॅपशॉट यशस्वीरित्या रिस्टोअर झाला!');
+                }
+            } catch (e) { showToast('स्नॅपशॉट रिस्टोअर करताना त्रुटी आली.'); }
+        }
+        function populateArchiveFyDropdown() {
+            const sel = document.getElementById('selArchivedTaxFy');
+            if (!sel) return;
+            const arch = masterTaxSysState.archives || {};
+            const keys = Object.keys(arch).sort().reverse();
+            if (!keys.length) {
+                sel.innerHTML = '<option value="">आर्काइव्ह उपलब्ध नाही</option>';
+                renderEmbeddedArchiveView();
+                return;
+            }
+            sel.innerHTML = keys.map(k => `<option value="${escapeHtml(k)}">${escapeHtml((arch[k] && arch[k].fyYear) || k)} (${escapeHtml((arch[k] && arch[k].archivedAt) || '')})</option>`).join('');
+            renderEmbeddedArchiveView();
+        }
+        function renderEmbeddedArchiveView() {
+            const sel = document.getElementById('selArchivedTaxFy');
+            const sum = document.getElementById('embeddedArchiveSummary');
+            const tbl = document.getElementById('embeddedArchiveTable');
+            if (!sel || !tbl) return;
+            const key = sel.value;
+            const yr = (masterTaxSysState.archives || {})[key];
+            if (!yr) {
+                if (sum) sum.textContent = '';
+                tbl.innerHTML = '<div style="padding:14px; color:var(--text-muted);">नवीन वर्षासाठी Archive & Replace केल्यानंतर मागील वर्षाचा डेटा येथे दिसेल.</div>';
+                return;
+            }
+            const recs = Array.isArray(yr.records) ? yr.records : Object.values(yr.records || {});
+            let dem = 0, recd = 0;
+            recs.forEach(r => {
+                dem += (r.houseTotal || 0) + (r.waterTotal || 0);
+                if (r.houseStatus === 'भरणा पूर्ण') recd += (r.houseTotal || 0);
+                if (r.waterStatus === 'भरणा पूर्ण') recd += (r.waterTotal || 0);
+            });
+            if (sum) sum.innerHTML = `आर्थिक वर्ष: <strong>${escapeHtml(yr.fyYear)}</strong> | करदाते: <strong>${mtaxToMar(recs.length)}</strong> | एकूण मागणी: <strong>₹ ${mtaxToMar(dem)}</strong> | वसूल: <strong style="color:#15803d;">₹ ${mtaxToMar(recd)}</strong>`;
+            tbl.innerHTML = `
+                <table class="mtax-tbl">
+                    <thead><tr><th>घर नं.</th><th>नाव</th><th>मोबाईल</th><th>घरपट्टी</th><th>घरपट्टी पावती क्र.</th><th>पाणीपट्टी</th><th>पाणीपट्टी पावती क्र.</th></tr></thead>
+                    <tbody>
+                        ${recs.map(r => `<tr>
+                            <td><strong>${escapeHtml(r.propertyNo)}</strong></td>
+                            <td>${escapeHtml(r.name)}</td>
+                            <td>${escapeHtml(r.mobile || '-')}</td>
+                            <td>₹ ${mtaxToMar(r.houseTotal)}</td>
+                            <td>${r.houseStatus === 'भरणा पूर्ण' ? ('#' + escapeHtml(r.houseReceiptNo || '-') + ' (' + escapeHtml(r.houseBookNo || '-') + ')') : 'प्रलंबित'}</td>
+                            <td>₹ ${mtaxToMar(r.waterTotal)}</td>
+                            <td>${r.waterTotal <= 0 ? 'लागू नाही' : (r.waterStatus === 'भरणा पूर्ण' ? ('#' + escapeHtml(r.waterReceiptNo || '-') + ' (' + escapeHtml(r.waterBookNo || '-') + ')') : 'प्रलंबित')}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+        function downloadArchivedFyExcel() {
+            const sel = document.getElementById('selArchivedTaxFy');
+            if (!sel || !sel.value || typeof XLSX === 'undefined') { showToast('आर्काइव्ह निवडलेले नाही.'); return; }
+            const yr = (masterTaxSysState.archives || {})[sel.value];
+            if (!yr) return;
+            const recs = Array.isArray(yr.records) ? yr.records : Object.values(yr.records || {});
+            const ws = XLSX.utils.json_to_sheet(recs);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Archived_Tax_Data');
+            XLSX.writeFile(wb, 'Archive_Tax_' + sel.value + '.xlsx');
+        }
+        async function addOrUpdateTaxCollector() {
+            if (currentRole !== 'developer') return;
+            const name = (document.getElementById('inpNewColName')?.value || '').trim();
+            const email = normalizeAuthEmail(document.getElementById('inpNewColEmail')?.value || '');
+            const houseBookNo = (document.getElementById('inpNewColHouseBook')?.value || '').trim();
+            const waterBookNo = (document.getElementById('inpNewColWaterBook')?.value || '').trim();
+            if (!name || !email || !email.includes('@')) { showToast('कृपया वसुली कर्मचाऱ्याचे नाव व वैध Google ईमेल भरा.'); return; }
+            if (!houseBookNo || !waterBookNo) { showToast('कृपया घरपट्टी व पाणीपट्टीसाठी स्वतंत्र पुस्तक क्रमांक भरा.'); return; }
+            if (!Array.isArray(masterTaxSysState.collectors)) masterTaxSysState.collectors = [];
+            const ex = masterTaxSysState.collectors.find(c => c && normalizeAuthEmail(c.email) === email);
+            if (ex) {
+                ex.name = name; ex.houseBookNo = houseBookNo; ex.waterBookNo = waterBookNo; ex.active = true;
+            } else {
+                masterTaxSysState.collectors.push({ name, email, houseBookNo, waterBookNo, active: true });
+            }
+            ['inpNewColName', 'inpNewColEmail', 'inpNewColHouseBook', 'inpNewColWaterBook'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            await saveEmbeddedMasterTaxState();
+            renderEmbeddedCollectorsList();
+            showToast('वसुली कर्मचारी व त्यांचे स्वतंत्र पुस्तक क्रमांक सेव्ह झाले!');
+        }
+        async function toggleTaxCollectorActive(idx) {
+            if (currentRole !== 'developer') return;
+            const c = (masterTaxSysState.collectors || [])[idx];
+            if (!c) return;
+            c.active = (c.active === false);
+            await saveEmbeddedMasterTaxState();
+            renderEmbeddedCollectorsList();
+        }
+        async function removeTaxCollector(idx) {
+            if (currentRole !== 'developer') return;
+            if (!confirm('या वसुली कर्मचाऱ्याचे खाते काढून टाकायचे का?')) return;
+            masterTaxSysState.collectors.splice(idx, 1);
+            await saveEmbeddedMasterTaxState();
+            renderEmbeddedCollectorsList();
+            showToast('वसुली कर्मचारी काढला गेला.');
+        }
+        function renderEmbeddedCollectorsList() {
+            const box = document.getElementById('embeddedCollectorsList');
+            if (!box) return;
+            const cols = masterTaxSysState.collectors || [];
+            if (!cols.length) {
+                box.innerHTML = '<div style="padding:14px; text-align:center; color:var(--text-muted); background:var(--bg-subtle); border-radius:10px;">अद्याप कोणताही वसुली कर्मचारी नोंदवलेला नाही.</div>';
+                return;
+            }
+            const pays = masterTaxSysState.payments || [];
+            box.innerHTML = cols.map((c, idx) => {
+                let cash = 0, upi = 0;
+                pays.forEach(p => {
+                    if (p && p.status === 'मंजूर' && normalizeAuthEmail(p.collectorEmail) === normalizeAuthEmail(c.email)) {
+                        if ((p.paymentMode || '').includes('रोख')) cash += mtaxParseNum(p.amount);
+                        else upi += mtaxParseNum(p.amount);
+                    }
+                });
+                return `
+                    <div class="info-card" style="padding:13px; margin-bottom:10px; border-left:5px solid ${c.active === false ? '#94a3b8' : '#0f766e'};">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                            <div>
+                                <strong style="font-size:18px; color:var(--secondary);">${escapeHtml(c.name)}</strong>
+                                <span class="mtax-badge ${c.active === false ? 'mtax-badge-pending' : 'mtax-badge-paid'}" style="margin-left:6px;">${c.active === false ? 'बंद' : 'सक्रिय'}</span>
+                                <div style="font-size:14.5px; color:var(--text-muted);">${escapeHtml(c.email)} | घरपट्टी पुस्तक क्र.: <strong>${escapeHtml(c.houseBookNo)}</strong> | पाणीपट्टी पुस्तक क्र.: <strong>${escapeHtml(c.waterBookNo)}</strong></div>
+                                <div style="font-size:14.5px; color:#15803d; margin-top:3px;">एकूण वसुली: <strong>₹ ${mtaxToMar(cash + upi)}</strong> (💵 रोख: ₹ ${mtaxToMar(cash)} | 📱 UPI: ₹ ${mtaxToMar(upi)})</div>
+                            </div>
+                            <div style="display:flex; gap:6px;">
+                                <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:13.5px;" onclick="toggleTaxCollectorActive(${idx})">${c.active === false ? 'सक्रिय करा' : 'बंद करा'}</button>
+                                <button type="button" class="btn btn-secondary" style="background:#dc2626; color:#fff; border:none; padding:5px 10px; font-size:13.5px;" onclick="removeTaxCollector(${idx})">काढा</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
         }
 
         function renderTaxEditor() {
@@ -7043,6 +7424,30 @@
                     showToast('Google खात्याद्वारे संगणक परिचालक / कर्मचारी लॉगिन यशस्वी!');
                     return;
                 }
+
+                // Check if this Google email is a registered active Tax Collector
+                try {
+                    const _dbU = ((appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl) || '').trim().replace(/\/$/, '');
+                    if (_dbU && gEmail) {
+                        const _cRes = await fetch(_dbU + '/grampanchayatTaxSystem/collectors.json', { cache: 'no-store' });
+                        if (_cRes.ok) {
+                            const _cRaw = await _cRes.json();
+                            const _cArr = Array.isArray(_cRaw) ? _cRaw.filter(Boolean) : (_cRaw && typeof _cRaw === 'object' ? Object.values(_cRaw).filter(Boolean) : []);
+                            const _mCol = _cArr.find(c => c && normalizeAuthEmail(c.email) === gEmail);
+                            if (_mCol) {
+                                if (_mCol.active === false) {
+                                    showToast('तुमचे वसुली कर्मचारी खाते सध्या बंद केले आहे.');
+                                    return;
+                                }
+                                try { localStorage.setItem('gp_tax_collector_sess_v1', JSON.stringify({ email: gUser.email, token: idToken, savedAt: Date.now() })); } catch (e) {}
+                                closeModals();
+                                showToast('वसुली कर्मचारी लॉगिन यशस्वी! कर संकलन पोर्टल उघडत आहे...');
+                                window.location.href = 'tax-collector.html';
+                                return;
+                            }
+                        }
+                    }
+                } catch (e) {}
 
                 if (!appState.accounts) appState.accounts = {};
                 if (!appState.accounts.citizens) appState.accounts.citizens = [];

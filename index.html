@@ -5002,6 +5002,30 @@
                     return;
                 }
 
+                // Check if this Google email is a registered active Tax Collector
+                try {
+                    const _dbU = ((appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl) || '').trim().replace(/\/$/, '');
+                    if (_dbU && gEmail) {
+                        const _cRes = await fetch(_dbU + '/grampanchayatTaxSystem/collectors.json', { cache: 'no-store' });
+                        if (_cRes.ok) {
+                            const _cRaw = await _cRes.json();
+                            const _cArr = Array.isArray(_cRaw) ? _cRaw.filter(Boolean) : (_cRaw && typeof _cRaw === 'object' ? Object.values(_cRaw).filter(Boolean) : []);
+                            const _mCol = _cArr.find(c => c && normalizeAuthEmail(c.email) === gEmail);
+                            if (_mCol) {
+                                if (_mCol.active === false) {
+                                    showToast('तुमचे वसुली कर्मचारी खाते सध्या बंद केले आहे.');
+                                    return;
+                                }
+                                try { localStorage.setItem('gp_tax_collector_sess_v1', JSON.stringify({ email: gUser.email, token: idToken, savedAt: Date.now() })); } catch (e) {}
+                                closeModals();
+                                showToast('वसुली कर्मचारी लॉगिन यशस्वी! कर संकलन पोर्टल उघडत आहे...');
+                                window.location.href = 'tax-collector.html';
+                                return;
+                            }
+                        }
+                    }
+                } catch (e) {}
+
                 if (!appState.accounts) appState.accounts = {};
                 if (!appState.accounts.citizens) appState.accounts.citizens = [];
                 let foundCit = normalizeStaffListArray(appState.accounts.citizens).find(c => c.email && normalizeAuthEmail(c.email) === gEmail);
