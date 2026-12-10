@@ -456,6 +456,9 @@
         let failedAttempts = 0;
         let lockUntilTs = 0;
         let activeTaxRecord = null;
+        let activeFamilyRecords = [];
+        let selectedHouseProps = new Set();
+        let selectedWaterProps = new Set();
         let activeReceiptMeta = { filename: 'Namuna10_Receipt' };
 
         function escapeHtml(str) {
@@ -651,8 +654,16 @@
 
             failedAttempts = 0;
             activeTaxRecord = computeRecordTotals(matchProp);
+            // Gather ALL properties registered under this same verified 10-digit mobile number
+            activeFamilyRecords = (taxSystemState.records || [])
+                .filter(r => r && r.mobile && toAsciiDigits(r.mobile).replace(/\D/g, '').slice(-10) === mobile)
+                .map(computeRecordTotals);
+            if (!activeFamilyRecords.length) activeFamilyRecords = [activeTaxRecord];
+
+            selectedHouseProps = new Set(activeFamilyRecords.filter(r => r.houseTotal > 0 && r.houseStatus !== 'भरणा पूर्ण' && r.houseStatus !== 'पडताळणी सुरू').map(r => String(r.propertyNo)));
+            selectedWaterProps = new Set(activeFamilyRecords.filter(r => r.waterTotal > 0 && r.waterStatus !== 'भरणा पूर्ण' && r.waterStatus !== 'पडताळणी सुरू').map(r => String(r.propertyNo)));
             refreshTaxCaptcha();
-            renderCitizenBillCards(activeTaxRecord);
+            renderCitizenBillCards();
         }
 
         function buildUpiLink(upiId, payeeName, amount, note) {
@@ -660,67 +671,158 @@
             return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName || 'Gram Panchayat')}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
         }
 
-        function renderCitizenBillCards(rec) {
+        function togglePropSelection(fundType, propNo, isChecked) {
+            const set = fundType === 'house' ? selectedHouseProps : selectedWaterProps;
+            if (isChecked) set.add(String(propNo));
+            else set.delete(String(propNo));
+            renderCitizenBillCards(true);
+        }
+
+        function sumRecordsForReceipt(recs) {
+            const base = {
+                propertyNo: recs.map(r => r.propertyNo).join(', '),
+                billNo: recs.map(r => r.billNo || ('B-' + r.propertyNo)).join(', '),
+                name: recs[0].name,
+                ward: [...new Set(recs.map(r => r.ward).filter(Boolean))].join(', '),
+                fyYear: recs[0].fyYear,
+                mobile: recs[0].mobile,
+                houseArrears: 0, houseCurrent: 0, lightArrears: 0, lightCurrent: 0,
+                healthArrears: 0, healthCurrent: 0, plotRent: 0, houseNoticeFee: 0, penaltyOrRebate: 0,
+                waterGenArrears: 0, waterGenCurrent: 0, waterSpecArrears: 0, waterSpecCurrent: 0,
+                waterUnits: 0, waterNoticeFee: 0, warrantFee: 0,
+                houseReceiptNo: recs[0].houseReceiptNo, houseBookNo: recs[0].houseBookNo, housePaidDate: recs[0].housePaidDate, houseUtr: recs[0].houseUtr, housePayMode: recs[0].housePayMode, houseCollectedBy: recs[0].houseCollectedBy,
+                waterReceiptNo: recs[0].waterReceiptNo, waterBookNo: recs[0].waterBookNo, waterPaidDate: recs[0].waterPaidDate, waterUtr: recs[0].waterUtr, waterPayMode: recs[0].waterPayMode, waterCollectedBy: recs[0].waterCollectedBy
+            };
+            recs.forEach(r => {
+                ['houseArrears','houseCurrent','lightArrears','lightCurrent','healthArrears','healthCurrent','plotRent','houseNoticeFee','penaltyOrRebate',
+                 'waterGenArrears','waterGenCurrent','waterSpecArrears','waterSpecCurrent','waterUnits','waterNoticeFee','warrantFee'].forEach(k => {
+                    base[k] += parseNum(r[k]);
+                });
+            });
+            return computeRecordTotals(base);
+        }
+
+        function renderCitizenBillCards(skipScroll) {
             const host = document.getElementById('citizenBillResultHost');
-            if (!host) return;
+            if (!host || !activeFamilyRecords.length) return;
             const cfg = taxSystemState.config || {};
             const hAcc = cfg.houseAccount || {};
             const wAcc = cfg.waterAccount || {};
+            const isMulti = activeFamilyRecords.length > 1;
+            const primaryRec = activeFamilyRecords[0];
+            const allPropLabels = activeFamilyRecords.map(r => r.propertyNo).join(', ');
+            const combinedGrand = activeFamilyRecords.reduce((s, r) => s + r.grandTotal, 0);
 
-            const houseUpiUrl = (rec.houseTotal > 0 && hAcc.upiId) ? buildUpiLink(hAcc.upiId, hAcc.accName, rec.houseTotal, `Prop ${rec.propertyNo} House Tax`) : '';
-            const waterUpiUrl = (rec.waterTotal > 0 && wAcc.upiId) ? buildUpiLink(wAcc.upiId, wAcc.accName, rec.waterTotal, `Prop ${rec.propertyNo} Water Tax`) : '';
+            // Partition House Tax properties
+            const hPending = activeFamilyRecords.filter(r => r.houseTotal > 0 && r.houseStatus !== 'भरणा पूर्ण' && r.houseStatus !== 'पडताळणी सुरू');
+            const hVerify  = activeFamilyRecords.filter(r => r.houseStatus === 'पडताळणी सुरू');
+            const hPaid    = activeFamilyRecords.filter(r => r.houseStatus === 'भरणा पूर्ण');
+            const hSelRecs = hPending.filter(r => selectedHouseProps.has(String(r.propertyNo)));
+            const hSelSum  = hSelRecs.length ? sumRecordsForReceipt(hSelRecs) : null;
+            const hSelPropsStr = hSelRecs.map(r => r.propertyNo).join(',');
+            const houseUpiUrl = (hSelSum && hSelSum.houseTotal > 0 && hAcc.upiId)
+                ? buildUpiLink(hAcc.upiId, hAcc.accName, hSelSum.houseTotal, `Prop ${hSelPropsStr} House Tax`)
+                : '';
+
+            // Partition Water Tax properties
+            const wApplicable = activeFamilyRecords.filter(r => r.waterTotal > 0);
+            const wPending = wApplicable.filter(r => r.waterStatus !== 'भरणा पूर्ण' && r.waterStatus !== 'पडताळणी सुरू');
+            const wVerify  = wApplicable.filter(r => r.waterStatus === 'पडताळणी सुरू');
+            const wPaid    = wApplicable.filter(r => r.waterStatus === 'भरणा पूर्ण');
+            const wSelRecs = wPending.filter(r => selectedWaterProps.has(String(r.propertyNo)));
+            const wSelSum  = wSelRecs.length ? sumRecordsForReceipt(wSelRecs) : null;
+            const wSelPropsStr = wSelRecs.map(r => r.propertyNo).join(',');
+            const waterUpiUrl = (wSelSum && wSelSum.waterTotal > 0 && wAcc.upiId)
+                ? buildUpiLink(wAcc.upiId, wAcc.accName, wSelSum.waterTotal, `Prop ${wSelPropsStr} Water Tax`)
+                : '';
+
+            // Group paid receipts by receiptNo so combined receipts show as ONE button
+            const groupPaidReceipts = (paidList, fund) => {
+                const map = new Map();
+                paidList.forEach(r => {
+                    const key = (fund === 'house' ? r.houseReceiptNo : r.waterReceiptNo) || r.propertyNo;
+                    if (!map.has(key)) map.set(key, []);
+                    map.get(key).push(r);
+                });
+                return Array.from(map.entries());
+            };
+            const hPaidGroups = groupPaidReceipts(hPaid, 'house');
+            const wPaidGroups = groupPaidReceipts(wPaid, 'water');
+
+            const hDisplaySum = hSelSum || sumRecordsForReceipt(activeFamilyRecords);
+            const wDisplaySum = wSelSum || (wApplicable.length ? sumRecordsForReceipt(wApplicable) : sumRecordsForReceipt(activeFamilyRecords));
 
             host.style.display = 'block';
             host.innerHTML = `
                 <div class="info-card" style="background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1.5px solid #93c5fd;">
                     <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
                         <div>
-                            <div style="font-size:14.5px; color:var(--text-muted);">करदात्याची माहिती (नमुना क्र. ९ नुसार)</div>
-                            <h3 style="font-size:24px; color:var(--secondary);">${escapeHtml(rec.name)}</h3>
-                            <div style="font-size:16px;">घर / मालमत्ता क्र.: <strong>${escapeHtml(rec.propertyNo)}</strong> | प्रभाग: <strong>${escapeHtml(rec.ward || '-')}</strong> | आर्थिक वर्ष: <strong>${escapeHtml(rec.fyYear || cfg.fyYear)}</strong></div>
+                            <div style="font-size:14.5px; color:var(--text-muted);">करदात्याची माहिती (नमुना क्र. ९ नुसार) ${isMulti ? `<span class="badge badge-verify" style="margin-left:6px;">एकूण ${toMarathiDigits(activeFamilyRecords.length)} मालमत्ता एकत्रित</span>` : ''}</div>
+                            <h3 style="font-size:24px; color:var(--secondary);">${escapeHtml(primaryRec.name)}</h3>
+                            <div style="font-size:16px;">घर / मालमत्ता क्र.: <strong>${escapeHtml(allPropLabels)}</strong> | आर्थिक वर्ष: <strong>${escapeHtml(primaryRec.fyYear || cfg.fyYear)}</strong></div>
                         </div>
                         <div style="text-align:right;">
                             <div style="font-size:14px; color:var(--text-muted);">एकूण एकत्रित कर</div>
-                            <div style="font-size:28px; color:var(--primary); font-weight:800;">₹ ${toMarathiDigits(rec.grandTotal)}</div>
+                            <div style="font-size:28px; color:var(--primary); font-weight:800;">₹ ${toMarathiDigits(combinedGrand)}</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="grid-2">
+                    <!-- FUND 1: COMBINED HOUSE TAX (GRAMNIDHI) -->
                     <div class="tax-fund-card tax-fund-house">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
                             <h3 style="color:#be123c; font-size:21px;">विभाग अ: घरपट्टी कर (ग्रामनिधी खाते)</h3>
-                            <span class="badge ${rec.houseStatus==='भरणा पूर्ण'?'badge-paid':(rec.houseStatus==='पडताळणी सुरू'?'badge-verify':'badge-pending')}">${escapeHtml(rec.houseStatus || 'प्रलंबित')}</span>
+                            <span class="badge ${!hPending.length && !hVerify.length && hPaid.length ? 'badge-paid' : (hVerify.length && !hPending.length ? 'badge-verify' : 'badge-pending')}">${!hPending.length && !hVerify.length && hPaid.length ? 'भरणा पूर्ण' : (hVerify.length && !hPending.length ? 'पडताळणी सुरू' : 'भरणा प्रलंबित')}</span>
                         </div>
+
+                        ${isMulti && hPending.length ? `
+                        <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:10px; padding:10px; margin-bottom:10px;">
+                            <div style="font-size:14.5px; font-weight:700; color:var(--secondary); margin-bottom:6px;">एकत्रित भरण्यासाठी मालमत्ता निवडा (सर्व निवडल्यास एकाच पेमेंटमध्ये सर्व कर भरला जाईल):</div>
+                            <div style="display:flex; flex-direction:column; gap:5px;">
+                                ${hPending.map(r => `
+                                    <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:15px;">
+                                        <span><input type="checkbox" ${selectedHouseProps.has(String(r.propertyNo)) ? 'checked' : ''} onchange="togglePropSelection('house', '${escapeHtml(r.propertyNo)}', this.checked)"> घर क्र. <strong>${escapeHtml(r.propertyNo)}</strong> (${escapeHtml(r.name)})</span>
+                                        <strong style="color:#be123c;">₹ ${toMarathiDigits(r.houseTotal)}</strong>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>` : ''}
+
                         <table class="bill-table">
                             <thead><tr><th>कराचे नांव</th><th>थकबाकी</th><th>चालूबाकी</th><th>एकूण</th></tr></thead>
                             <tbody>
-                                <tr><td>घरपट्टी</td><td>${toMarathiDigits(rec.houseArrears)}</td><td>${toMarathiDigits(rec.houseCurrent)}</td><td>${toMarathiDigits(rec.houseArrears + rec.houseCurrent)}</td></tr>
-                                <tr><td>दिवाबत्ती कर</td><td>${toMarathiDigits(rec.lightArrears)}</td><td>${toMarathiDigits(rec.lightCurrent)}</td><td>${toMarathiDigits(rec.lightArrears + rec.lightCurrent)}</td></tr>
-                                <tr><td>आरोग्य कर</td><td>${toMarathiDigits(rec.healthArrears)}</td><td>${toMarathiDigits(rec.healthCurrent)}</td><td>${toMarathiDigits(rec.healthArrears + rec.healthCurrent)}</td></tr>
-                                ${rec.plotRent ? `<tr><td>जागा भाडे</td><td>-</td><td>${toMarathiDigits(rec.plotRent)}</td><td>${toMarathiDigits(rec.plotRent)}</td></tr>` : ''}
-                                ${rec.houseNoticeFee ? `<tr><td>नोटीस फी</td><td>-</td><td>${toMarathiDigits(rec.houseNoticeFee)}</td><td>${toMarathiDigits(rec.houseNoticeFee)}</td></tr>` : ''}
-                                ${rec.penaltyOrRebate ? `<tr><td>५% दंड / सुट</td><td>-</td><td>${toMarathiDigits(rec.penaltyOrRebate)}</td><td>${toMarathiDigits(rec.penaltyOrRebate)}</td></tr>` : ''}
+                                <tr><td>घरपट्टी</td><td>${toMarathiDigits(hDisplaySum.houseArrears)}</td><td>${toMarathiDigits(hDisplaySum.houseCurrent)}</td><td>${toMarathiDigits(hDisplaySum.houseArrears + hDisplaySum.houseCurrent)}</td></tr>
+                                <tr><td>दिवाबत्ती कर</td><td>${toMarathiDigits(hDisplaySum.lightArrears)}</td><td>${toMarathiDigits(hDisplaySum.lightCurrent)}</td><td>${toMarathiDigits(hDisplaySum.lightArrears + hDisplaySum.lightCurrent)}</td></tr>
+                                <tr><td>आरोग्य कर</td><td>${toMarathiDigits(hDisplaySum.healthArrears)}</td><td>${toMarathiDigits(hDisplaySum.healthCurrent)}</td><td>${toMarathiDigits(hDisplaySum.healthArrears + hDisplaySum.healthCurrent)}</td></tr>
+                                ${hDisplaySum.plotRent ? `<tr><td>जागा भाडे</td><td>-</td><td>${toMarathiDigits(hDisplaySum.plotRent)}</td><td>${toMarathiDigits(hDisplaySum.plotRent)}</td></tr>` : ''}
+                                ${hDisplaySum.houseNoticeFee ? `<tr><td>नोटीस फी</td><td>-</td><td>${toMarathiDigits(hDisplaySum.houseNoticeFee)}</td><td>${toMarathiDigits(hDisplaySum.houseNoticeFee)}</td></tr>` : ''}
+                                ${hDisplaySum.penaltyOrRebate ? `<tr><td>५% दंड / सुट</td><td>-</td><td>${toMarathiDigits(hDisplaySum.penaltyOrRebate)}</td><td>${toMarathiDigits(hDisplaySum.penaltyOrRebate)}</td></tr>` : ''}
                             </tbody>
-                            <tfoot><tr><td>एकूण घरपट्टी</td><td>₹ ${toMarathiDigits(rec.houseArrearsTotal)}</td><td>₹ ${toMarathiDigits(rec.houseCurrentTotal)}</td><td style="color:#be123c;">₹ ${toMarathiDigits(rec.houseTotal)}</td></tr></tfoot>
+                            <tfoot><tr><td>एकूण घरपट्टी ${isMulti && hSelRecs.length ? '(' + toMarathiDigits(hSelRecs.length) + ' मालमत्ता)' : ''}</td><td>₹ ${toMarathiDigits(hDisplaySum.houseArrearsTotal)}</td><td>₹ ${toMarathiDigits(hDisplaySum.houseCurrentTotal)}</td><td style="color:#be123c;">₹ ${toMarathiDigits(hDisplaySum.houseTotal)}</td></tr></tfoot>
                         </table>
-                        ${rec.houseStatus === 'भरणा पूर्ण' ? `
-                            <div style="background:#f0fdf4; border:1.5px solid #22c55e; border-radius:12px; padding:12px; text-align:center;">
-                                <div style="color:#15803d; font-size:17px; margin-bottom:8px;">✓ घरपट्टी कर भरणा पूर्ण (नमुना १० पावती क्र. ${escapeHtml(rec.houseReceiptNo)})</div>
-                                <button type="button" class="btn btn-green" onclick="openNamuna10Receipt('house')">🧾 नमुना नं. १० घरपट्टी पावती पहा / डाउनलोड करा</button>
+
+                        ${hPaidGroups.map(([rNo, grp]) => `
+                            <div style="background:#f0fdf4; border:1.5px solid #22c55e; border-radius:12px; padding:11px; text-align:center; margin-bottom:10px;">
+                                <div style="color:#15803d; font-size:16px; margin-bottom:6px;">✓ घरपट्टी भरणा पूर्ण — घर क्र. ${escapeHtml(grp.map(x=>x.propertyNo).join(', '))} (पावती क्र. ${escapeHtml(rNo)})</div>
+                                <button type="button" class="btn btn-green" onclick="openCombinedPaidReceipt('house', '${escapeHtml(rNo)}')">🧾 नमुना नं. १० घरपट्टी पावती पहा / डाउनलोड करा</button>
                             </div>
-                        ` : (rec.houseStatus === 'पडताळणी सुरू' ? `
-                            <div style="background:#eff6ff; border:1.5px solid #3b82f6; border-radius:12px; padding:12px; color:#1e40af;">
-                                तुमचा घरपट्टी UTR क्रमांक (<strong>${escapeHtml(rec.houseUtr || '-')}</strong>) नोंदवला गेला आहे. ग्रामपंचायत पडताळणीनंतर येथे नमुना १० पावती उपलब्ध होईल.
+                        `).join('')}
+
+                        ${hVerify.length ? `
+                            <div style="background:#eff6ff; border:1.5px solid #3b82f6; border-radius:12px; padding:11px; color:#1e40af; margin-bottom:10px;">
+                                घर क्र. <strong>${escapeHtml(hVerify.map(x=>x.propertyNo).join(', '))}</strong> साठी घरपट्टी UTR (<strong>${escapeHtml(hVerify[0].houseUtr || '-')}</strong>) नोंदवला गेला आहे. ग्रामपंचायत पडताळणीनंतर एकत्रित नमुना १० पावती उपलब्ध होईल.
                             </div>
-                        ` : (rec.houseTotal > 0 ? `
+                        ` : ''}
+
+                        ${hPending.length ? (hSelSum && hSelSum.houseTotal > 0 ? `
                             <div class="qr-panel">
                                 <div class="qr-box" id="qrHouseBox">${houseUpiUrl ? '' : '<span style="font-size:13px; color:#64748b; text-align:center;">ग्रामनिधी UPI ID सेट करा</span>'}</div>
                                 <div style="flex:1; min-width:190px;">
                                     <div style="font-size:15px; font-weight:700; color:#be123c;">${escapeHtml(hAcc.accName || 'ग्रामनिधी खाते')}</div>
-                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(hAcc.upiId || 'अद्याप नोंद नाही')}</strong> | रक्कम लॉक: <strong>₹ ${toMarathiDigits(rec.houseTotal)}</strong></div>
-                                    ${houseUpiUrl ? `<a href="${escapeHtml(houseUpiUrl)}" class="btn btn-primary" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(rec.houseTotal)} भरा</a>` : ''}
-                                    ${houseUpiUrl ? `<button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrHouseBox', 'Gramnidhi_QR_${escapeHtml(rec.propertyNo)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>` : ''}
+                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(hAcc.upiId || 'अद्याप नोंद नाही')}</strong> | एकत्रित रक्कम: <strong>₹ ${toMarathiDigits(hSelSum.houseTotal)}</strong></div>
+                                    ${houseUpiUrl ? `<a href="${escapeHtml(houseUpiUrl)}" class="btn btn-primary" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(hSelSum.houseTotal)} भरा</a>` : ''}
+                                    ${houseUpiUrl ? `<button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrHouseBox', 'Gramnidhi_QR_${escapeHtml(hSelPropsStr)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>` : ''}
                                 </div>
                             </div>
                             <div style="margin-top:12px; border-top:1px dashed var(--border-color); padding-top:10px;">
@@ -732,44 +834,62 @@
                                 </div>
                                 <button type="button" class="btn btn-green" style="width:100%;" onclick="submitCitizenTaxPayment('house')">✓ घरपट्टी पेमेंट पडताळणीसाठी पाठवा</button>
                             </div>
-                        ` : '<div style="padding:12px; background:var(--bg-subtle); border-radius:10px; text-align:center;">घरपट्टी शिल्लक ₹ ०</div>'))}
+                        ` : '<div style="padding:10px; background:var(--bg-subtle); border-radius:8px; text-align:center;">कृपया किमान एक मालमत्ता निवडा.</div>') : (!hPaid.length && !hVerify.length ? '<div style="padding:12px; background:var(--bg-subtle); border-radius:10px; text-align:center;">घरपट्टी शिल्लक ₹ ०</div>' : '')}
                     </div>
 
+                    <!-- FUND 2: COMBINED WATER TAX (PANIPURVATHA) -->
                     <div class="tax-fund-card tax-fund-water">
                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
                             <h3 style="color:#0f766e; font-size:21px;">विभाग ब: पाणीपट्टी कर (पाणीपुरवठा खाते)</h3>
-                            <span class="badge ${rec.waterTotal<=0?'badge-na':(rec.waterStatus==='भरणा पूर्ण'?'badge-paid':(rec.waterStatus==='पडताळणी सुरू'?'badge-verify':'badge-pending'))}">${rec.waterTotal<=0?'लागू नाही':escapeHtml(rec.waterStatus || 'प्रलंबित')}</span>
+                            <span class="badge ${!wApplicable.length ? 'badge-na' : (!wPending.length && !wVerify.length && wPaid.length ? 'badge-paid' : (wVerify.length && !wPending.length ? 'badge-verify' : 'badge-pending'))}">${!wApplicable.length ? 'लागू नाही' : (!wPending.length && !wVerify.length && wPaid.length ? 'भरणा पूर्ण' : (wVerify.length && !wPending.length ? 'पडताळणी सुरू' : 'भरणा प्रलंबित'))}</span>
                         </div>
+
+                        ${isMulti && wPending.length ? `
+                        <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:10px; padding:10px; margin-bottom:10px;">
+                            <div style="font-size:14.5px; font-weight:700; color:var(--secondary); margin-bottom:6px;">एकत्रित पाणीपट्टीसाठी मालमत्ता निवडा:</div>
+                            <div style="display:flex; flex-direction:column; gap:5px;">
+                                ${wPending.map(r => `
+                                    <label style="display:flex; justify-content:space-between; align-items:center; cursor:pointer; font-size:15px;">
+                                        <span><input type="checkbox" ${selectedWaterProps.has(String(r.propertyNo)) ? 'checked' : ''} onchange="togglePropSelection('water', '${escapeHtml(r.propertyNo)}', this.checked)"> घर क्र. <strong>${escapeHtml(r.propertyNo)}</strong> (${escapeHtml(r.name)})</span>
+                                        <strong style="color:#0f766e;">₹ ${toMarathiDigits(r.waterTotal)}</strong>
+                                    </label>
+                                `).join('')}
+                            </div>
+                        </div>` : ''}
+
                         <table class="bill-table">
                             <thead><tr><th>कराचे नांव</th><th>थकबाकी</th><th>चालूबाकी</th><th>एकूण</th></tr></thead>
                             <tbody>
-                                <tr><td>सामान्य पाणीपट्टी</td><td>${toMarathiDigits(rec.waterGenArrears)}</td><td>${toMarathiDigits(rec.waterGenCurrent)}</td><td>${toMarathiDigits(rec.waterGenArrears + rec.waterGenCurrent)}</td></tr>
-                                <tr><td>खास पाणीपट्टी</td><td>${toMarathiDigits(rec.waterSpecArrears)}</td><td>${toMarathiDigits(rec.waterSpecCurrent)}</td><td>${toMarathiDigits(rec.waterSpecArrears + rec.waterSpecCurrent)}</td></tr>
-                                ${rec.waterUnits ? `<tr><td>एकूण युनिट</td><td>-</td><td>${toMarathiDigits(rec.waterUnits)}</td><td>${toMarathiDigits(rec.waterUnits)}</td></tr>` : ''}
-                                ${rec.waterNoticeFee ? `<tr><td>नोटीस फी</td><td>-</td><td>${toMarathiDigits(rec.waterNoticeFee)}</td><td>${toMarathiDigits(rec.waterNoticeFee)}</td></tr>` : ''}
-                                ${rec.warrantFee ? `<tr><td>वारंट फी</td><td>-</td><td>${toMarathiDigits(rec.warrantFee)}</td><td>${toMarathiDigits(rec.warrantFee)}</td></tr>` : ''}
+                                <tr><td>सामान्य पाणीपट्टी</td><td>${toMarathiDigits(wDisplaySum.waterGenArrears)}</td><td>${toMarathiDigits(wDisplaySum.waterGenCurrent)}</td><td>${toMarathiDigits(wDisplaySum.waterGenArrears + wDisplaySum.waterGenCurrent)}</td></tr>
+                                <tr><td>खास पाणीपट्टी</td><td>${toMarathiDigits(wDisplaySum.waterSpecArrears)}</td><td>${toMarathiDigits(wDisplaySum.waterSpecCurrent)}</td><td>${toMarathiDigits(wDisplaySum.waterSpecArrears + wDisplaySum.waterSpecCurrent)}</td></tr>
+                                ${wDisplaySum.waterUnits ? `<tr><td>एकूण युनिट</td><td>-</td><td>${toMarathiDigits(wDisplaySum.waterUnits)}</td><td>${toMarathiDigits(wDisplaySum.waterUnits)}</td></tr>` : ''}
+                                ${wDisplaySum.waterNoticeFee ? `<tr><td>नोटीस फी</td><td>-</td><td>${toMarathiDigits(wDisplaySum.waterNoticeFee)}</td><td>${toMarathiDigits(wDisplaySum.waterNoticeFee)}</td></tr>` : ''}
+                                ${wDisplaySum.warrantFee ? `<tr><td>वारंट फी</td><td>-</td><td>${toMarathiDigits(wDisplaySum.warrantFee)}</td><td>${toMarathiDigits(wDisplaySum.warrantFee)}</td></tr>` : ''}
                             </tbody>
-                            <tfoot><tr><td>एकूण पाणीपट्टी</td><td>₹ ${toMarathiDigits(rec.waterArrearsTotal)}</td><td>₹ ${toMarathiDigits(rec.waterCurrentTotal)}</td><td style="color:#0f766e;">₹ ${toMarathiDigits(rec.waterTotal)}</td></tr></tfoot>
+                            <tfoot><tr><td>एकूण पाणीपट्टी ${isMulti && wSelRecs.length ? '(' + toMarathiDigits(wSelRecs.length) + ' मालमत्ता)' : ''}</td><td>₹ ${toMarathiDigits(wDisplaySum.waterArrearsTotal)}</td><td>₹ ${toMarathiDigits(wDisplaySum.waterCurrentTotal)}</td><td style="color:#0f766e;">₹ ${toMarathiDigits(wDisplaySum.waterTotal)}</td></tr></tfoot>
                         </table>
-                        ${rec.waterTotal <= 0 ? `
-                            <div style="padding:14px; background:var(--bg-subtle); border-radius:10px; text-align:center; color:var(--text-muted);">या मालमत्तेसाठी पाणीपट्टी लागू नाही / शिल्लक ₹ ० आहे.</div>
-                        ` : (rec.waterStatus === 'भरणा पूर्ण' ? `
-                            <div style="background:#f0fdf4; border:1.5px solid #22c55e; border-radius:12px; padding:12px; text-align:center;">
-                                <div style="color:#15803d; font-size:17px; margin-bottom:8px;">✓ पाणीपट्टी कर भरणा पूर्ण (नमुना १० पावती क्र. ${escapeHtml(rec.waterReceiptNo)})</div>
-                                <button type="button" class="btn btn-green" onclick="openNamuna10Receipt('water')">🧾 नमुना नं. १० पाणीपट्टी पावती पहा / डाउनलोड करा</button>
+
+                        ${wPaidGroups.map(([rNo, grp]) => `
+                            <div style="background:#f0fdf4; border:1.5px solid #22c55e; border-radius:12px; padding:11px; text-align:center; margin-bottom:10px;">
+                                <div style="color:#15803d; font-size:16px; margin-bottom:6px;">✓ पाणीपट्टी भरणा पूर्ण — घर क्र. ${escapeHtml(grp.map(x=>x.propertyNo).join(', '))} (पावती क्र. ${escapeHtml(rNo)})</div>
+                                <button type="button" class="btn btn-green" onclick="openCombinedPaidReceipt('water', '${escapeHtml(rNo)}')">🧾 नमुना नं. १० पाणीपट्टी पावती पहा / डाउनलोड करा</button>
                             </div>
-                        ` : (rec.waterStatus === 'पडताळणी सुरू' ? `
-                            <div style="background:#eff6ff; border:1.5px solid #3b82f6; border-radius:12px; padding:12px; color:#1e40af;">
-                                तुमचा पाणीपट्टी UTR क्रमांक (<strong>${escapeHtml(rec.waterUtr || '-')}</strong>) नोंदवला गेला आहे. ग्रामपंचायत पडताळणीनंतर येथे नमुना १० पावती उपलब्ध होईल.
+                        `).join('')}
+
+                        ${wVerify.length ? `
+                            <div style="background:#eff6ff; border:1.5px solid #3b82f6; border-radius:12px; padding:11px; color:#1e40af; margin-bottom:10px;">
+                                घर क्र. <strong>${escapeHtml(wVerify.map(x=>x.propertyNo).join(', '))}</strong> साठी पाणीपट्टी UTR (<strong>${escapeHtml(wVerify[0].waterUtr || '-')}</strong>) नोंदवला गेला आहे. ग्रामपंचायत पडताळणीनंतर एकत्रित नमुना १० पावती उपलब्ध होईल.
                             </div>
-                        ` : `
+                        ` : ''}
+
+                        ${!wApplicable.length ? '<div style="padding:14px; background:var(--bg-subtle); border-radius:10px; text-align:center; color:var(--text-muted);">या मालमत्तेसाठी पाणीपट्टी लागू नाही / शिल्लक ₹ ० आहे.</div>' : (wPending.length ? (wSelSum && wSelSum.waterTotal > 0 ? `
                             <div class="qr-panel">
                                 <div class="qr-box" id="qrWaterBox">${waterUpiUrl ? '' : '<span style="font-size:13px; color:#64748b; text-align:center;">पाणीपुरवठा UPI ID सेट करा</span>'}</div>
                                 <div style="flex:1; min-width:190px;">
                                     <div style="font-size:15px; font-weight:700; color:#0f766e;">${escapeHtml(wAcc.accName || 'पाणीपुरवठा खाते')}</div>
-                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(wAcc.upiId || 'अद्याप नोंद नाही')}</strong> | रक्कम लॉक: <strong>₹ ${toMarathiDigits(rec.waterTotal)}</strong></div>
-                                    ${waterUpiUrl ? `<a href="${escapeHtml(waterUpiUrl)}" class="btn btn-blue" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(rec.waterTotal)} भरा</a>` : ''}
-                                    ${waterUpiUrl ? `<button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrWaterBox', 'Panipurvatha_QR_${escapeHtml(rec.propertyNo)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>` : ''}
+                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(wAcc.upiId || 'अद्याप नोंद नाही')}</strong> | एकत्रित रक्कम: <strong>₹ ${toMarathiDigits(wSelSum.waterTotal)}</strong></div>
+                                    ${waterUpiUrl ? `<a href="${escapeHtml(waterUpiUrl)}" class="btn btn-blue" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(wSelSum.waterTotal)} भरा</a>` : ''}
+                                    ${waterUpiUrl ? `<button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrWaterBox', 'Panipurvatha_QR_${escapeHtml(wSelPropsStr)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>` : ''}
                                 </div>
                             </div>
                             <div style="margin-top:12px; border-top:1px dashed var(--border-color); padding-top:10px;">
@@ -781,20 +901,23 @@
                                 </div>
                                 <button type="button" class="btn btn-green" style="width:100%;" onclick="submitCitizenTaxPayment('water')">✓ पाणीपट्टी पेमेंट पडताळणीसाठी पाठवा</button>
                             </div>
-                        `))}
+                        ` : '<div style="padding:10px; background:var(--bg-subtle); border-radius:8px; text-align:center;">कृपया किमान एक मालमत्ता निवडा.</div>') : '')}
                     </div>
                 </div>
             `;
 
-            // Render citizen's own archived receipts from previous financial years
+            // Render citizen's own archived receipts across all family properties
+            const myPropSet = new Set(activeFamilyRecords.map(r => toAsciiDigits(String(r.propertyNo).trim())));
             const archEntries = [];
             const archObj = taxSystemState.archives || {};
             Object.keys(archObj).sort().reverse().forEach(fyKey => {
                 const yr = archObj[fyKey];
                 const recs = yr && Array.isArray(yr.records) ? yr.records : (yr && yr.records ? Object.values(yr.records) : []);
-                const found = recs.find(x => x && toAsciiDigits(String(x.propertyNo).trim()) === toAsciiDigits(String(rec.propertyNo).trim()));
-                if (found && (found.houseStatus === 'भरणा पूर्ण' || found.waterStatus === 'भरणा पूर्ण')) {
-                    archEntries.push({ fyKey, fyLabel: yr.fyYear || fyKey, rec: computeRecordTotals(found) });
+                const matched = recs.filter(x => x && myPropSet.has(toAsciiDigits(String(x.propertyNo).trim()))).map(computeRecordTotals);
+                const hPaidArch = matched.filter(x => x.houseStatus === 'भरणा पूर्ण');
+                const wPaidArch = matched.filter(x => x.waterStatus === 'भरणा पूर्ण');
+                if (hPaidArch.length || wPaidArch.length) {
+                    archEntries.push({ fyKey, fyLabel: yr.fyYear || fyKey, hGroups: groupPaidReceipts(hPaidArch, 'house'), wGroups: groupPaidReceipts(wPaidArch, 'water') });
                 }
             });
             if (archEntries.length) {
@@ -809,8 +932,8 @@
                             <div style="background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:12px; padding:12px;">
                                 <div style="font-size:16.5px; font-weight:700; color:var(--primary); margin-bottom:6px;">आर्थिक वर्ष: ${escapeHtml(item.fyLabel)}</div>
                                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                                    ${item.rec.houseStatus === 'भरणा पूर्ण' ? `<button type="button" class="btn btn-green" style="padding:6px 12px; font-size:14.5px;" onclick="openArchivedNamuna10('${escapeHtml(item.fyKey)}', 'house')">🧾 घरपट्टी पावती (क्र. ${escapeHtml(item.rec.houseReceiptNo || '-')})</button>` : ''}
-                                    ${item.rec.waterStatus === 'भरणा पूर्ण' ? `<button type="button" class="btn btn-blue" style="padding:6px 12px; font-size:14.5px;" onclick="openArchivedNamuna10('${escapeHtml(item.fyKey)}', 'water')">🧾 पाणीपट्टी पावती (क्र. ${escapeHtml(item.rec.waterReceiptNo || '-')})</button>` : ''}
+                                    ${item.hGroups.map(([rNo]) => `<button type="button" class="btn btn-green" style="padding:6px 12px; font-size:14.5px;" onclick="openArchivedNamuna10('${escapeHtml(item.fyKey)}', 'house', '${escapeHtml(rNo)}')">🧾 घरपट्टी पावती (क्र. ${escapeHtml(rNo)})</button>`).join('')}
+                                    ${item.wGroups.map(([rNo]) => `<button type="button" class="btn btn-blue" style="padding:6px 12px; font-size:14.5px;" onclick="openArchivedNamuna10('${escapeHtml(item.fyKey)}', 'water', '${escapeHtml(rNo)}')">🧾 पाणीपट्टी पावती (क्र. ${escapeHtml(rNo)})</button>`).join('')}
                                 </div>
                             </div>
                         `).join('')}
@@ -827,7 +950,7 @@
                     if (qw && waterUpiUrl) { qw.innerHTML = ''; new QRCode(qw, { text: waterUpiUrl, width: 146, height: 146 }); }
                 }
             }, 80);
-            host.scrollIntoView({ behavior: 'smooth' });
+            if (!skipScroll) host.scrollIntoView({ behavior: 'smooth' });
         }
 
         async function uploadTaxProof(fileInput, hiddenId, lblId) {
@@ -853,40 +976,56 @@
         }
 
         async function submitCitizenTaxPayment(fundType) {
-            if (!activeTaxRecord) return;
+            if (!activeFamilyRecords.length) return;
+            const selSet = fundType === 'house' ? selectedHouseProps : selectedWaterProps;
+            const targetRecs = activeFamilyRecords.filter(r => selSet.has(String(r.propertyNo)));
+            if (!targetRecs.length) { showToast('कृपया किमान एक मालमत्ता निवडा.', true); return; }
+
             const utr = (document.getElementById(fundType === 'house' ? 'inpUtrHouse' : 'inpUtrWater')?.value || '').trim();
             const proofUrl = (document.getElementById(fundType === 'house' ? 'inpProofHouse' : 'inpProofWater')?.value || '').trim();
             if (!utr || utr.length < 6) { showToast('कृपया वैध UTR / ट्रान्झॅक्शन क्रमांक टाका.', true); return; }
 
+            const propNos = targetRecs.map(r => String(r.propertyNo));
+            const sumObj = sumRecordsForReceipt(targetRecs);
             const payObj = {
                 id: 'PAY_' + Date.now(),
                 fundType,
-                propertyNo: activeTaxRecord.propertyNo,
-                name: activeTaxRecord.name,
-                mobile: activeTaxRecord.mobile,
-                amount: fundType === 'house' ? activeTaxRecord.houseTotal : activeTaxRecord.waterTotal,
+                propertyNo: propNos.join(', '),
+                propertyNos: propNos,
+                name: targetRecs[0].name,
+                mobile: targetRecs[0].mobile,
+                amount: fundType === 'house' ? sumObj.houseTotal : sumObj.waterTotal,
                 utr,
                 proofUrl,
+                paymentMode: 'ऑनलाईन (UPI)',
                 status: 'पडताळणी सुरू',
                 submittedAt: new Date().toLocaleString('mr-IN')
             };
             if (!Array.isArray(taxSystemState.payments)) taxSystemState.payments = [];
             taxSystemState.payments.unshift(payObj);
 
-            const recIdx = (taxSystemState.records || []).findIndex(r => r && String(r.propertyNo) === String(activeTaxRecord.propertyNo));
-            if (recIdx !== -1) {
-                if (fundType === 'house') {
-                    taxSystemState.records[recIdx].houseStatus = 'पडताळणी सुरू';
-                    taxSystemState.records[recIdx].houseUtr = utr;
-                } else {
-                    taxSystemState.records[recIdx].waterStatus = 'पडताळणी सुरू';
-                    taxSystemState.records[recIdx].waterUtr = utr;
+            propNos.forEach(pNo => {
+                const idx = (taxSystemState.records || []).findIndex(r => r && String(r.propertyNo) === pNo);
+                if (idx !== -1) {
+                    if (fundType === 'house') {
+                        taxSystemState.records[idx].houseStatus = 'पडताळणी सुरू';
+                        taxSystemState.records[idx].houseUtr = utr;
+                    } else {
+                        taxSystemState.records[idx].waterStatus = 'पडताळणी सुरू';
+                        taxSystemState.records[idx].waterUtr = utr;
+                    }
                 }
-                activeTaxRecord = computeRecordTotals(taxSystemState.records[recIdx]);
-            }
+            });
+            const mob10 = toAsciiDigits(targetRecs[0].mobile || '').replace(/\D/g, '').slice(-10);
+            activeFamilyRecords = (taxSystemState.records || [])
+                .filter(r => r && r.mobile && toAsciiDigits(r.mobile).replace(/\D/g, '').slice(-10) === mob10)
+                .map(computeRecordTotals);
+            selectedHouseProps = new Set(activeFamilyRecords.filter(r => r.houseTotal > 0 && r.houseStatus !== 'भरणा पूर्ण' && r.houseStatus !== 'पडताळणी सुरू').map(r => String(r.propertyNo)));
+            selectedWaterProps = new Set(activeFamilyRecords.filter(r => r.waterTotal > 0 && r.waterStatus !== 'भरणा पूर्ण' && r.waterStatus !== 'पडताळणी सुरू').map(r => String(r.propertyNo)));
+
             await saveTaxSystemState();
-            renderCitizenBillCards(activeTaxRecord);
-            showToast('तुमचा UTR क्रमांक यशस्वीरित्या नोंदवला गेला आहे! ग्रामपंचायत पडताळणीनंतर नमुना १० पावती उपलब्ध होईल.', false);
+            renderCitizenBillCards(true);
+            showToast('तुमचा एकत्रित UTR क्रमांक यशस्वीरित्या नोंदवला गेला आहे! ग्रामपंचायत पडताळणीनंतर एकत्रित नमुना १० पावती उपलब्ध होईल.', false);
         }
 
         function fmtCell(v) {
@@ -910,14 +1049,29 @@
             showToast('QR कोड गॅलरीत सेव्ह झाला! PhonePe / GPay मधून स्कॅन करा.', false);
         }
 
-        function openArchivedNamuna10(fyKey, fundType) {
-            if (!activeTaxRecord) return;
+        function openCombinedPaidReceipt(fundType, receiptNo) {
+            const grp = activeFamilyRecords.filter(r =>
+                fundType === 'house'
+                    ? (r.houseStatus === 'भरणा पूर्ण' && String(r.houseReceiptNo || r.propertyNo) === String(receiptNo))
+                    : (r.waterStatus === 'भरणा पूर्ण' && String(r.waterReceiptNo || r.propertyNo) === String(receiptNo))
+            );
+            if (!grp.length) return;
+            openNamuna10Receipt(fundType, sumRecordsForReceipt(grp));
+        }
+
+        function openArchivedNamuna10(fyKey, fundType, receiptNo) {
             const yr = (taxSystemState.archives || {})[fyKey];
             if (!yr) return;
+            const myPropSet = new Set(activeFamilyRecords.map(r => toAsciiDigits(String(r.propertyNo).trim())));
             const recs = Array.isArray(yr.records) ? yr.records : Object.values(yr.records || {});
-            const found = recs.find(x => x && toAsciiDigits(String(x.propertyNo).trim()) === toAsciiDigits(String(activeTaxRecord.propertyNo).trim()));
-            if (!found) return;
-            openNamuna10Receipt(fundType, computeRecordTotals(found));
+            const grp = recs.filter(x =>
+                x && myPropSet.has(toAsciiDigits(String(x.propertyNo).trim())) &&
+                (fundType === 'house'
+                    ? (x.houseStatus === 'भरणा पूर्ण' && String(x.houseReceiptNo || x.propertyNo) === String(receiptNo))
+                    : (x.waterStatus === 'भरणा पूर्ण' && String(x.waterReceiptNo || x.propertyNo) === String(receiptNo)))
+            ).map(computeRecordTotals);
+            if (!grp.length) return;
+            openNamuna10Receipt(fundType, sumRecordsForReceipt(grp));
         }
 
         function openNamuna10Receipt(fundType, customRec) {
@@ -937,7 +1091,7 @@
             const colBy = escapeHtml(isHouse ? (r.houseCollectedBy || '') : (r.waterCollectedBy || ''));
             const grandAmt = isHouse ? r.houseTotal : r.waterTotal;
             const words = numberToMarathiWords(grandAmt);
-            activeReceiptMeta.filename = `Namuna10_${isHouse ? 'Gharpatti' : 'Panipatti'}_${r.propertyNo}`;
+            activeReceiptMeta.filename = `Namuna10_${isHouse ? 'Gharpatti' : 'Panipatti'}_${String(r.propertyNo).replace(/[^0-9A-Za-z_-]/g, '_')}`;
 
             const rowsHtml = isHouse ? `
                 <tr><td>घरपट्टी</td><td class="num">${fmtCell(r.houseArrears)}</td><td class="num">${fmtCell(r.houseCurrent)}</td><td class="num">${fmtCell(r.houseArrears + r.houseCurrent)}</td></tr>
