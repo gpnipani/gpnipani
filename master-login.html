@@ -2874,66 +2874,89 @@
 
                         <!-- Tab 7: Staff / Operator Login Management (Gramsevak & Master Developer) -->
             <div class="admin-tab-pane" id="tab-users">
-                <div class="grid-2">
-                    <div class="info-card">
-                        <h3>संगणक परिचालक / ग्रामपंचायत कर्मचारी खाते नोंदवा</h3>
-                        <p style="font-size:16px; color:var(--text-muted); margin-bottom:12px;">कर्मचाऱ्याचे खाते तयार करून येथे फक्त नाव आणि युजर आयडी/ईमेल नोंदवा. पासवर्ड सुरक्षित प्रणालीमधूनच नियंत्रित होतो.</p>
-                        <div class="form-group"><label>कर्मचाऱ्याचे नाव / पद</label><input type="text" class="form-control" id="newStaffName" placeholder="उदा. संगणक परिचालक - राहुल शिंदे"></div>
-                        <div class="form-group"><label>युजर आयडी किंवा ईमेल</label><input type="text" class="form-control" id="newStaffUser" placeholder="उदा. operator2 किंवा operator2@staff.gpnipani.online"></div>
+                <div class="info-card" style="border-left: 5px solid var(--secondary);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                        <div>
+                            <h3 style="margin-bottom:2px; color:var(--secondary);">कर्मचारी लॉगिन व अधिकार नियंत्रण</h3>
+                            <p style="font-size:15px; color:var(--text-muted); margin:0;">खालीलपैकी आवश्यक विभाग निवडा — एका वेळी एकच विभाग स्वच्छपणे उघडेल.</p>
+                        </div>
+                    </div>
+
+                    <div class="mtax-tabs-row" id="usersSubTabsBar">
+                        <button type="button" class="mtax-tab-pill active" data-utab="utab-staff" onclick="switchUsersSubTab('utab-staff', this)">१. संगणक परिचालक / कर्मचारी</button>
+                        <button type="button" class="mtax-tab-pill master-only-utab" data-utab="utab-gramsevak" onclick="switchUsersSubTab('utab-gramsevak', this)">२. ग्रामसेवक व मास्टर खाते</button>
+                        <button type="button" class="mtax-tab-pill master-only-utab" data-utab="utab-citizens" onclick="switchUsersSubTab('utab-citizens', this)">३. नागरिक खाते व डॅशबोर्ड</button>
+                        <button type="button" class="mtax-tab-pill master-only-utab" data-utab="utab-perms" onclick="switchUsersSubTab('utab-perms', this)">४. टॅब अधिकार नियंत्रण</button>
+                    </div>
+
+                    <!-- Sub-Tab 1: Staff / Computer Operator Accounts -->
+                    <div id="utab-staff" class="utab-pane">
+                        <h4 style="font-size:19px; color:var(--primary); margin-bottom:4px;">संगणक परिचालक / ग्रामपंचायत कर्मचारी खाते नोंदवा</h4>
+                        <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:12px;">कर्मचाऱ्याचे खाते तयार करून येथे फक्त नाव आणि युजर आयडी/ईमेल नोंदवा. पासवर्ड सुरक्षित प्रणालीमधूनच नियंत्रित होतो.</p>
+                        <div class="grid-2">
+                            <div class="form-group"><label>कर्मचाऱ्याचे नाव / पद</label><input type="text" class="form-control" id="newStaffName" placeholder="उदा. संगणक परिचालक - राहुल शिंदे"></div>
+                            <div class="form-group"><label>युजर आयडी किंवा ईमेल</label><input type="text" class="form-control" id="newStaffUser" placeholder="उदा. operator2 किंवा operator2@gmail.com"></div>
+                        </div>
                         <button type="button" class="btn btn-primary" onclick="addStaffAccount()">कर्मचारी खाते जोडा</button>
 
                         <div style="margin-top:18px; border-top:1px solid var(--border-color); padding-top:14px;">
-                            <h4 style="font-size:19px; color:var(--primary); margin-bottom:10px;">सध्याचे कर्मचारी / संगणक परिचालक खाते</h4>
+                            <h4 style="font-size:18.5px; color:var(--secondary); margin-bottom:10px;">सध्याचे कर्मचारी / संगणक परिचालक खाते</h4>
                             <div id="staffAccountsList"></div>
                         </div>
                     </div>
 
-                    <div class="info-card" id="masterOnlyAccountsBox">
-                        <h3>ग्रामसेवक व मास्टर डेव्हलपर खाते नियंत्रण (फक्त डेव्हलपरसाठी)</h3>
-                        <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:10px;">सर्व लॉगिन प्रमाणीकरण सुरक्षित तिकीट प्रणालीवरून होते. पासवर्ड बदलासाठी खालील मास्टर पासवर्ड पर्याय वापरा.</p>
-                        <div class="form-group"><label>ग्रामसेवक युजर आयडी किंवा ईमेल</label><input type="text" class="form-control" id="mstGsUser"></div>
-                        <div style="display:flex; justify-content:space-between; align-items:center; padding:10px; background:var(--bg-subtle); border-radius:8px; margin-bottom:14px;">
-                            <span>ग्रामसेवक खाते सक्रिय (Active) ठेवा</span>
-                            <button type="button" class="inweb-switch" id="swGsActive" onclick="toggleMasterPerm('gsActive')"><span class="inweb-switch-knob"></span></button>
+                    <!-- Sub-Tab 2: Gramsevak & Master Developer Account (Master Admin Only) -->
+                    <div id="utab-gramsevak" class="utab-pane master-only-utab" style="display:none;">
+                        <div id="masterOnlyAccountsBox">
+                            <h4 style="font-size:19px; color:var(--primary); margin-bottom:4px;">ग्रामसेवक व मास्टर डेव्हलपर खाते नियंत्रण (फक्त डेव्हलपरसाठी)</h4>
+                            <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">सर्व लॉगिन प्रमाणीकरण सुरक्षित तिकीट प्रणालीवरून होते. पासवर्ड बदलासाठी खालील मास्टर पासवर्ड पर्याय वापरा.</p>
+                            <div class="form-group"><label>ग्रामसेवक युजर आयडी किंवा ईमेल</label><input type="text" class="form-control" id="mstGsUser"></div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--bg-subtle); border-radius:8px; margin-bottom:14px;">
+                                <span>ग्रामसेवक खाते सक्रिय (Active) ठेवा</span>
+                                <button type="button" class="inweb-switch" id="swGsActive" onclick="toggleMasterPerm('gsActive')"><span class="inweb-switch-knob"></span></button>
+                            </div>
+                            <div style="border-top:1px solid var(--border-color); padding-top:12px;">
+                                <div style="font-size:15px; color:var(--text-muted); margin-bottom:8px;">अधिकृत मास्टर ईमेल: <strong>an******2@gmail.com</strong> (सुरक्षित लॉगिन)</div>
+                                <div class="form-group"><label>मास्टर पासवर्ड बदला (किमान १२ अक्षरे + 2FA शिफारस)</label><input type="password" class="form-control" id="mstDevPass" placeholder="नवीन पासवर्ड टाका (ऐच्छिक)"></div>
+                                <button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:15px;" onclick="changeFirebaseMasterPassword()">पासवर्ड अपडेट करा</button>
+                            </div>
+                            <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
+                                <button type="button" class="btn btn-primary" style="padding: 10px 24px; font-size: 17.5px;" onclick="saveAllAdminChanges()">ग्रामसेवक व मास्टर सेटिंग्ज सेव्ह करा</button>
+                            </div>
                         </div>
-                        <div style="border-top:1px solid var(--border-color); padding-top:12px;">
-                            <div style="font-size:15px; color:var(--text-muted); margin-bottom:8px;">अधिकृत मास्टर ईमेल: <strong>an******2@gmail.com</strong> (सुरक्षित लॉगिन)</div>
-                            <div class="form-group"><label>मास्टर पासवर्ड बदला (किमान १२ अक्षरे + 2FA शिफारस)</label><input type="password" class="form-control" id="mstDevPass" placeholder="नवीन पासवर्ड टाका (ऐच्छिक)"></div>
-                            <button type="button" class="btn btn-secondary" style="padding:7px 14px; font-size:15px;" onclick="changeFirebaseMasterPassword()">पासवर्ड अपडेट करा</button>
-                        </div>
-                        <div id="masterCitizenAccountControlBox" style="margin-top:16px; padding-top:14px; border-top:1.5px solid var(--border-color);">
-                            <h4 style="font-size:18px; color:var(--primary); margin-bottom:8px;">नागरिक खाते व डॅशबोर्ड नियंत्रण (मास्टर ॲडमिन)</h4>
-                            <p style="font-size:14.5px; color:var(--text-muted); margin-bottom:10px;">नागरिक डॅशबोर्डमधील कर प्रणाली व पर्याय तसेच नोंदणीकृत नागरिक खात्यांचे नियंत्रण येथून करा.</p>
+                    </div>
 
-                            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-subtle); border-radius:8px; margin-bottom:8px;">
-                                <span style="font-size:15px;">नागरिक खात्यात 'कर भरा' पर्याय दाखवा</span>
+                    <!-- Sub-Tab 3: Citizen Accounts & Dashboard Controls (Master Admin Only) -->
+                    <div id="utab-citizens" class="utab-pane master-only-utab" style="display:none;">
+                        <div id="masterCitizenAccountControlBox">
+                            <h4 style="font-size:19px; color:var(--primary); margin-bottom:4px;">नागरिक खाते व डॅशबोर्ड नियंत्रण (मास्टर ॲडमिन)</h4>
+                            <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">नागरिक डॅशबोर्डमधील कर प्रणाली व पर्याय तसेच नोंदणीकृत नागरिक खात्यांचे नियंत्रण येथून करा.</p>
+
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--bg-subtle); border-radius:8px; margin-bottom:8px;">
+                                <span style="font-size:15.5px;">नागरिक खात्यात 'कर भरा' पर्याय दाखवा</span>
                                 <button type="button" class="inweb-switch" id="swCitShowTax" onclick="toggleCitizenDashboardSetting('showTaxInCitizen')"><span class="inweb-switch-knob"></span></button>
                             </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-subtle); border-radius:8px; margin-bottom:8px;">
-                                <span style="font-size:15px;">नागरिकांना प्रोफाइल / वॉर्ड बदलण्याची परवानगी</span>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--bg-subtle); border-radius:8px; margin-bottom:8px;">
+                                <span style="font-size:15.5px;">नागरिकांना प्रोफाइल / वॉर्ड बदलण्याची परवानगी</span>
                                 <button type="button" class="inweb-switch" id="swCitAllowEdit" onclick="toggleCitizenDashboardSetting('allowProfileEdit')"><span class="inweb-switch-knob"></span></button>
                             </div>
-                            <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 10px; background:var(--bg-subtle); border-radius:8px; margin-bottom:12px;">
-                                <span style="font-size:15px;">नवीन नागरिक खाते नोंदणी (Sign Up) सुरू ठेवा</span>
+                            <div style="display:flex; justify-content:space-between; align-items:center; padding:10px 12px; background:var(--bg-subtle); border-radius:8px; margin-bottom:14px;">
+                                <span style="font-size:15.5px;">नवीन नागरिक खाते नोंदणी (Sign Up) सुरू ठेवा</span>
                                 <button type="button" class="inweb-switch" id="swCitAllowReg" onclick="toggleCitizenDashboardSetting('allowSelfRegister')"><span class="inweb-switch-knob"></span></button>
                             </div>
 
-                            <div style="margin-top:12px;">
-                                <div style="font-size:16px; font-weight:700; color:var(--secondary); margin-bottom:8px;">नोंदणीकृत नागरिक खाती व्यवस्थापन</div>
+                            <div style="margin-top:14px; border-top:1px solid var(--border-color); padding-top:12px;">
+                                <div style="font-size:17px; font-weight:700; color:var(--secondary); margin-bottom:8px;">नोंदणीकृत नागरिक खाती व्यवस्थापन</div>
                                 <div id="masterCitizenAccountsList"></div>
                             </div>
                         </div>
+                    </div>
 
-
-                        <div style="margin-top:16px; padding-top:14px; border-top:1.5px dashed var(--border-color);">
-                            <h4 style="font-size:18.5px; color:var(--secondary); margin-bottom:4px;">ग्रामसेवक व संगणक परिचालक — टॅब अधिकार नियंत्रण (Dynamic Permissions)</h4>
-                            <p style="font-size:14.5px; color:var(--text-muted); margin-bottom:10px;">मास्टर ॲडमिन येथून कधीही ग्रामसेवक व संगणक परिचालक यांना कोणते टॅब्स दिसतील हे चालू/बंद करू शकतो. (बदल केल्यावर खालील 'खाते सेटिंग्ज सेव्ह करा' दाबा किंवा स्विच दाबताच सेव्ह होईल.)</p>
-                            <div class="mtax-tbl-wrap" id="masterRolePermMatrixHost"></div>
-                        </div>
-
-                        <div style="margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end;">
-                            <button type="button" class="btn btn-primary" style="padding: 10px 24px; font-size: 18px;" onclick="saveAllAdminChanges()">खाते सेटिंग्ज सेव्ह करा</button>
-                        </div>
+                    <!-- Sub-Tab 4: Dynamic Role Tab Permissions (Master Admin Only) -->
+                    <div id="utab-perms" class="utab-pane master-only-utab" style="display:none;">
+                        <h4 style="font-size:19px; color:var(--secondary); margin-bottom:4px;">ग्रामसेवक व संगणक परिचालक — टॅब अधिकार नियंत्रण (Dynamic Permissions)</h4>
+                        <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">मास्टर ॲडमिन येथून कधीही ग्रामसेवक व संगणक परिचालक यांना कोणते टॅब्स दिसतील हे चालू/बंद करू शकतो. (स्विच दाबताच बदल आपोआप सेव्ह होतो.)</p>
+                        <div class="mtax-tbl-wrap" id="masterRolePermMatrixHost"></div>
                     </div>
                 </div>
             </div>
@@ -7260,15 +7283,22 @@
             showToast('शासकीय योजना काढली गेली.');
         }
 
+        function isTaxServiceGloballyEnabled() {
+            if (!appState) return false;
+            if (appState.visibility && appState.visibility.tax === false) return false;
+            if (typeof appState.taxPortalHomeEnabled === 'boolean') return appState.taxPortalHomeEnabled;
+            return !(appState.visibility && appState.visibility.tax === false);
+        }
+
         function syncTaxHomeBtnSwitchUI() {
-            const isOn = Boolean(appState && appState.taxPortalHomeEnabled === true);
+            const isOn = isTaxServiceGloballyEnabled();
             const sw = document.getElementById('swTaxHomeEnabled');
             if (sw) sw.classList.toggle('on', isOn);
             const desc = document.getElementById('taxHomeBtnStatusDesc');
             if (desc) {
                 desc.textContent = isOn
-                    ? 'सध्या चालू आहे — मुख्य पृष्ठावरील "कर भरा" बटणावर क्लिक केल्यास थेट कर भरणा पान (tax-payment.html) उघडेल.'
-                    : 'सध्या बंद आहे — क्लिक केल्यास "लवकरच ही सुविधा सुरू करण्यात येईल" असा संदेश दिसेल.';
+                    ? 'सध्या चालू आहे — मुख्य पृष्ठावरील "कर भरा" बटण व मेनूमधील "घरपट्टी व पाणीपट्टी" लिंक दोन्ही चालू आहेत (विभाग दाखवा/लपवा सोबत सिंक).'
+                    : 'सध्या बंद आहे — मुख्य पृष्ठावरील "कर भरा" वर "लवकरच सुविधा सुरू होईल" दिसेल व मेनूमधील लिंक लपवली जाईल (विभाग दाखवा/लपवा सोबत सिंक).';
             }
         }
 
@@ -7277,16 +7307,21 @@
                 showToast('हा अधिकार फक्त मास्टर ॲडमिनसाठी राखीव आहे.');
                 return;
             }
-            appState.taxPortalHomeEnabled = !(appState.taxPortalHomeEnabled === true);
+            const nextState = !isTaxServiceGloballyEnabled();
+            appState.taxPortalHomeEnabled = nextState;
+            if (!appState.visibility) appState.visibility = {};
+            appState.visibility.tax = nextState;
             syncTaxHomeBtnSwitchUI();
+            if (typeof renderVisibilityToggles === 'function') renderVisibilityToggles();
+            if (typeof syncCitizenDashboardConfigUI === 'function') syncCitizenDashboardConfigUI();
             saveStateToStorage();
-            showToast(appState.taxPortalHomeEnabled
-                ? 'मुख्य पृष्ठावरील ऑनलाइन कर भरणा सेवा चालू (ON) केली आहे!'
-                : 'मुख्य पृष्ठावरील ऑनलाइन कर भरणा सेवा बंद (OFF) केली आहे.');
+            showToast(nextState
+                ? 'ऑनलाइन कर भरणा बटण व मेनू लिंक दोन्ही चालू (ON) केले आहेत!'
+                : 'ऑनलाइन कर भरणा बटण व मेनू लिंक दोन्ही बंद (OFF) केले आहेत.');
         }
 
         function openTaxComingSoonModal() {
-            if (appState && appState.taxPortalHomeEnabled === true) {
+            if (isTaxServiceGloballyEnabled()) {
                 window.location.href = 'tax-payment.html';
                 return;
             }
@@ -9612,6 +9647,30 @@
             return firstVisibleTabBtn;
         }
 
+        function switchUsersSubTab(paneId, btnEl) {
+            if (paneId !== 'utab-staff' && currentRole !== 'developer') {
+                showToast('हा विभाग फक्त मास्टर ॲडमिनसाठी राखीव आहे.');
+                return;
+            }
+            document.querySelectorAll('#tab-users .utab-pane').forEach(p => { p.style.display = 'none'; });
+            document.querySelectorAll('#usersSubTabsBar .mtax-tab-pill').forEach(b => b.classList.remove('active'));
+            const pane = document.getElementById(paneId);
+            if (pane) pane.style.display = 'block';
+            if (btnEl) btnEl.classList.add('active');
+            if (paneId === 'utab-perms') renderRolePermissionMatrix();
+        }
+
+        function syncUsersSubTabsRoleAccess() {
+            const isDev = currentRole === 'developer';
+            document.querySelectorAll('#usersSubTabsBar .master-only-utab').forEach(b => {
+                b.style.display = isDev ? 'inline-flex' : 'none';
+            });
+            if (!isDev) {
+                const staffBtn = document.querySelector('#usersSubTabsBar .mtax-tab-pill[data-utab="utab-staff"]');
+                switchUsersSubTab('utab-staff', staffBtn);
+            }
+        }
+
         function renderRolePermissionMatrix() {
             const host = document.getElementById('masterRolePermMatrixHost');
             if (!host || currentRole !== 'developer') return;
@@ -9808,7 +9867,7 @@
             if (tabId === 'tab-policies') renderFooterConfigEditor();
             if (tabId === 'tab-requests') renderAdminRequests();
             if (tabId === 'tab-tax') renderTaxEditor();
-            if (tabId === 'tab-users') renderRolePermissionMatrix();
+            if (tabId === 'tab-users') { syncUsersSubTabsRoleAccess(); renderRolePermissionMatrix(); }
             if (tabId === 'tab-form-controls' && typeof syncAppointmentFeatureUI === 'function') syncAppointmentFeatureUI();
             if (tabId === 'tab-budget') renderBudgetEditor();
             if (tabId === 'tab-directory') renderDirectoryEditor();
@@ -10941,6 +11000,7 @@
         }
 
         function refreshMasterControlsUI() {
+            if (typeof syncUsersSubTabsRoleAccess === 'function') syncUsersSubTabsRoleAccess();
             const masterBox = document.getElementById('masterOnlyAccountsBox');
             if (masterBox) {
                 masterBox.style.display = currentRole === 'developer' ? 'block' : 'none';
@@ -12199,7 +12259,7 @@
             `;
 
             document.getElementById('visibilityTogglesList').innerHTML = bulkBar + Object.keys(labels).map(key => {
-                const isOn = (key === 'bannermaker') ? (appState.visibility[key] === true) : (appState.visibility[key] !== false);
+                const isOn = (key === 'bannermaker') ? (appState.visibility[key] === true) : (key === 'tax' ? isTaxServiceGloballyEnabled() : (appState.visibility[key] !== false));
                 return `
                     <div style="background:var(--bg-subtle);padding:14px 16px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border-color);">
                         <span style="font-size:18px;">${labels[key]}</span>
@@ -12214,13 +12274,23 @@
         function setAllSectionsVis(showState) {
             Object.keys(appState.visibility).forEach(k => { appState.visibility[k] = showState; });
             ['aaplesarkar', 'panchayatsamiti', 'villageofficials', 'committees', 'tax', 'budget', 'directory', 'gallery', 'customsections'].forEach(k => { appState.visibility[k] = showState; });
+            appState.taxPortalHomeEnabled = showState;
+            syncTaxHomeBtnSwitchUI();
             saveStateToStorage();
             renderVisibilityToggles();
             showToast(showState ? 'सर्व विभाग चालू (Visible) केले आहेत!' : 'सर्व विभाग तात्पुरते लपवले आहेत!');
         }
 
         function toggleSectionVis(key) {
-            appState.visibility[key] = (key === 'bannermaker') ? !(appState.visibility[key] === true) : !(appState.visibility[key] !== false);
+            if (key === 'tax') {
+                const nextTax = !isTaxServiceGloballyEnabled();
+                appState.visibility.tax = nextTax;
+                appState.taxPortalHomeEnabled = nextTax;
+                syncTaxHomeBtnSwitchUI();
+                if (typeof syncCitizenDashboardConfigUI === 'function') syncCitizenDashboardConfigUI();
+            } else {
+                appState.visibility[key] = (key === 'bannermaker') ? !(appState.visibility[key] === true) : !(appState.visibility[key] !== false);
+            }
             saveStateToStorage();
             renderVisibilityToggles();
             showToast('विभाग दृश्यमानता अपडेट झाली!');

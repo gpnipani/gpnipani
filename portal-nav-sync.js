@@ -21,6 +21,8 @@
             const k = el.getAttribute('data-nav-sec');
             if (k === 'bannermaker') {
                 el.style.display = (vis.bannermaker === true) ? '' : 'none';
+            } else if (k === 'tax' && (vis.tax === false || portalData.taxPortalHomeEnabled === false)) {
+                el.style.display = 'none';
             } else if (k && vis[k] === false) {
                 el.style.display = 'none';
             } else {
@@ -82,6 +84,7 @@
                     try {
                         const merged = Object.assign({}, cached || {}, {
                             visibility: remote.visibility || {},
+                            taxPortalHomeEnabled: remote.taxPortalHomeEnabled,
                             customSections: remote.customSections || []
                         });
                         localStorage.setItem('gp_portal_v6', JSON.stringify(merged));
