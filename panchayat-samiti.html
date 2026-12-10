@@ -75,7 +75,7 @@
             70% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
             100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         }
-        .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #065f46 0%, #15803d 100%); color: #fff; padding: 20px 26px; border-radius: 16px; border: 2px solid #bbf7d0; box-shadow: 0 22px 48px rgba(0,0,0,0.35); z-index: 9999; display: none; font-size: 18.5px; text-align: center; min-width: 280px; max-width: 90vw; animation: centerPopIn 0.28s ease forwards; }
+        .toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background: linear-gradient(135deg, #065f46 0%, #15803d 100%); color: #fff; padding: 20px 26px; border-radius: 16px; border: 2px solid #bbf7d0; box-shadow: 0 22px 48px rgba(0,0,0,0.35); z-index: 99999; display: none; font-size: 18.5px; text-align: center; min-width: 280px; max-width: 90vw; animation: centerPopIn 0.28s ease forwards; }
         footer { background: #0f172a; color: #e2e8f0; padding: 24px 20px; margin-top: 40px; text-align: center; font-size: 15.5px; }
         footer a { color: #fb923c; text-decoration: none; }
     
@@ -565,7 +565,10 @@
                 </label>
             </div>
 
-            <button type="button" class="btn btn-primary" onclick="submitDedicatedInquiry('पंचायत समिती अकोले विभाग')">विभाग चौकशी सबमिट करा</button>
+            <div style="display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 14px;">
+                <button type="button" class="btn btn-secondary" onclick="closeDedicatedInquiryModal()">रद्द करा</button>
+                <button type="button" class="btn btn-primary" onclick="submitDedicatedInquiry('पंचायत समिती अकोले विभाग')">चौकशी / अपॉइंटमेंट सबमिट करा</button>
+            </div>
 
         </div>
     </div>

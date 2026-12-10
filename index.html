@@ -2121,17 +2121,7 @@
                     <div id="srvTurnstileBox" style="margin-top:8px;"></div>
                 </div>
 
-                <!-- Anti-Spam Math Captcha + Cloudflare Turnstile -->
-            <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
-                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-                    <label style="margin:0; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी: <span id="cmpCaptchaQuestion" style="color:var(--primary); font-size:19px;">४ + ५ = किती?</span> <span style="color:#dc2626;">*</span></label>
-                    <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:13.5px;" onclick="refreshFormCaptcha('cmp')">↻ नवीन प्रश्न</button>
-                </div>
-                <input type="text" inputmode="numeric" class="form-control" id="cmpCaptchaInput" placeholder="वरील बेरजेचे उत्तर अंकात लिहा">
-                <div id="cmpTurnstileBox" style="margin-top:8px;"></div>
-            </div>
-
-            <!-- Legal Privacy & Data Protection Disclaimer -->
+                <!-- Legal Privacy & Data Protection Disclaimer -->
                 <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; font-size: 15px; color: #1e3a8a; line-height: 1.45;">
                     <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:#0f172a; font-size:15.5px;">
                         <input type="checkbox" id="srvPrivacyConsent" style="width:18px; height:18px; margin-top:3px; accent-color:var(--primary);">
@@ -2301,6 +2291,16 @@
                         <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUpload(this, 'cmpAttachmentUrl')">
                     </label>
                 </div>
+            </div>
+
+            <!-- Anti-Spam Math Captcha + Cloudflare Turnstile -->
+            <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                    <label style="margin:0; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी: <span id="cmpCaptchaQuestion" style="color:var(--primary); font-size:19px;">४ + ५ = किती?</span> <span style="color:#dc2626;">*</span></label>
+                    <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:13.5px;" onclick="refreshFormCaptcha('cmp')">↻ नवीन प्रश्न</button>
+                </div>
+                <input type="text" inputmode="numeric" class="form-control" id="cmpCaptchaInput" placeholder="वरील बेरजेचे उत्तर अंकात लिहा">
+                <div id="cmpTurnstileBox" style="margin-top:8px;"></div>
             </div>
 
             <!-- Legal Privacy & Data Protection Disclaimer -->
