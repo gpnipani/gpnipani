@@ -3737,32 +3737,32 @@
         </div>
     </div>
 
-        <!-- Modal: Google-Only Login / Sign Up -->
+        <!-- Modal: Single Google Login / Sign Up -->
     <div class="modal-backdrop" id="loginModal">
-        <div class="modal-box" style="max-width:460px;">
-            <h3 style="font-size: 24px; color: var(--primary); margin-bottom: 6px;">पोर्टल लॉगिन व साईन अप</h3>
-            <p style="color: var(--text-muted); font-size: 15.5px; margin-bottom: 16px;">फक्त Google खात्याद्वारे सुरक्षित लॉगिन किंवा नवीन खाते तयार करा.</p>
+        <div class="modal-box" style="max-width:440px; border-top:6px solid var(--primary); border-radius:18px; padding:22px 20px; box-shadow:0 24px 55px rgba(15,23,42,0.28);">
+            <div style="text-align:center; margin-bottom:16px;">
+                <div style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg,#fff7ed,#ffedd5); border:1.5px solid #fdba74; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; box-shadow:0 6px 16px rgba(234,88,12,0.12);">
+                    <svg viewBox="0 0 24 24" style="width:28px;height:28px;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+                </div>
+                <h3 style="font-size: 23px; color: var(--secondary); margin:0 0 4px;">लॉगिन व साईन अप</h3>
+                <p style="color: var(--text-muted); font-size: 14.5px; margin:0;">तुमच्या Google खात्याद्वारे लॉगिन करा किंवा नवीन खाते आपोआप तयार होईल.</p>
+            </div>
 
-            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; background:var(--bg-subtle); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">
-                <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:15.5px; color:var(--text-main); margin:0;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; background:var(--bg-subtle); padding:10px 13px; border-radius:12px; border:1px solid var(--border-color);">
+                <label style="display:inline-flex; align-items:center; gap:8px; cursor:pointer; font-size:15px; color:var(--text-main); margin:0;">
                     <input type="checkbox" id="chkRememberMe" checked style="width:18px; height:18px; accent-color:var(--primary);">
                     <span>मला लॉगिन ठेवा (Remember Me)</span>
                 </label>
             </div>
 
-            <div style="display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:14px;">
-                <button type="button" class="btn btn-secondary" style="width:100%; justify-content:center; gap:10px; padding:11px 16px; font-size:16px; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1;" onclick="signInCitizenWithGoogle()">
-                    <svg viewBox="0 0 24 24" style="width:19px;height:19px;flex-shrink:0;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
-                    <span>Google द्वारे लॉगिन करा</span>
-                </button>
-                <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; gap:10px; padding:11px 16px; font-size:16px;" onclick="signUpCitizenWithGoogle()">
-                    <svg viewBox="0 0 24 24" style="width:19px;height:19px;flex-shrink:0;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
-                    <span>Google द्वारे खाते तयार करा (Sign Up)</span>
-                </button>
-            </div>
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; gap:10px; padding:12px 18px; font-size:16.5px; border-radius:12px; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; box-shadow:0 6px 18px rgba(15,23,42,0.08);" onclick="signInCitizenWithGoogle()">
+                <svg viewBox="0 0 24 24" style="width:20px;height:20px;flex-shrink:0;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
+                <span>Google द्वारे लॉगिन / साईन अप करा</span>
+            </button>
 
-            <div style="text-align:right; margin-top:10px;">
-                <button type="button" class="btn btn-secondary" onclick="closeModals()">बंद करा</button>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:14px; padding-top:10px; border-top:1px solid var(--border-color); font-size:13.5px; color:var(--text-muted);">
+                <span>सुरक्षित Google प्रमाणन</span>
+                <button type="button" class="btn btn-secondary" style="padding:6px 14px; font-size:14.5px; border-radius:10px;" onclick="closeModals()">बंद करा</button>
             </div>
         </div>
     </div>
@@ -6479,6 +6479,10 @@
         async function openServiceConfirmStep() {
             const hp = (document.getElementById('srvWebsiteHp')?.value || '').trim();
             if (hp) return;
+            if (isUploadInProgress()) {
+                showToast('कृपया कागदपत्र अपलोड पूर्ण होईपर्यंत काही सेकंद थांबा.');
+                return;
+            }
 
             const name = document.getElementById('srvApplicantName').value.trim();
             const phone = getRawPhoneDigits('srvApplicantPhone');
@@ -6992,6 +6996,10 @@
             } else {
                 const hp = (document.getElementById('cmpWebsiteHp')?.value || '').trim();
                 if (hp) return;
+                if (isUploadInProgress()) {
+                    showToast('कृपया फाईल अपलोड पूर्ण होईपर्यंत काही सेकंद थांबा.');
+                    return;
+                }
 
                 const name = document.getElementById('cmpName').value.trim();
                 const phone = getRawPhoneDigits('cmpPhone');
@@ -8098,6 +8106,8 @@
             }
             document.getElementById('publicPortalView').style.display = 'none';
             document.getElementById('adminShellView').classList.add('active');
+            if (typeof renderAdminRequests === 'function') renderAdminRequests();
+            loadFromFirebaseIfConfigured(true);
 
             const roleTitles = {
                 developer: 'वेब डेव्हलपर (Master Login — सर्व अधिकार)',
@@ -9045,6 +9055,8 @@
         async function handleCloudinaryUpload(fileInput, targetInputId) {
             const rawFile = fileInput.files[0];
             if (!rawFile) return;
+            beginUploadLock();
+            try {
             const isCitizenFile = Boolean(fileBadgeMap[targetInputId]);
             if (isCitizenFile) {
                 updateCitizenFileBadge(targetInputId, 'फाईल अपलोड होत आहे', 'uploading');
@@ -9113,6 +9125,8 @@
                         showToast('फोटो पोर्टलमध्ये सेव्ह केला आहे!');
                     }
                 });
+            } finally {
+                endUploadLock();
             }
         }
 
@@ -9129,23 +9143,85 @@
             } catch (e) { /* silent fallback */ }
         }
 
-        async function loadFromFirebaseIfConfigured() {
+        let activeUploadCounter = 0;
+        function beginUploadLock() {
+            activeUploadCounter++;
+            document.querySelectorAll('#serviceModal .btn-primary, #complaintModal .btn-primary, #adminShellView .btn-primary').forEach(b => {
+                b.dataset.prevDisabled = b.disabled ? '1' : '0';
+                b.disabled = true;
+                b.style.opacity = '0.65';
+            });
+        }
+        function endUploadLock() {
+            activeUploadCounter = Math.max(0, activeUploadCounter - 1);
+            if (activeUploadCounter === 0) {
+                document.querySelectorAll('#serviceModal .btn-primary, #complaintModal .btn-primary, #adminShellView .btn-primary').forEach(b => {
+                    if (b.dataset.prevDisabled !== '1') {
+                        b.disabled = false;
+                        b.style.opacity = '';
+                    }
+                });
+            }
+        }
+        function isUploadInProgress() {
+            if (activeUploadCounter > 0) return true;
+            return Array.from(document.querySelectorAll('.unclickable-file-status.uploading')).length > 0;
+        }
+
+        let lastSyncedSnapshotHash = '';
+        function refreshActiveViewsWithoutReload() {
+            enforceRequestRetentionPolicy();
+            populateActualPortalContent();
+            if (typeof renderCitizenDashboard === 'function' && typeof currentCitizen !== 'undefined' && currentCitizen) {
+                renderCitizenDashboard();
+            }
+            const adminView = document.getElementById('adminShellView');
+            if (adminView && adminView.classList.contains('active')) {
+                const openIds = Array.from(document.querySelectorAll('[id^="reqDetailsBody_"]'))
+                    .filter(el => el.style.display === 'block')
+                    .map(el => el.id);
+                if (typeof renderAdminRequests === 'function') renderAdminRequests();
+                openIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    const idxPart = id.replace('reqDetailsBody_', '');
+                    const ic = document.getElementById('reqExpandIcon_' + idxPart);
+                    if (el) el.style.display = 'block';
+                    if (ic) ic.textContent = '▲ लपवा';
+                });
+                if (typeof renderOneYearRegister === 'function') renderOneYearRegister();
+            }
+        }
+
+        async function loadFromFirebaseIfConfigured(isBackgroundPoll) {
             const dbUrl = (appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl || '').replace(/\/$/, '');
             if (!dbUrl) return;
             try {
-                const res = await fetch(`${dbUrl}/grampanchayatPortal.json`);
+                const res = await fetch(`${dbUrl}/grampanchayatPortal.json`, { cache: 'no-store' });
                 const remote = await res.json();
                 if (remote && remote.gpName) {
+                    const snapStr = JSON.stringify(remote);
+                    if (isBackgroundPoll && snapStr === lastSyncedSnapshotHash) return;
+                    lastSyncedSnapshotHash = snapStr;
+
+                    const isPublicOnly = !document.getElementById('adminShellView');
                     appState = Object.assign(appState, remote);
                     if (!Array.isArray(appState.employees) || appState.employees.length === 0) {
                         appState.employees = JSON.parse(JSON.stringify(DEFAULT_STATE.employees));
                     }
                     appState.cloudConfig = JSON.parse(JSON.stringify(DEFAULT_STATE.cloudConfig));
-                    appState.accounts.developer = { masterEmail: 'aniltormal2@gmail.com' };
+                    appState.accounts.developer = { masterEmail: isPublicOnly ? '' : 'aniltormal2@gmail.com' };
                     normalizeAppStateArrays();
                     safeLocalStorageSet('gp_portal_v6', JSON.stringify(appState));
+
+                    if (isBackgroundPoll) {
+                        refreshActiveViewsWithoutReload();
+                        return;
+                    }
                     enforceRequestRetentionPolicy();
                     populateActualPortalContent();
+                    if (document.getElementById('adminShellView')?.classList.contains('active') && typeof renderAdminRequests === 'function') {
+                        renderAdminRequests();
+                    }
                     checkAndOpenDocFromQueryParam();
                     if (!document.getElementById('docViewerModal')?.classList.contains('active')) {
                         maybeShowUrgentPopupOnHome();
@@ -9153,6 +9229,34 @@
                 }
             } catch (e) { /* silent fallback */ }
         }
+
+        (function setupLiveAutoSyncWithoutRefresh() {
+            setInterval(() => {
+                if (document.visibilityState === 'visible' && !isUploadInProgress()) {
+                    loadFromFirebaseIfConfigured(true);
+                }
+            }, 12000);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && !isUploadInProgress()) {
+                    loadFromFirebaseIfConfigured(true);
+                }
+            });
+            window.addEventListener('focus', () => {
+                if (!isUploadInProgress()) loadFromFirebaseIfConfigured(true);
+            });
+            window.addEventListener('storage', (ev) => {
+                if (ev.key === 'gp_portal_v6' && ev.newValue) {
+                    try {
+                        const parsed = JSON.parse(ev.newValue);
+                        if (parsed && parsed.gpName) {
+                            appState = Object.assign(appState, parsed);
+                            normalizeAppStateArrays();
+                            refreshActiveViewsWithoutReload();
+                        }
+                    } catch (e) {}
+                }
+            });
+        })();
 
                 function addStaffAccount() {
             const name = document.getElementById('newStaffName').value.trim();
@@ -10669,6 +10773,33 @@
             if (document.body) {
                 document.body.style.fontSize = clamped === 1 ? '' : (Math.round(18 * clamped) + 'px');
             }
+            let styleEl = document.getElementById('gpDynamicFontScaleStyle');
+            if (!styleEl) {
+                styleEl = document.createElement('style');
+                styleEl.id = 'gpDynamicFontScaleStyle';
+                document.head.appendChild(styleEl);
+            }
+            if (clamped === 1) {
+                styleEl.textContent = '';
+            } else {
+                const fz = Math.round(18 * clamped);
+                styleEl.textContent = `
+                    body, body * {
+                        font-size: var(--gp-scaled-fz, inherit);
+                    }
+                    #publicPortalView, #publicPortalView p, #publicPortalView span, #publicPortalView a,
+                    #publicPortalView li, #publicPortalView label, #publicPortalView button,
+                    #publicPortalView input, #publicPortalView select, #publicPortalView textarea,
+                    .modal-box, .modal-box p, .modal-box span, .modal-box label, .modal-box button,
+                    .modal-box input, .modal-box select, .modal-box textarea,
+                    footer, footer p, footer a, footer span, footer li {
+                        zoom: ${clamped.toFixed(2)};
+                    }
+                    .font-size-controls, .font-size-controls * {
+                        zoom: 1 !important;
+                    }
+                `;
+            }
             try { localStorage.setItem('gp_font_scale_v1', String(clamped)); } catch (e) {}
             document.querySelectorAll('.font-size-btn').forEach(btn => {
                 const role = btn.getAttribute('data-fscale');
@@ -10714,45 +10845,27 @@ function toMarathiDigitsV26(n) {
 
             let localCount = 0;
             try {
-                const keysToCheck = ['gp_last_visitor_count_v1', 'gp_visitor_count_v1', 'gpnipani_visitor_count'];
-                for (const k of keysToCheck) {
-                    const v = Number(localStorage.getItem(k) || '0');
-                    if (typeof v === 'number' && !isNaN(v) && v > localCount) {
-                        localCount = Math.floor(v);
-                    }
-                }
-                if (localCount > 0) {
-                    el.textContent = toMarathiDigitsV26(localCount);
-                }
+                const v = Number(localStorage.getItem('gp_last_visitor_count_v1') || '0');
+                if (!isNaN(v) && v > 0) localCount = Math.floor(v);
             } catch (e) {}
-
-            let sessionId = '';
-            try {
-                sessionId = sessionStorage.getItem('gp_visitor_sid_v1') || '';
-                if (!sessionId) {
-                    sessionId = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
-                    sessionStorage.setItem('gp_visitor_sid_v1', sessionId);
-                }
-            } catch (e) {
-                sessionId = 's_' + Date.now().toString(36);
+            if (localCount > 0) {
+                el.textContent = toMarathiDigitsV26(localCount);
             }
 
-            const nowTs = Date.now();
-            let lastIncTs = 0;
-            try { lastIncTs = Number(localStorage.getItem('gp_visitor_last_inc_ts_v1') || '0'); } catch (e) {}
-            const shouldIncrement = (!lastIncTs) || ((nowTs - lastIncTs) > (12 * 60 * 60 * 1000));
+            let sessionCounted = false;
+            try {
+                sessionCounted = sessionStorage.getItem('gp_visitor_counted_session_v1') === '1';
+            } catch (e) {}
 
             if (dbUrl) {
                 try {
-                    const metaRoot = `${dbUrl}/grampanchayatPortalMeta`;
-                    const countUrl = `${metaRoot}/visitorCount.json`;
-
-                    // Ensure counter starts from at least localCount if server is uninitialized/lower
-                    const res = await fetch(countUrl, {
-                        cache: 'no-store',
-                        headers: { 'X-Firebase-ETag': 'true' }
-                    });
-                    if (res.ok) {
+                    const countUrl = `${dbUrl}/grampanchayatPortalMeta/visitorCount.json`;
+                    for (let attempt = 0; attempt < 4; attempt++) {
+                        const res = await fetch(countUrl, {
+                            cache: 'no-store',
+                            headers: { 'X-Firebase-ETag': 'true' }
+                        });
+                        if (!res.ok) break;
                         const etag = res.headers.get('ETag') || '';
                         const raw = await res.json();
                         let serverCount = 0;
@@ -10762,46 +10875,47 @@ function toMarathiDigitsV26(n) {
                             serverCount = Math.floor(raw.count);
                         }
 
-                        const baseVal = Math.max(serverCount, localCount);
-                        if (!shouldIncrement) {
-                            const finalVal = baseVal > 0 ? baseVal : 1;
-                            try { localStorage.setItem('gp_last_visitor_count_v1', String(finalVal)); } catch (e) {}
-                            el.textContent = toMarathiDigitsV26(finalVal);
+                        if (sessionCounted) {
+                            const showVal = serverCount > 0 ? serverCount : (localCount > 0 ? localCount : 1);
+                            try { localStorage.setItem('gp_last_visitor_count_v1', String(showVal)); } catch (e) {}
+                            el.textContent = toMarathiDigitsV26(showVal);
                             return;
                         }
 
-                        const nextVal = baseVal + 1;
-                        const putHeaders = { 'Content-Type': 'application/json' };
-                        if (etag) putHeaders['if-match'] = etag;
-
+                        const nextVal = serverCount + 1;
+                        const headers = { 'Content-Type': 'application/json' };
+                        if (etag) headers['if-match'] = etag;
                         const putRes = await fetch(countUrl, {
                             method: 'PUT',
-                            headers: putHeaders,
+                            headers,
                             body: JSON.stringify(nextVal)
                         });
                         if (putRes.ok) {
                             try {
-                                localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs));
+                                sessionStorage.setItem('gp_visitor_counted_session_v1', '1');
                                 localStorage.setItem('gp_last_visitor_count_v1', String(nextVal));
                             } catch (e) {}
-                            fetch(`${metaRoot}/visitLogs/${encodeURIComponent(sessionId)}.json`, {
-                                method: 'PUT',
-                                headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify({ ts: nowTs, count: nextVal })
-                            }).catch(() => {});
                             el.textContent = toMarathiDigitsV26(nextVal);
                             return;
                         }
+                        if (putRes.status === 412) {
+                            continue;
+                        } else {
+                            break;
+                        }
                     }
+                    const fallbackServer = localCount > 0 ? localCount : 1;
+                    el.textContent = toMarathiDigitsV26(fallbackServer);
+                    return;
                 } catch (e) {}
             }
 
-            const fallbackVal = localCount > 0 ? (localCount + (shouldIncrement ? 1 : 0)) : 1;
-            if (shouldIncrement) {
-                try { localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs)); } catch (e) {}
-            }
-            try { localStorage.setItem('gp_last_visitor_count_v1', String(fallbackVal)); } catch (e) {}
-            el.textContent = toMarathiDigitsV26(fallbackVal);
+            const offlineVal = sessionCounted ? (localCount > 0 ? localCount : 1) : ((localCount > 0 ? localCount : 0) + 1);
+            try {
+                sessionStorage.setItem('gp_visitor_counted_session_v1', '1');
+                localStorage.setItem('gp_last_visitor_count_v1', String(offlineVal));
+            } catch (e) {}
+            el.textContent = toMarathiDigitsV26(offlineVal);
         }
         async function initPortalVisitorCounter() { return runPortalVisitorCounterV26(); }
         (function initV16AccessibilityAndMeta() {
