@@ -9410,6 +9410,18 @@
         applyTheme(savedTheme);
         renderPublicPortalWithShimmer();
         setTimeout(maybeShowUrgentPopupOnHome, 650);
+        (function checkApptQueryParam() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('appt') === 'csc') {
+                    setTimeout(() => {
+                        if (typeof openInquiryWithAppointment === 'function') {
+                            openInquiryWithAppointment('आपले सरकार सेवा केंद्र', 'सेवा व अपॉइंटमेंट');
+                        }
+                    }, 700);
+                }
+            } catch (e) {}
+        })();
         loadFromFirebaseIfConfigured();
 
         const hasRememberedSession = restorePersistentLoginSession();
