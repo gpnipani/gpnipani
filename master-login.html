@@ -6523,6 +6523,10 @@
         async function openServiceConfirmStep() {
             const hp = (document.getElementById('srvWebsiteHp')?.value || '').trim();
             if (hp) return;
+            if (isUploadInProgress()) {
+                showToast('कृपया कागदपत्र अपलोड पूर्ण होईपर्यंत काही सेकंद थांबा.');
+                return;
+            }
 
             const name = document.getElementById('srvApplicantName').value.trim();
             const phone = getRawPhoneDigits('srvApplicantPhone');
@@ -7036,6 +7040,10 @@
             } else {
                 const hp = (document.getElementById('cmpWebsiteHp')?.value || '').trim();
                 if (hp) return;
+                if (isUploadInProgress()) {
+                    showToast('कृपया फाईल अपलोड पूर्ण होईपर्यंत काही सेकंद थांबा.');
+                    return;
+                }
 
                 const name = document.getElementById('cmpName').value.trim();
                 const phone = getRawPhoneDigits('cmpPhone');
@@ -8221,6 +8229,8 @@
             document.getElementById('publicPortalView').style.display = 'none';
             const mScr = document.getElementById('dedicatedMasterLoginScreen'); if (mScr) mScr.style.display = 'none';
             document.getElementById('adminShellView').classList.add('active');
+            if (typeof renderAdminRequests === 'function') renderAdminRequests();
+            loadFromFirebaseIfConfigured(true);
 
             const roleTitles = {
                 developer: 'वेब डेव्हलपर (Master Login — सर्व अधिकार)',
@@ -9174,6 +9184,8 @@
         async function handleCloudinaryUpload(fileInput, targetInputId) {
             const rawFile = fileInput.files[0];
             if (!rawFile) return;
+            beginUploadLock();
+            try {
             const isCitizenFile = Boolean(fileBadgeMap[targetInputId]);
             if (isCitizenFile) {
                 updateCitizenFileBadge(targetInputId, 'फाईल अपलोड होत आहे', 'uploading');
@@ -9242,6 +9254,8 @@
                         showToast('फोटो पोर्टलमध्ये सेव्ह केला आहे!');
                     }
                 });
+            } finally {
+                endUploadLock();
             }
         }
 
@@ -9258,23 +9272,85 @@
             } catch (e) { /* silent fallback */ }
         }
 
-        async function loadFromFirebaseIfConfigured() {
+        let activeUploadCounter = 0;
+        function beginUploadLock() {
+            activeUploadCounter++;
+            document.querySelectorAll('#serviceModal .btn-primary, #complaintModal .btn-primary, #adminShellView .btn-primary').forEach(b => {
+                b.dataset.prevDisabled = b.disabled ? '1' : '0';
+                b.disabled = true;
+                b.style.opacity = '0.65';
+            });
+        }
+        function endUploadLock() {
+            activeUploadCounter = Math.max(0, activeUploadCounter - 1);
+            if (activeUploadCounter === 0) {
+                document.querySelectorAll('#serviceModal .btn-primary, #complaintModal .btn-primary, #adminShellView .btn-primary').forEach(b => {
+                    if (b.dataset.prevDisabled !== '1') {
+                        b.disabled = false;
+                        b.style.opacity = '';
+                    }
+                });
+            }
+        }
+        function isUploadInProgress() {
+            if (activeUploadCounter > 0) return true;
+            return Array.from(document.querySelectorAll('.unclickable-file-status.uploading')).length > 0;
+        }
+
+        let lastSyncedSnapshotHash = '';
+        function refreshActiveViewsWithoutReload() {
+            enforceRequestRetentionPolicy();
+            populateActualPortalContent();
+            if (typeof renderCitizenDashboard === 'function' && typeof currentCitizen !== 'undefined' && currentCitizen) {
+                renderCitizenDashboard();
+            }
+            const adminView = document.getElementById('adminShellView');
+            if (adminView && adminView.classList.contains('active')) {
+                const openIds = Array.from(document.querySelectorAll('[id^="reqDetailsBody_"]'))
+                    .filter(el => el.style.display === 'block')
+                    .map(el => el.id);
+                if (typeof renderAdminRequests === 'function') renderAdminRequests();
+                openIds.forEach(id => {
+                    const el = document.getElementById(id);
+                    const idxPart = id.replace('reqDetailsBody_', '');
+                    const ic = document.getElementById('reqExpandIcon_' + idxPart);
+                    if (el) el.style.display = 'block';
+                    if (ic) ic.textContent = '▲ लपवा';
+                });
+                if (typeof renderOneYearRegister === 'function') renderOneYearRegister();
+            }
+        }
+
+        async function loadFromFirebaseIfConfigured(isBackgroundPoll) {
             const dbUrl = (appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl || '').replace(/\/$/, '');
             if (!dbUrl) return;
             try {
-                const res = await fetch(`${dbUrl}/grampanchayatPortal.json`);
+                const res = await fetch(`${dbUrl}/grampanchayatPortal.json`, { cache: 'no-store' });
                 const remote = await res.json();
                 if (remote && remote.gpName) {
+                    const snapStr = JSON.stringify(remote);
+                    if (isBackgroundPoll && snapStr === lastSyncedSnapshotHash) return;
+                    lastSyncedSnapshotHash = snapStr;
+
+                    const isPublicOnly = !document.getElementById('adminShellView');
                     appState = Object.assign(appState, remote);
                     if (!Array.isArray(appState.employees) || appState.employees.length === 0) {
                         appState.employees = JSON.parse(JSON.stringify(DEFAULT_STATE.employees));
                     }
                     appState.cloudConfig = JSON.parse(JSON.stringify(DEFAULT_STATE.cloudConfig));
-                    appState.accounts.developer = { masterEmail: 'aniltormal2@gmail.com' };
+                    appState.accounts.developer = { masterEmail: isPublicOnly ? '' : 'aniltormal2@gmail.com' };
                     normalizeAppStateArrays();
                     safeLocalStorageSet('gp_portal_v6', JSON.stringify(appState));
+
+                    if (isBackgroundPoll) {
+                        refreshActiveViewsWithoutReload();
+                        return;
+                    }
                     enforceRequestRetentionPolicy();
                     populateActualPortalContent();
+                    if (document.getElementById('adminShellView')?.classList.contains('active') && typeof renderAdminRequests === 'function') {
+                        renderAdminRequests();
+                    }
                     checkAndOpenDocFromQueryParam();
                     if (!document.getElementById('docViewerModal')?.classList.contains('active')) {
                         maybeShowUrgentPopupOnHome();
@@ -9282,6 +9358,34 @@
                 }
             } catch (e) { /* silent fallback */ }
         }
+
+        (function setupLiveAutoSyncWithoutRefresh() {
+            setInterval(() => {
+                if (document.visibilityState === 'visible' && !isUploadInProgress()) {
+                    loadFromFirebaseIfConfigured(true);
+                }
+            }, 12000);
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible' && !isUploadInProgress()) {
+                    loadFromFirebaseIfConfigured(true);
+                }
+            });
+            window.addEventListener('focus', () => {
+                if (!isUploadInProgress()) loadFromFirebaseIfConfigured(true);
+            });
+            window.addEventListener('storage', (ev) => {
+                if (ev.key === 'gp_portal_v6' && ev.newValue) {
+                    try {
+                        const parsed = JSON.parse(ev.newValue);
+                        if (parsed && parsed.gpName) {
+                            appState = Object.assign(appState, parsed);
+                            normalizeAppStateArrays();
+                            refreshActiveViewsWithoutReload();
+                        }
+                    } catch (e) {}
+                }
+            });
+        })();
 
                 function addStaffAccount() {
             const name = document.getElementById('newStaffName').value.trim();
