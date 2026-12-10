@@ -3634,7 +3634,27 @@
                     </div>
                 </div>
 
-                <!-- Legal Privacy & Data Protection Disclaimer -->
+                <!-- Anti-Spam Math Captcha + Cloudflare Turnstile -->
+                <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                        <label style="margin:0; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी: <span id="srvCaptchaQuestion" style="color:var(--primary); font-size:19px;">५ + ३ = किती?</span> <span style="color:#dc2626;">*</span></label>
+                        <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:13.5px;" onclick="refreshFormCaptcha('srv')">↻ नवीन प्रश्न</button>
+                    </div>
+                    <input type="text" inputmode="numeric" class="form-control" id="srvCaptchaInput" placeholder="वरील बेरजेचे उत्तर अंकात लिहा">
+                    <div id="srvTurnstileBox" style="margin-top:8px;"></div>
+                </div>
+
+                <!-- Anti-Spam Math Captcha + Cloudflare Turnstile -->
+            <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                    <label style="margin:0; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी: <span id="cmpCaptchaQuestion" style="color:var(--primary); font-size:19px;">४ + ५ = किती?</span> <span style="color:#dc2626;">*</span></label>
+                    <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:13.5px;" onclick="refreshFormCaptcha('cmp')">↻ नवीन प्रश्न</button>
+                </div>
+                <input type="text" inputmode="numeric" class="form-control" id="cmpCaptchaInput" placeholder="वरील बेरजेचे उत्तर अंकात लिहा">
+                <div id="cmpTurnstileBox" style="margin-top:8px;"></div>
+            </div>
+
+            <!-- Legal Privacy & Data Protection Disclaimer -->
                 <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; font-size: 15px; color: #1e3a8a; line-height: 1.45;">
                     <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:#0f172a; font-size:15.5px;">
                         <input type="checkbox" id="srvPrivacyConsent" style="width:18px; height:18px; margin-top:3px; accent-color:var(--primary);">
@@ -3715,7 +3735,55 @@
                     </div>
                 </div>
             </div>
-            <div class="form-group"><label>तुमचा प्रश्न / आवश्यक माहितीचा तपशील</label><textarea class="form-control" rows="3" id="inqDetails" placeholder="उदा. उत्पन्नाच्या दाखल्यासाठी कोणती कागदपत्रे लागतील? किंवा घरकुल योजनेबाबत माहिती हवी आहे."></textarea></div>
+            <div class="form-group"><label>तुमचा प्रश्न / आवश्यक माहितीचा तपशील <span style="color:#dc2626;">*</span></label><textarea class="form-control" rows="3" id="inqDetails" placeholder="उदा. उत्पन्नाच्या दाखल्यासाठी कोणती कागदपत्रे लागतील? किंवा घरकुल योजनेबाबत माहिती हवी आहे."></textarea></div>
+
+            <!-- Invisible Anti-Spam Honeypot -->
+            <div style="position:absolute; left:-9999px; opacity:0; height:0; overflow:hidden;" aria-hidden="true">
+                <input type="text" id="inqWebsiteHp" tabindex="-1" autocomplete="off" placeholder="Leave blank">
+            </div>
+
+            <div class="form-group">
+                <label>१) संबंधित कागदपत्र / लिखित अर्ज अपलोड करा (ऐच्छिक - PDF / JPG / PNG)</label>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input type="hidden" id="inqAttachmentUrl" value="">
+                    <div id="inqAttachmentNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
+                    <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
+                        <span>कागदपत्र निवडा</span>
+                        <input type="file" accept=".pdf,image/*" style="display:none;" onchange="handleCloudinaryUpload(this, 'inqAttachmentUrl')">
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>२) ओळख पडताळणी कागदपत्र (ऐच्छिक)</label>
+                <div style="font-size:13.5px; color:var(--text-muted); margin-bottom:6px; line-height:1.4;">कोणती कागदपत्रे अपलोड करावीत: आधार कार्ड (शेवटचे ४ अंक दिसणारे / मास्क केलेले), रेशन कार्ड, मतदान ओळखपत्र, ड्रायव्हिंग लायसन्स किंवा पॅन कार्ड (PDF / JPG / PNG).</div>
+                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input type="hidden" id="inqAadhaarDocUrl" value="">
+                    <div id="inqAadhaarDocNameBadge" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
+                    <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
+                        <span>कागदपत्र निवडा</span>
+                        <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" style="display:none;" onchange="handlePrivateDocUpload(this, 'inqAadhaarDocUrl')">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Anti-Spam Math Captcha + Cloudflare Turnstile -->
+            <div class="form-group" style="background: var(--bg-subtle); padding: 11px 14px; border-radius: 10px; border: 1.5px solid var(--border-color);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+                    <label style="margin:0; color: var(--secondary);">स्पॅम सुरक्षा पडताळणी: <span id="inqCaptchaQuestion" style="color:var(--primary); font-size:19px;">३ + ४ = किती?</span> <span style="color:#dc2626;">*</span></label>
+                    <button type="button" class="btn btn-secondary" style="padding:3px 10px; font-size:13.5px;" onclick="refreshFormCaptcha('inq')">↻ नवीन प्रश्न</button>
+                </div>
+                <input type="text" inputmode="numeric" class="form-control" id="inqCaptchaInput" placeholder="वरील बेरजेचे उत्तर अंकात लिहा">
+                <div id="inqTurnstileBox" style="margin-top:8px;"></div>
+            </div>
+
+            <!-- Legal Privacy & Data Protection Disclaimer -->
+            <div style="background: #eff6ff; border: 1.5px solid #93c5fd; border-radius: 10px; padding: 11px 14px; margin-bottom: 12px; font-size: 15px; color: #1e3a8a; line-height: 1.45;">
+                <label style="display:flex; align-items:flex-start; gap:8px; cursor:pointer; color:#0f172a; font-size:15.5px;">
+                    <input type="checkbox" id="inqPrivacyConsent" style="width:18px; height:18px; margin-top:3px; accent-color:var(--primary);">
+                    <span>मी वरील माहिती व अटी वाचल्या असून माझी माहिती शासकीय कार्यवाहीसाठी वापरण्यास संमती देत आहे. <span style="color:#dc2626;">*</span></span>
+                </label>
+            </div>
             <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
                 <button type="button" class="btn btn-secondary" onclick="closeModals()">रद्द करा</button>
                 <button type="button" class="btn btn-primary" onclick="submitCitizenInquiry()">चौकशी सबमिट करा</button>
@@ -4441,7 +4509,7 @@
             } catch (e) {}
             try {
                 if (window.turnstile && cfg.turnstileSiteKey) {
-                    ['srvTurnstileBox', 'cmpTurnstileBox'].forEach(boxId => {
+                    ['srvTurnstileBox', 'cmpTurnstileBox', 'inqTurnstileBox'].forEach(boxId => {
                         const el = document.getElementById(boxId);
                         if (el && !el.dataset.rendered) {
                             el.dataset.rendered = '1';
@@ -4456,7 +4524,7 @@
             const cfg = (typeof appState !== 'undefined' && appState.cloudConfig) ? appState.cloudConfig : {};
             let turnstileToken = '';
             try {
-                const box = document.getElementById(kind === 'srv' ? 'srvTurnstileBox' : 'cmpTurnstileBox');
+                const box = document.getElementById(kind === 'srv' ? 'srvTurnstileBox' : (kind === 'inq' ? 'inqTurnstileBox' : 'cmpTurnstileBox'));
                 const inp = box ? box.querySelector('input[name="cf-turnstile-response"]') : null;
                 if (inp && inp.value) turnstileToken = inp.value.trim();
             } catch (e) {}
@@ -6373,6 +6441,7 @@
 
         let srvCaptchaAnswer = 8;
         let cmpCaptchaAnswer = 9;
+        let inqCaptchaAnswer = 7;
         let lastReceiptPayload = null;
 
         function refreshFormCaptcha(kind) {
@@ -6384,6 +6453,12 @@
                 srvCaptchaAnswer = a + b;
                 const qEl = document.getElementById('srvCaptchaQuestion');
                 const iEl = document.getElementById('srvCaptchaInput');
+                if (qEl) qEl.textContent = `${toMar(a)} + ${toMar(b)} = किती?`;
+                if (iEl) iEl.value = '';
+            } else if (kind === 'inq') {
+                inqCaptchaAnswer = a + b;
+                const qEl = document.getElementById('inqCaptchaQuestion');
+                const iEl = document.getElementById('inqCaptchaInput');
                 if (qEl) qEl.textContent = `${toMar(a)} + ${toMar(b)} = किती?`;
                 if (iEl) iEl.value = '';
             } else {
@@ -6400,7 +6475,9 @@
             srvAttachmentUrl: 'srvAttachmentNameBadge',
             srvAadhaarDocUrl: 'srvAadhaarDocNameBadge',
             cmpAttachmentUrl: 'cmpAttachmentNameBadge',
-            cmpAadhaarDocUrl: 'cmpAadhaarDocNameBadge'
+            cmpAadhaarDocUrl: 'cmpAadhaarDocNameBadge',
+            inqAttachmentUrl: 'inqAttachmentNameBadge',
+            inqAadhaarDocUrl: 'inqAadhaarDocNameBadge'
         };
 
         function formatFourDigitsCross(digits) {
@@ -6510,6 +6587,7 @@
             document.getElementById('serviceFormStep1').style.display = 'block';
             document.getElementById('serviceConfirmStep2').style.display = 'none';
             refreshFormCaptcha('srv');
+            if (typeof initPortalAppCheckAndTurnstile === 'function') initPortalAppCheckAndTurnstile();
             const consentEl = document.getElementById('srvPrivacyConsent');
             if (consentEl) consentEl.checked = false;
             if (currentCitizen) {
@@ -6559,6 +6637,12 @@
             }
             if (!aadhaarDoc) {
                 showToast('कृपया ओळख पडताळणी कागदपत्र (Private) अपलोड करणे अनिवार्य आहे.');
+                return;
+            }
+            const srvCap = Number(marathiDigitsToAscii(document.getElementById('srvCaptchaInput')?.value || '').replace(/\D/g, ''));
+            if (srvCap !== srvCaptchaAnswer) {
+                showToast('स्पॅम सुरक्षा पडताळणी (गणिती उत्तर) चुकीचे आहे. कृपया बरोबर उत्तर टाका.');
+                refreshFormCaptcha('srv');
                 return;
             }
             const humanCheck = await getHumanVerificationToken('srv');
@@ -6738,13 +6822,15 @@
                 name,
                 phone,
                 detail: details,
-                attachment: '',
+                attachment,
+                aadhaarDoc,
                 status: 'प्रलंबित',
                 actionNote: `चौकशी नोंदवली गेली असून संबंधित अधिकारी/कर्मचारी (${targetName}) यांना WhatsApp द्वारे पाठवण्यासाठी सज्ज आहे.`,
                 actionProof: ''
             };
             if (!Array.isArray(appState.requests)) appState.requests = []; appState.requests.unshift(inqEntry);
             syncArchiveRecord(inqEntry);
+            try { localStorage.setItem('gp_last_submit_ts', String(Date.now())); } catch (e) {}
             saveCitizenEntrySafelyToFirebase(inqEntry);
             if (currentCitizen && typeof renderCitizenRequestsHistory === 'function') {
                 renderCitizenRequestsHistory();
@@ -6817,19 +6903,65 @@
                 document.getElementById('inqApplicantPhone').value = currentCitizen.phone || '';
             }
             document.getElementById('inqDetails').value = '';
+            const inqAtt = document.getElementById('inqAttachmentUrl');
+            const inqIdDoc = document.getElementById('inqAadhaarDocUrl');
+            const inqCons = document.getElementById('inqPrivacyConsent');
+            if (inqAtt) inqAtt.value = '';
+            if (inqIdDoc) inqIdDoc.value = '';
+            if (inqCons) inqCons.checked = false;
+            if (typeof updateCitizenFileBadge === 'function') {
+                updateCitizenFileBadge('inqAttachmentUrl', 'कोणतीही फाईल निवडलेली नाही', '');
+                updateCitizenFileBadge('inqAadhaarDocUrl', 'कोणतीही फाईल निवडलेली नाही', '');
+            }
+            refreshFormCaptcha('inq');
+            if (typeof initPortalAppCheckAndTurnstile === 'function') initPortalAppCheckAndTurnstile();
             document.getElementById('inquiryModal').classList.add('active');
         }
 
-        function submitCitizenInquiry() {
+        async function submitCitizenInquiry() {
+            const hp = (document.getElementById('inqWebsiteHp')?.value || '').trim();
+            if (hp) return;
+            if (isUploadInProgress()) {
+                showToast('कृपया फाईल अपलोड पूर्ण होईपर्यंत काही सेकंद थांबा.');
+                return;
+            }
             const cat = customDropdownValues['ddInquiryCategory'] || 'आपले सरकार सेवा केंद्र';
             const sub = customDropdownValues['ddInquirySubject'] || '';
             const name = document.getElementById('inqApplicantName').value.trim();
-            const phone = document.getElementById('inqApplicantPhone').value.trim();
+            const phone = marathiDigitsToAscii(document.getElementById('inqApplicantPhone').value.trim()).replace(/\D/g, '');
             const details = document.getElementById('inqDetails').value.trim();
-            if (!name || !phone || !details) {
-                showToast('कृपया तुमचे नाव, मोबाईल क्रमांक आणि चौकशीचा प्रश्न भरा.');
+            const attachment = (document.getElementById('inqAttachmentUrl')?.value || '').trim();
+            const aadhaarDoc = (document.getElementById('inqAadhaarDocUrl')?.value || '').trim();
+            const captchaAns = Number(marathiDigitsToAscii(document.getElementById('inqCaptchaInput')?.value || '').replace(/\D/g, ''));
+            const consentOk = document.getElementById('inqPrivacyConsent')?.checked;
+
+            if (!name || name.length < 3) {
+                showToast('कृपया तुमचे पूर्ण नाव (किमान ३ अक्षरे) भरा.');
                 return;
             }
+            if (!isValidIndianMobile(phone)) {
+                showToast('कृपया वैध १०-अंकी मोबाईल क्रमांक टाका.');
+                return;
+            }
+            if (!details || details.length < 4) {
+                showToast('कृपया चौकशीचा प्रश्न / तपशील भरा.');
+                return;
+            }
+            if (captchaAns !== inqCaptchaAnswer) {
+                showToast('स्पॅम सुरक्षा पडताळणी (गणिती उत्तर) चुकीचे आहे. कृपया बरोबर उत्तर टाका.');
+                refreshFormCaptcha('inq');
+                return;
+            }
+            const humanCheck = await getHumanVerificationToken('inq');
+            if (humanCheck.requiresTurnstile && !humanCheck.turnstileToken) {
+                showToast('कृपया स्पॅम सुरक्षा पडताळणी (Turnstile) पूर्ण करा.');
+                return;
+            }
+            if (!consentOk) {
+                showToast('कृपया गोपनीयता व माहिती संरक्षण संमती बॉक्सवर टिक करा.');
+                return;
+            }
+            if (!checkAntiSpamCooldown()) return;
             const isAppt = isAppointmentFeatureEnabled() && Boolean(document.getElementById('inqModeOffice')?.checked);
             const visitMode = isAppt ? 'कार्यालयात प्रत्यक्ष भेट (Appointment)' : 'ऑनलाइन चौकशी';
             const apptDate = isAppt ? (document.getElementById('inqApptDate')?.value || '').trim() : '';
@@ -6907,6 +7039,7 @@
                 { value: 'रस्ते व बांधकाम', label: 'रस्ते व बांधकाम' }
             ], 'पाणीपुरवठा विभाग');
             refreshFormCaptcha('cmp');
+            if (typeof initPortalAppCheckAndTurnstile === 'function') initPortalAppCheckAndTurnstile();
             const consentEl = document.getElementById('cmpPrivacyConsent');
             if (consentEl) consentEl.checked = false;
             if (currentCitizen) { document.getElementById('cmpName').value = currentCitizen.name; setMaskedPhoneValue('cmpPhone', currentCitizen.phone); }
@@ -7072,6 +7205,12 @@
                 if (!isValidIndianMobile(phone)) { showToast('कृपया वैध १०-अंकी मोबाईल क्रमांक टाका.'); return; }
                 if (!detail || detail.length < 5) { showToast('कृपया तक्रारीचा सविस्तर तपशील भरा.'); return; }
                 if (!attachment) { showToast('कृपया समस्येचा फोटो किंवा लिखित तक्रार अर्ज अपलोड करणे अनिवार्य आहे.'); return; }
+                const cmpCap = Number(marathiDigitsToAscii(document.getElementById('cmpCaptchaInput')?.value || '').replace(/\D/g, ''));
+                if (cmpCap !== cmpCaptchaAnswer) {
+                    showToast('स्पॅम सुरक्षा पडताळणी (गणिती उत्तर) चुकीचे आहे. कृपया बरोबर उत्तर टाका.');
+                    refreshFormCaptcha('cmp');
+                    return;
+                }
                 const humanCheck = await getHumanVerificationToken('cmp');
                 if (humanCheck.requiresTurnstile && !humanCheck.turnstileToken) {
                     showToast('कृपया स्पॅम सुरक्षा पडताळणी (Turnstile) पूर्ण करा.');
@@ -9271,7 +9410,9 @@
                     if (!Array.isArray(appState.employees) || appState.employees.length === 0) {
                         appState.employees = JSON.parse(JSON.stringify(DEFAULT_STATE.employees));
                     }
+                    const remoteTurnstileKey = (remote.cloudConfig && remote.cloudConfig.turnstileSiteKey) ? String(remote.cloudConfig.turnstileSiteKey).trim() : '';
                     appState.cloudConfig = JSON.parse(JSON.stringify(DEFAULT_STATE.cloudConfig));
+                    if (remoteTurnstileKey) appState.cloudConfig.turnstileSiteKey = remoteTurnstileKey;
                     appState.accounts.developer = { masterEmail: isPublicOnly ? '' : 'aniltormal2@gmail.com' };
                     normalizeAppStateArrays();
                     safeLocalStorageSet('gp_portal_v6', JSON.stringify(appState));
@@ -9282,6 +9423,7 @@
                     }
                     enforceRequestRetentionPolicy();
                     populateActualPortalContent();
+                    if (typeof initPortalAppCheckAndTurnstile === 'function') initPortalAppCheckAndTurnstile();
                     if (document.getElementById('adminShellView')?.classList.contains('active') && typeof renderAdminRequests === 'function') {
                         renderAdminRequests();
                     }
