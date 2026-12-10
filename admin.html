@@ -10726,20 +10726,33 @@ function toMarathiDigitsV26(n) {
                 }
             } catch (e) {}
 
+            let sessionId = '';
+            try {
+                sessionId = sessionStorage.getItem('gp_visitor_sid_v1') || '';
+                if (!sessionId) {
+                    sessionId = 's_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 8);
+                    sessionStorage.setItem('gp_visitor_sid_v1', sessionId);
+                }
+            } catch (e) {
+                sessionId = 's_' + Date.now().toString(36);
+            }
+
             const nowTs = Date.now();
             let lastIncTs = 0;
             try { lastIncTs = Number(localStorage.getItem('gp_visitor_last_inc_ts_v1') || '0'); } catch (e) {}
-            const shouldIncrement = (!lastIncTs) || ((nowTs - lastIncTs) > (30 * 60 * 1000));
+            const shouldIncrement = (!lastIncTs) || ((nowTs - lastIncTs) > (12 * 60 * 60 * 1000));
 
             if (dbUrl) {
                 try {
-                    const metaUrl = `${dbUrl}/grampanchayatPortalMeta/visitorCount.json`;
-                    for (let attempt = 0; attempt < 3; attempt++) {
-                        const res = await fetch(metaUrl, {
-                            cache: 'no-store',
-                            headers: { 'X-Firebase-ETag': 'true' }
-                        });
-                        if (!res.ok) break;
+                    const metaRoot = `${dbUrl}/grampanchayatPortalMeta`;
+                    const countUrl = `${metaRoot}/visitorCount.json`;
+
+                    // Ensure counter starts from at least localCount if server is uninitialized/lower
+                    const res = await fetch(countUrl, {
+                        cache: 'no-store',
+                        headers: { 'X-Firebase-ETag': 'true' }
+                    });
+                    if (res.ok) {
                         const etag = res.headers.get('ETag') || '';
                         const raw = await res.json();
                         let serverCount = 0;
@@ -10749,19 +10762,19 @@ function toMarathiDigitsV26(n) {
                             serverCount = Math.floor(raw.count);
                         }
 
-                        const displayOrBase = serverCount > 0 ? serverCount : localCount;
+                        const baseVal = Math.max(serverCount, localCount);
                         if (!shouldIncrement) {
-                            const finalVal = displayOrBase > 0 ? displayOrBase : 1;
+                            const finalVal = baseVal > 0 ? baseVal : 1;
                             try { localStorage.setItem('gp_last_visitor_count_v1', String(finalVal)); } catch (e) {}
                             el.textContent = toMarathiDigitsV26(finalVal);
                             return;
                         }
 
-                        const nextVal = serverCount + 1;
+                        const nextVal = baseVal + 1;
                         const putHeaders = { 'Content-Type': 'application/json' };
                         if (etag) putHeaders['if-match'] = etag;
 
-                        const putRes = await fetch(metaUrl, {
+                        const putRes = await fetch(countUrl, {
                             method: 'PUT',
                             headers: putHeaders,
                             body: JSON.stringify(nextVal)
@@ -10771,18 +10784,14 @@ function toMarathiDigitsV26(n) {
                                 localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs));
                                 localStorage.setItem('gp_last_visitor_count_v1', String(nextVal));
                             } catch (e) {}
+                            fetch(`${metaRoot}/visitLogs/${encodeURIComponent(sessionId)}.json`, {
+                                method: 'PUT',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ ts: nowTs, count: nextVal })
+                            }).catch(() => {});
                             el.textContent = toMarathiDigitsV26(nextVal);
                             return;
                         }
-                        if (putRes.status === 412) {
-                            continue;
-                        } else {
-                            break;
-                        }
-                    }
-                    if (localCount > 0) {
-                        el.textContent = toMarathiDigitsV26(localCount);
-                        return;
                     }
                 } catch (e) {}
             }
@@ -10805,14 +10814,14 @@ function toMarathiDigitsV26(n) {
         })();
     </script>
 
-    <!-- Modal: Safe Lightweight Admin Document / Aadhaar Preview (v17) -->
-    <div class="modal-backdrop" id="safeAdminDocModal" style="z-index: 10050; background: rgba(15, 23, 42, 0.85);">
-        <div class="modal-content" style="max-width: 680px; width: 94%; max-height: 90vh; overflow-y: auto; padding: 18px;">
-            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid var(--border-color); margin-bottom:14px;">
-                <h3 id="safeDocModalTitle" style="margin:0; font-size:20px; color:var(--secondary);">कागदपत्र तपासणी</h3>
+    <!-- Modal: Safe Lightweight Admin Document Preview -->
+    <div class="modal-backdrop" id="safeAdminDocModal" style="z-index: 10050; background: rgba(15, 23, 42, 0.92);">
+        <div class="modal-content" style="background-color: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 14px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); max-width: 680px; width: 94%; max-height: 90vh; overflow-y: auto; padding: 18px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; padding-bottom:10px; border-bottom:1px solid #e2e8f0; margin-bottom:14px;">
+                <h3 id="safeDocModalTitle" style="margin:0; font-size:20px; color:#1e3a8a;">कागदपत्र तपासणी</h3>
                 <button type="button" class="btn btn-danger" style="padding:5px 14px; font-size:15px;" onclick="closeSafeAdminDocModal()">बंद करा ✕</button>
             </div>
-            <div id="safeDocModalBody" style="text-align:center;"></div>
+            <div id="safeDocModalBody" style="text-align:center; background-color: #ffffff; color: #0f172a;"></div>
         </div>
     </div>
 
