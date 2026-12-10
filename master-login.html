@@ -2448,6 +2448,10 @@
                                 <button type="button" class="req-filter-btn" data-req-type="चौकशी" onclick="setReqTypeFilter('चौकशी', this)">चौकशी / अपॉइंटमेंट</button>
                             </div>
                         </div>
+                                                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; background:var(--bg-subtle); padding:10px 14px; border-radius:10px; border:1px solid var(--border-color); margin-bottom:12px;">
+                            <div style="font-size:15px; font-weight:600; color:var(--text-main);">कार्यालय व आपले सरकार केंद्र अपॉइंटमेंट सुविधा: <span id="adminApptStatusLabel" style="color:var(--primary);">चालू</span></div>
+                            <button type="button" class="btn btn-secondary" id="btnToggleApptFeature" style="padding:6px 14px; font-size:14.5px;" onclick="toggleAppointmentFeatureEnabled()">अपॉइंटमेंट सुविधा बंद करा</button>
+                        </div>
                         <div id="adminRequestsList"></div>
                     </div>
                 </div>
@@ -3723,6 +3727,38 @@
             </div>
             <div class="form-group"><label>चौकशी करणाऱ्याचे पूर्ण नाव</label><input type="text" class="form-control" id="inqApplicantName" placeholder="उदा. अनिल भाऊराव तोरमल"></div>
             <div class="form-group"><label>मोबाईल क्रमांक</label><input type="text" inputmode="numeric" maxlength="10" class="form-control" id="inqApplicantPhone" placeholder="फक्त १० अंकी मोबाईल नंबर" oninput="this.value=marathiDigitsToAscii(this.value).replace(/\D/g,'').slice(0,10)"></div>
+            <div class="form-group" id="inqVisitModeGroup">
+                <label>चौकशी / भेटीचा प्रकार निवडा</label>
+                <div style="display:flex; gap:14px; flex-wrap:wrap; background:var(--bg-subtle); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">
+                    <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:15.5px;">
+                        <input type="radio" name="inqVisitMode" id="inqModeOnline" value="ऑनलाइन चौकशी" checked onchange="toggleInquiryAppointmentFields()">
+                        <span>ऑनलाइन चौकशी</span>
+                    </label>
+                    <label id="inqModeOfficeLabel" style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:15.5px;">
+                        <input type="radio" name="inqVisitMode" id="inqModeOffice" value="कार्यालयात प्रत्यक्ष भेट (Appointment)" onchange="toggleInquiryAppointmentFields()">
+                        <span>कार्यालयात प्रत्यक्ष भेट / आपले सरकार केंद्र अपॉइंटमेंट</span>
+                    </label>
+                </div>
+            </div>
+            <div id="inqAppointmentFields" style="display:none; background:#fffbeb; border:1.5px solid #f59e0b; border-radius:10px; padding:12px; margin-bottom:12px;">
+                <div style="font-size:15px; font-weight:700; color:#78350f; margin-bottom:8px;">प्रत्यक्ष भेटीसाठी इच्छित दिनांक व वेळ निवडा</div>
+                <div class="grid-2">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>इच्छित दिनांक</label>
+                        <input type="date" class="form-control" id="inqApptDate">
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label>इच्छित वेळ / स्लॉट</label>
+                        <select class="form-control" id="inqApptSlot">
+                            <option value="सकाळी १०:०० ते ११:००">सकाळी १०:०० ते ११:००</option>
+                            <option value="सकाळी ११:०० ते दुपारी १२:००">सकाळी ११:०० ते दुपारी १२:००</option>
+                            <option value="दुपारी १२:०० ते ०१:००">दुपारी १२:०० ते ०१:००</option>
+                            <option value="दुपारी ०२:०० ते ०३:३०">दुपारी ०२:०० ते ०३:३०</option>
+                            <option value="दुपारी ०३:३० ते ०५:००">दुपारी ०३:३० ते ०५:००</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
             <div class="form-group"><label>तुमचा प्रश्न / आवश्यक माहितीचा तपशील</label><textarea class="form-control" rows="3" id="inqDetails" placeholder="उदा. उत्पन्नाच्या दाखल्यासाठी कोणती कागदपत्रे लागतील? किंवा घरकुल योजनेबाबत माहिती हवी आहे."></textarea></div>
             <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 16px;">
                 <button type="button" class="btn btn-secondary" onclick="closeModals()">रद्द करा</button>
@@ -4552,21 +4588,25 @@
         }
 
 
-        function ensureArrayField(val, fallbackArr) {
-            if (Array.isArray(val)) return val;
-            if (val && typeof val === 'object') return Object.values(val);
-            return Array.isArray(fallbackArr) ? JSON.parse(JSON.stringify(fallbackArr)) : [];
+        function ensureArrayField(val, fallbackArr, requireNonEmpty) {
+            let arr = [];
+            if (Array.isArray(val)) arr = val;
+            else if (val && typeof val === 'object') arr = Object.values(val);
+            if (requireNonEmpty && (!Array.isArray(arr) || arr.length === 0)) {
+                return Array.isArray(fallbackArr) ? JSON.parse(JSON.stringify(fallbackArr)) : [];
+            }
+            return Array.isArray(arr) ? arr : (Array.isArray(fallbackArr) ? JSON.parse(JSON.stringify(fallbackArr)) : []);
         }
 
         function normalizeAppStateArrays() {
-            appState.requests = ensureArrayField(appState.requests, []);
-            appState.requestArchiveLog = ensureArrayField(appState.requestArchiveLog, []);
-            appState.works = ensureArrayField(appState.works, DEFAULT_STATE.works);
-            appState.notices = ensureArrayField(appState.notices, DEFAULT_STATE.notices);
-            appState.leadership = ensureArrayField(appState.leadership, DEFAULT_STATE.leadership);
-            appState.wardMembers = ensureArrayField(appState.wardMembers, DEFAULT_STATE.wardMembers);
-            appState.employees = ensureArrayField(appState.employees, DEFAULT_STATE.employees);
-            if (!appState.employees.length) appState.employees = JSON.parse(JSON.stringify(DEFAULT_STATE.employees));
+            appState.requests = ensureArrayField(appState.requests, [], false);
+            appState.requestArchiveLog = ensureArrayField(appState.requestArchiveLog, [], false);
+            appState.works = ensureArrayField(appState.works, DEFAULT_STATE.works, true);
+            appState.notices = ensureArrayField(appState.notices, DEFAULT_STATE.notices, true);
+            appState.leadership = ensureArrayField(appState.leadership, DEFAULT_STATE.leadership, true);
+            appState.wardMembers = ensureArrayField(appState.wardMembers, DEFAULT_STATE.wardMembers, true);
+            appState.employees = ensureArrayField(appState.employees, DEFAULT_STATE.employees, true);
+            appState.dignitaries = ensureArrayField(appState.dignitaries, DEFAULT_STATE.dignitaries, true);
             appState.panchayatSamitiDepts = ensureArrayField(appState.panchayatSamitiDepts, DEFAULT_STATE.panchayatSamitiDepts);
             appState.villageOfficials = ensureArrayField(appState.villageOfficials, DEFAULT_STATE.villageOfficials);
             appState.villageCommittees = ensureArrayField(appState.villageCommittees, DEFAULT_STATE.villageCommittees);
@@ -4824,6 +4864,7 @@
         }
 
         function populateActualPortalContent() {
+            if (typeof normalizeAppStateArrays === 'function') normalizeAppStateArrays();
             document.getElementById('topPhone').textContent = appState.phone;
             document.getElementById('topEmail').textContent = appState.email;
             document.getElementById('headerGpName').textContent = appState.gpName;
@@ -4944,6 +4985,7 @@
                 digContainer.innerHTML = digList.map(d => renderScrollProfileCard({ name: d.name, phone: '', photo: d.photo, color: d.color || '#1e3a8a', subNote: '' }, d.role)).join('');
             }
             initAutoScrollStrips();
+            if (typeof applyVisibility === 'function') applyVisibility();
 
             document.getElementById('worksContainer').innerHTML = appState.works.map(w => `
                 <div class="card-item" style="overflow:hidden; display:flex; flex-direction:column;">
@@ -5045,6 +5087,7 @@
         }
 
         function applyVisibility() {
+            if (!appState.visibility) appState.visibility = {};
             const map = {
                 ticker: 'sec-ticker',
                 hero: 'sec-hero',
@@ -5057,6 +5100,7 @@
                 aaplesarkar: 'sec-aaplesarkar',
                 panchayatsamiti: 'sec-panchayatsamiti',
                 villageofficials: 'sec-villageofficials',
+                committees: 'sec-committees',
                 dignitaries: 'sec-dignitaries',
                 sampleforms: 'sec-sampleforms',
                 schemes: 'sec-schemes',
@@ -6830,22 +6874,39 @@
                 showToast('कृपया तुमचे नाव, मोबाईल क्रमांक आणि चौकशीचा प्रश्न भरा.');
                 return;
             }
+            const isAppt = isAppointmentFeatureEnabled() && Boolean(document.getElementById('inqModeOffice')?.checked);
+            const visitMode = isAppt ? 'कार्यालयात प्रत्यक्ष भेट (Appointment)' : 'ऑनलाइन चौकशी';
+            const apptDate = isAppt ? (document.getElementById('inqApptDate')?.value || '').trim() : '';
+            const apptSlot = isAppt ? (document.getElementById('inqApptSlot')?.value || '').trim() : '';
+            if (isAppt && (!apptDate || !apptSlot)) {
+                showToast('कृपया प्रत्यक्ष भेटीसाठी इच्छित दिनांक आणि वेळ निवडा.');
+                return;
+            }
             const targetInfo = resolveInquiryTargetInfo(cat, sub);
             const newId = generateNextTrackingId('I');
             const todayStr = getLiveMarathiDateTime();
+            const apptSummary = isAppt ? ` [प्रत्यक्ष भेट: ${apptDate} | ${apptSlot}]` : '';
             const inqEntry = {
                 trackingId: newId,
                 date: todayStr,
                 createdAt: Date.now(),
                 resolvedAt: null,
-                type: 'चौकशी',
-                subject: `${cat} — ${sub}`,
+                type: isAppt ? 'चौकशी / अपॉइंटमेंट' : 'चौकशी',
+                subject: `${cat} — ${sub}${apptSummary}`,
+                visitMode,
+                appointmentDate: apptDate,
+                appointmentSlot: apptSlot,
+                appointmentConfirmation: isAppt ? 'कन्फर्मेशन प्रलंबित' : '',
+                confirmedDate: '',
+                confirmedSlot: '',
                 name,
                 phone,
                 detail: details,
                 attachment: '',
                 status: 'प्रलंबित',
-                actionNote: `चौकशी नोंदवली गेली असून संबंधित अधिकारी/कर्मचारी (${targetInfo.recipientName}) यांना WhatsApp द्वारे पाठवण्यासाठी सज्ज आहे.`,
+                actionNote: isAppt
+                    ? `प्रत्यक्ष भेटीची विनंती (${apptDate}, ${apptSlot}) नोंदवली गेली आहे. संबंधित अधिकारी/केंद्र (${targetInfo.recipientName}) यांच्या कन्फर्मेशनची प्रतीक्षा आहे.`
+                    : `चौकशी नोंदवली गेली असून संबंधित अधिकारी/कर्मचारी (${targetInfo.recipientName}) यांना WhatsApp द्वारे पाठवण्यासाठी सज्ज आहे.`,
                 actionProof: ''
             };
             if (!Array.isArray(appState.requests)) appState.requests = []; appState.requests.unshift(inqEntry);
@@ -9299,6 +9360,7 @@
 
         let lastSyncedSnapshotHash = '';
         function refreshActiveViewsWithoutReload() {
+            if (typeof syncAppointmentFeatureUI === 'function') syncAppointmentFeatureUI();
             enforceRequestRetentionPolicy();
             populateActualPortalContent();
             if (typeof renderCitizenDashboard === 'function' && typeof currentCitizen !== 'undefined' && currentCitizen) {
@@ -10403,9 +10465,110 @@
             if (iconEl) iconEl.textContent = isOpen ? '▼ तपशील पहा' : '▲ लपवा';
         }
 
+        function isAppointmentFeatureEnabled() {
+            if (typeof appState !== 'undefined' && appState && appState.appointmentEnabled === false) {
+                return false;
+            }
+            return true;
+        }
+        function syncAppointmentFeatureUI() {
+            const enabled = isAppointmentFeatureEnabled();
+            const offRadio = document.getElementById('inqModeOffice');
+            const offLbl = document.getElementById('inqModeOfficeLabel') || (offRadio ? offRadio.parentElement : null);
+            const onlineRadio = document.getElementById('inqModeOnline');
+            const box = document.getElementById('inqAppointmentFields');
+            if (!enabled) {
+                if (onlineRadio) onlineRadio.checked = true;
+                if (offRadio) offRadio.checked = false;
+                if (offLbl) offLbl.style.display = 'none';
+                if (box) box.style.display = 'none';
+            } else {
+                if (offLbl) offLbl.style.display = 'inline-flex';
+            }
+            const statusLbl = document.getElementById('adminApptStatusLabel');
+            const btn = document.getElementById('btnToggleApptFeature');
+            if (statusLbl) {
+                statusLbl.textContent = enabled ? 'चालू' : 'बंद';
+                statusLbl.style.color = enabled ? '#15803d' : '#dc2626';
+            }
+            if (btn) {
+                btn.textContent = enabled ? 'अपॉइंटमेंट सुविधा बंद करा' : 'अपॉइंटमेंट सुविधा चालू करा';
+            }
+        }
+        function toggleAppointmentFeatureEnabled() {
+            if (typeof appState === 'undefined' || !appState) return;
+            const nextVal = !isAppointmentFeatureEnabled();
+            appState.appointmentEnabled = nextVal;
+            if (typeof saveStateToStorage === 'function') saveStateToStorage();
+            syncAppointmentFeatureUI();
+            if (typeof showToast === 'function') {
+                showToast(nextVal ? 'अपॉइंटमेंट सुविधा चालू केली आहे!' : 'अपॉइंटमेंट सुविधा बंद केली आहे!');
+            }
+        }
+        function toggleInquiryAppointmentFields() {
+            if (!isAppointmentFeatureEnabled()) {
+                syncAppointmentFeatureUI();
+                return;
+            }
+            const box = document.getElementById('inqAppointmentFields');
+            const isAppt = Boolean(document.getElementById('inqModeOffice')?.checked);
+            if (box) box.style.display = isAppt ? 'block' : 'none';
+            const dtEl = document.getElementById('inqApptDate');
+            if (dtEl && isAppt && !dtEl.value) {
+                const d = new Date();
+                d.setDate(d.getDate() + 1);
+                dtEl.value = d.toISOString().slice(0, 10);
+            }
+        }
+        function openInquiryWithAppointment(defaultCat, defaultSub) {
+            if (typeof openInquiryModal === 'function') openInquiryModal();
+            setTimeout(() => {
+                syncAppointmentFeatureUI();
+                if (!isAppointmentFeatureEnabled()) return;
+                const offRadio = document.getElementById('inqModeOffice');
+                if (offRadio) {
+                    offRadio.checked = true;
+                    toggleInquiryAppointmentFields();
+                }
+                if (defaultCat && typeof customDropdownValues !== 'undefined') {
+                    customDropdownValues['ddInquiryCategory'] = defaultCat;
+                }
+                if (defaultSub && typeof customDropdownValues !== 'undefined') {
+                    customDropdownValues['ddInquirySubject'] = defaultSub;
+                }
+            }, 60);
+        }
+        function applyAppointmentConfirmation(idx, decision) {
+            const r = (appState.requests || [])[idx];
+            if (!r) return;
+            const cDate = (document.getElementById(`reqConfirmDate_${idx}`)?.value || r.appointmentDate || '').trim();
+            const cSlot = (document.getElementById(`reqConfirmSlot_${idx}`)?.value || r.appointmentSlot || '').trim();
+            const noteEl = document.getElementById(`reqActionNote_${idx}`);
+            r.appointmentConfirmation = decision;
+            r.confirmedDate = cDate;
+            r.confirmedSlot = cSlot;
+            if (decision === 'भेट मंजूर (Confirmed)') {
+                r.status = 'काम सुरू';
+                const msg = `अपॉइंटमेंट कन्फर्म: ${cDate} रोजी ${cSlot} या वेळेस प्रत्यक्ष भेट होईल.`;
+                r.actionNote = noteEl && noteEl.value.trim() ? `${noteEl.value.trim()} (${msg})` : msg;
+            } else if (decision === 'वेळ बदलणे आवश्यक / पर्यायी वेळ') {
+                r.status = 'प्रलंबित';
+                const msg = `निवडलेल्या वेळी भेट शक्य नाही; पर्यायी वेळ/दिनांक: ${cDate} | ${cSlot}.`;
+                r.actionNote = noteEl && noteEl.value.trim() ? `${noteEl.value.trim()} (${msg})` : msg;
+            } else {
+                r.status = 'प्रलंबित';
+            }
+            if (noteEl) noteEl.value = r.actionNote;
+            syncArchiveRecord(r);
+            saveStateToStorage();
+            renderAdminRequests();
+            showToast(`अपॉइंटमेंट स्थिती "${decision}" म्हणून जतन झाली; नागरिकाला रिव्हर्ट/WhatsApp पाठवता येईल.`);
+        }
+
         function renderAdminRequests() {
             enforceRequestRetentionPolicy();
             renderAdminRequestsDashboardCards();
+            if (typeof syncAppointmentFeatureUI === 'function') syncAppointmentFeatureUI();
             const resetBtn = document.getElementById('btnReqSubReset');
             if (resetBtn) resetBtn.style.display = (currentRole === 'developer') ? 'inline-flex' : 'none';
             const container = document.getElementById('adminRequestsList');
@@ -10451,6 +10614,28 @@
                             ${(!r.attachment && !r.aadhaarDoc) ? `<span style="font-size:14.5px; color:var(--text-muted);">जोडलेले कागदपत्र नाही.</span>` : ''}
                         </div>
 
+                        ${(r.visitMode || String(r.type || '').includes('अपॉइंटमेंट') || String(r.type || '').includes('चौकशी')) ? `
+                        <div style="background:#fffbeb; border:1.5px solid #f59e0b; border-radius:10px; padding:12px; margin-bottom:12px;">
+                            <div style="font-size:15.5px; font-weight:700; color:#78350f; margin-bottom:6px;">प्रत्यक्ष भेट (Appointment) कन्फर्मेशन व रिव्हर्ट बॅक</div>
+                            <div style="font-size:14.5px; color:#451a03; margin-bottom:8px;">
+                                नागरिक इच्छित वेळ: <strong>${escapeHtml(r.appointmentDate || 'दिनांक नाही')}</strong> | <strong>${escapeHtml(r.appointmentSlot || 'वेळ नाही')}</strong>
+                                ${r.appointmentConfirmation ? ` | सद्य कन्फर्मेशन: <span class="badge" style="margin:0;">${escapeHtml(r.appointmentConfirmation)}</span>` : ''}
+                            </div>
+                            <div class="grid-2" style="margin-bottom:8px;">
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label style="font-size:14px;">निश्चित / पर्यायी दिनांक</label>
+                                    <input type="date" class="form-control" id="reqConfirmDate_${idx}" value="${escapeHtml(r.confirmedDate || r.appointmentDate || '')}">
+                                </div>
+                                <div class="form-group" style="margin-bottom:0;">
+                                    <label style="font-size:14px;">निश्चित / पर्यायी वेळ</label>
+                                    <input type="text" class="form-control" id="reqConfirmSlot_${idx}" value="${escapeHtml(r.confirmedSlot || r.appointmentSlot || '')}" placeholder="उदा. सकाळी ११:०० ते दुपारी १२:००">
+                                </div>
+                            </div>
+                            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-primary" style="padding:6px 12px; font-size:14.5px;" onclick="applyAppointmentConfirmation(${idx}, 'भेट मंजूर (Confirmed)')">✓ भेट कन्फर्म करा</button>
+                                <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:14.5px;" onclick="applyAppointmentConfirmation(${idx}, 'वेळ बदलणे आवश्यक / पर्यायी वेळ')">↻ पर्यायी वेळ सुचवा</button>
+                            </div>
+                        </div>` : ''}
                         <div style="margin-bottom:12px; max-width:240px;">
                             <label style="font-size:15px;display:block;margin-bottom:4px;">सद्यस्थिती बदला</label>
                             <div class="inweb-select" id="ddReqStatus_${idx}"></div>
@@ -10906,8 +11091,6 @@
             if (document.body) {
                 document.body.style.fontSize = clamped === 1 ? '' : (Math.round(18 * clamped) + 'px');
             }
-            const oldCss = document.getElementById('gpPortalFontScaleCss');
-            if (oldCss) oldCss.textContent = '';
             try { localStorage.setItem('gp_font_scale_v1', String(clamped)); } catch (e) {}
             document.querySelectorAll('.font-size-btn').forEach(btn => {
                 const role = btn.getAttribute('data-fscale');
