@@ -2129,7 +2129,7 @@
             <!-- गट २: नागरिक सेवा, योजना व नमुना अर्ज -->
             <button type="button" class="admin-tab-btn" data-tab="tab-sample-forms" data-roles="developer,gramsevak,operator" data-label="नमुना अर्ज अपलोड" onclick="switchAdminTab('tab-sample-forms', this)">६. नमुना अर्ज अपलोड</button>
             <button type="button" class="admin-tab-btn" data-tab="tab-schemes" data-roles="developer,gramsevak,operator" data-label="शासकीय योजना व्यवस्थापन" onclick="switchAdminTab('tab-schemes', this)">७. शासकीय योजना व्यवस्थापन</button>
-            <button type="button" class="admin-tab-btn" data-tab="tab-aaple-sarkar" data-roles="developer,gramsevak,operator" data-label="आपले सरकार सेवा केंद्र" onclick="switchAdminTab('tab-aaple-sarkar', this)">८. आपले सरकार सेवा केंद्र</button>
+            <button type="button" class="admin-tab-btn" data-tab="tab-aaple-sarkar" data-roles="developer,gramsevak" data-label="आपले सरकार सेवा केंद्र" onclick="switchAdminTab('tab-aaple-sarkar', this)">८. आपले सरकार सेवा केंद्र</button>
             <button type="button" class="admin-tab-btn" data-tab="tab-form-controls" data-roles="developer,gramsevak" data-label="अर्ज व फॉर्म सेवा नियंत्रण" onclick="switchAdminTab('tab-form-controls', this)">९. अर्ज व फॉर्म सेवा नियंत्रण</button>
 
             <!-- गट ३: पदाधिकारी, कर्मचारी व समित्या -->
@@ -9867,7 +9867,7 @@
                     if (pEl) emp.phone = pEl.value.trim();
                     if (phEl) emp.photo = phEl.value.trim();
                 });
-                if (appState.aapleSarkarCenter) {
+                if (appState.aapleSarkarCenter && (currentRole === 'developer' || currentRole === 'gramsevak')) {
                     if (document.getElementById('inpCscOperatorName')) appState.aapleSarkarCenter.operatorName = document.getElementById('inpCscOperatorName').value.trim();
                     if (document.getElementById('inpCscVleId')) appState.aapleSarkarCenter.vleId = document.getElementById('inpCscVleId').value.trim();
                     if (document.getElementById('inpCscQualification')) appState.aapleSarkarCenter.qualification = document.getElementById('inpCscQualification').value.trim();

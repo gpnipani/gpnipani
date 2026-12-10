@@ -369,9 +369,9 @@
             gap: 10px;
         }
         .vle-avatar-ring {
-            width: 118px;
-            height: 118px;
-            border-radius: 50%;
+            width: 132px;
+            height: 132px;
+            border-radius: 10px;
             border: 3.5px solid var(--primary);
             background: linear-gradient(135deg, #1e3a8a, #ea580c);
             color: #ffffff;
@@ -1420,6 +1420,32 @@
             const bio = (csc.bio || '').trim();
             const activeDrive = (csc.activeDrive || '').trim() || DEFAULT_CSC.activeDrive;
 
+            const waContactText = [
+                `नमस्कार ${displayName},`,
+                `मी ग्रामपंचायत पिंपळगाव निपाणीच्या अधिकृत वेबपोर्टल (https://gpnipani.online) मधील 'आपले सरकार सेवा केंद्र' विभागामार्फत संपर्क साधत आहे.`,
+                `मला आपले सरकार सेवा केंद्रातील सेवेबाबत / दाखल्याबाबत माहिती व मार्गदर्शन हवे आहे. कृपया सहकार्य करावे.`
+            ].join('\n');
+            const waContactUrl = waNumber
+                ? `https://wa.me/${escCscHtml(waNumber)}?text=${encodeURIComponent(waContactText)}`
+                : '';
+
+            const emailSubject = `आपले सरकार सेवा केंद्र संपर्क — ग्रामपंचायत पिंपळगाव निपाणी वेबपोर्टल (gpnipani.online)`;
+            const emailBody = [
+                `नमस्कार ${displayName},`,
+                ``,
+                `मी ग्रामपंचायत पिंपळगाव निपाणीच्या अधिकृत वेबपोर्टल (https://gpnipani.online) मधील 'आपले सरकार सेवा केंद्र' या पानावरून हा ईमेल पाठवत आहे.`,
+                ``,
+                `मला खालील सेवेबाबत / दाखल्याबाबत माहिती व मार्गदर्शन हवे आहे:`,
+                `[येथे तुमचा विषय / प्रश्न लिहा]`,
+                ``,
+                `आपला नम्र,`,
+                `नाव: `,
+                `मोबाईल क्रमांक: `
+            ].join('\n');
+            const mailtoContactUrl = email
+                ? `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`
+                : '';
+
             const bannerEl = document.getElementById('cscBannerBox');
             if (bannerEl) {
                 bannerEl.style.background = 'transparent';
@@ -1438,7 +1464,7 @@
                             <div class="vle-meta-grid">
                                 ${vleId ? `<div class="vle-meta-item"><span><strong>केंद्र / VLE आयडी:</strong> ${escCscHtml(vleId)}</span></div>` : ''}
                                 ${qualification ? `<div class="vle-meta-item"><span><strong>शैक्षणिक पात्रता:</strong> ${escCscHtml(qualification)}</span></div>` : ''}
-                                ${email ? `<div class="vle-meta-item"><span><strong>ईमेल:</strong> <a href="mailto:${escCscHtml(email)}" style="color:var(--secondary); text-decoration:none;">${escCscHtml(email)}</a></span></div>` : ''}
+                                ${email ? `<div class="vle-meta-item"><span><strong>ईमेल:</strong> <a href="${escCscHtml(mailtoContactUrl)}" style="color:var(--secondary); text-decoration:none;">${escCscHtml(email)}</a></span></div>` : ''}
                                 <div class="vle-meta-item"><span><strong>संपर्क क्रमांक:</strong> <a href="tel:${escCscHtml(phoneDigits || displayPhoneRaw)}" style="color:var(--primary); font-weight:700; text-decoration:none;">${escCscHtml(displayPhoneRaw)}</a></span></div>
                                 <div class="vle-meta-item"><span><strong>केंद्राचे ठिकाण:</strong> ${escCscHtml(location)}</span></div>
                                 <div class="vle-meta-item"><span><strong>कार्यालयीन वेळ:</strong> ${escCscHtml(timing)}</span></div>
@@ -1446,7 +1472,8 @@
                             ${activeDrive ? `<div class="vle-drive-box"><strong>विशेष मोहीम / ताजी सूचना:</strong> ${escCscHtml(activeDrive)}</div>` : ''}
                             <div class="vle-actions-row">
                                 ${phoneDigits ? `<a href="tel:${escCscHtml(phoneDigits)}" class="btn btn-secondary" style="padding: 7px 14px; font-size: 15px;">📞 कॉल करा</a>` : ''}
-                                ${waNumber ? `<a href="https://wa.me/${escCscHtml(waNumber)}?text=${encodeURIComponent('नमस्कार, आपले सरकार सेवा केंद्रातील सेवेबाबत माहिती हवी आहे.')}" target="_blank" rel="noopener" class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#ffffff; padding: 7px 14px; font-size: 15px;">💬 WhatsApp संपर्क</a>` : ''}
+                                ${waContactUrl ? `<a href="${escCscHtml(waContactUrl)}" target="_blank" rel="noopener" class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#ffffff; padding: 7px 14px; font-size: 15px;">💬 WhatsApp संपर्क</a>` : ''}
+                                ${mailtoContactUrl ? `<a href="${escCscHtml(mailtoContactUrl)}" class="btn" style="background:linear-gradient(135deg,#1e3a8a,#2563eb); color:#ffffff; padding: 7px 14px; font-size: 15px;">✉️ ईमेल पाठवा</a>` : ''}
                                 <button type="button" class="btn btn-primary subpage-appt-btn" style="padding: 7px 14px; font-size: 15px;" onclick="selectAppointmentItem('इतर आपले सरकार सेवा')">📅 प्रत्यक्ष भेट अपॉइंटमेंट घ्या</button>
                             </div>
                         </div>
