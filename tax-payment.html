@@ -964,17 +964,108 @@
             }
         }
 
+        function syncSubpageNavWithState(portalData) {
+            const nav = document.getElementById('subNavLinks');
+            if (!nav || !portalData) return;
+            const vis = portalData.visibility || {};
+            nav.querySelectorAll('[data-nav-sec]').forEach(el => {
+                const k = el.getAttribute('data-nav-sec');
+                if (k === 'bannermaker') {
+                    el.style.display = (vis.bannermaker === true) ? '' : 'none';
+                } else if (k && vis[k] === false) {
+                    el.style.display = 'none';
+                } else {
+                    el.style.display = '';
+                }
+            });
+            nav.querySelectorAll('.dynamic-custom-nav-item').forEach(el => el.remove());
+            const csList = Array.isArray(portalData.customSections) ? portalData.customSections : [];
+            if (vis.customsections === false || !csList.length) return;
+            csList.forEach((cs, idx) => {
+                if (!cs || cs.visible === false || cs.showInMenu === false || !cs.title) return;
+                const cid = cs.id || ('cs_' + idx);
+                const li = document.createElement('li');
+                li.className = 'dynamic-custom-nav-item';
+                li.innerHTML = `<a href="custom-section.html?id=${encodeURIComponent(cid)}">${escapeHtml(cs.title)}</a>`;
+                nav.appendChild(li);
+            });
+        }
+        async function loadSubpageDynamicMenu() {
+            let data = null;
+            try { data = JSON.parse(localStorage.getItem('gp_portal_v6') || 'null'); } catch (e) {}
+            if (data) syncSubpageNavWithState(data);
+            try {
+                const res = await fetch(FB_DB_URL + '/grampanchayatPortal.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const remote = await res.json();
+                    if (remote && typeof remote === 'object') syncSubpageNavWithState(remote);
+                }
+            } catch (e) {}
+        }
+
         function toMarathiDigitsV26(val) { return toMarathiDigits(val); }
         async function runPortalVisitorCounterV26() {
             const el = document.getElementById('portalVisitorCountVal');
             if (!el) return;
+            let localCount = 0;
             try {
-                const res = await fetch(FB_DB_URL + '/grampanchayatPortalMeta/visitorCount.json', { cache: 'no-store' });
-                if (res.ok) {
-                    const raw = await res.json();
-                    if (typeof raw === 'number' && raw > 0) el.textContent = toMarathiDigits(Math.floor(raw));
-                }
+                const v = Number(localStorage.getItem('gp_last_visitor_count_v1') || '0');
+                if (!isNaN(v) && v > 0) localCount = Math.floor(v);
             } catch (e) {}
+            if (localCount > 0) el.textContent = toMarathiDigits(localCount);
+
+            let sessionDone = false;
+            try { sessionDone = sessionStorage.getItem('gp_visitor_done_v1') === '1'; } catch (e) {}
+            const countUrl = FB_DB_URL + '/grampanchayatPortalMeta/visitorCount.json';
+            try {
+                let serverCount = 0;
+                const getRes = await fetch(countUrl, { cache: 'no-store' });
+                if (getRes.ok) {
+                    const raw = await getRes.json();
+                    if (typeof raw === 'number' && !isNaN(raw) && raw >= 0) serverCount = Math.floor(raw);
+                }
+                if (sessionDone) {
+                    const showVal = serverCount > 0 ? serverCount : (localCount > 0 ? localCount : 1);
+                    try { localStorage.setItem('gp_last_visitor_count_v1', String(showVal)); } catch (e) {}
+                    el.textContent = toMarathiDigits(showVal);
+                    return;
+                }
+                let finalVal = serverCount + 1;
+                let savedOk = false;
+                try {
+                    const incRes = await fetch(countUrl, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ '.sv': { increment: 1 } })
+                    });
+                    if (incRes.ok) {
+                        const incData = await incRes.json();
+                        if (typeof incData === 'number' && !isNaN(incData) && incData > 0) {
+                            finalVal = Math.floor(incData);
+                            savedOk = true;
+                        }
+                    }
+                } catch (e) {}
+                if (!savedOk) {
+                    const putRes = await fetch(countUrl, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(serverCount + 1)
+                    });
+                    if (putRes.ok) savedOk = true;
+                }
+                if (savedOk) {
+                    try {
+                        sessionStorage.setItem('gp_visitor_done_v1', '1');
+                        localStorage.setItem('gp_last_visitor_count_v1', String(finalVal));
+                    } catch (e) {}
+                    el.textContent = toMarathiDigits(finalVal);
+                    return;
+                }
+                el.textContent = toMarathiDigits(serverCount > 0 ? serverCount : (localCount > 0 ? localCount : 1));
+            } catch (e) {
+                el.textContent = toMarathiDigits(localCount > 0 ? localCount : 1);
+            }
         }
         function updateFooterLastUpdated() {
             const el = document.getElementById('portalLastUpdatedVal');
@@ -983,6 +1074,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             applySavedTheme();
+            loadSubpageDynamicMenu();
             refreshTaxCaptcha();
             updateFooterLastUpdated();
             runPortalVisitorCounterV26();

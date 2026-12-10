@@ -3259,37 +3259,7 @@
                         </div>
                     </div>
 
-                    <h3 style="color:#15803d; margin-bottom:4px;">घरपट्टी व पाणीपट्टी ऑनलाइन भरणा (एकापेक्षा जास्त बँक खाती व QR)</h3>
-                    <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:14px;">ग्रामपंचायतीचे घरपट्टी खाते, पाणीपट्टी खाते किंवा ग्रामनिधी खाते अशी एकापेक्षा जास्त बँक खाती व त्यांचे स्वतंत्र UPI QR कोड येथे जोडा किंवा एडिट करा.</p>
-                    <div class="grid-2">
-                        <div class="form-group"><label>खात्याचा प्रकार / शीर्षक</label><input type="text" class="form-control" id="taxAccLabel" placeholder="उदा. घरपट्टी खाते / पाणीपट्टी खाते / ग्रामनिधी"></div>
-                        <div class="form-group"><label>बँकेचे नाव</label><input type="text" class="form-control" id="taxBankName" placeholder="उदा. स्टेट बँक ऑफ इंडिया / जिल्हा मध्यवर्ती बँक"></div>
-                        <div class="form-group"><label>खातेदाराचे नाव</label><input type="text" class="form-control" id="taxAccName" placeholder="उदा. ग्रामपंचायत फंड, पिंपळगाव निपाणी"></div>
-                        <div class="form-group"><label>खाते क्रमांक (Account No.)</label><input type="text" class="form-control" id="taxAccNo" placeholder="खाते क्रमांक भरा"></div>
-                        <div class="form-group"><label>IFSC कोड</label><input type="text" class="form-control" id="taxIfsc" placeholder="उदा. SBIN0001234"></div>
-                        <div class="form-group"><label>UPI ID</label><input type="text" class="form-control" id="taxUpiId" placeholder="उदा. gpnipani@sbi"></div>
-                        <div class="form-group"><label>पावती पाठवण्यासाठी WhatsApp क्रमांक (१० अंकी)</label><input type="text" class="form-control" id="taxWhatsapp" placeholder="उदा. 9975571585"></div>
-                        <div class="form-group">
-                            <label>अधिकृत UPI QR कोड फोटो अपलोड करा</label>
-                            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                                <input type="hidden" id="taxQrPhoto" value="">
-                                <div id="taxQrPhoto_status" class="unclickable-file-status" aria-hidden="true">कोणतीही फाईल निवडलेली नाही</div>
-                                <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:8px 14px; flex-shrink:0;">
-                                    <span>QR फोटो निवडा</span>
-                                    <input type="file" accept="image/*" style="display:none;" onchange="handleCloudinaryUpload(this, 'taxQrPhoto')">
-                                </label>
-                            </div>
-                        </div>
-                        <div class="form-group" style="grid-column: 1 / -1;">
-                            <label>नागरिकांसाठी कर भरणा सूचना</label>
-                            <textarea class="form-control" rows="2" id="taxNote" placeholder="उदा. घरपट्टी व पाणीपट्टी भरल्यानंतर पेमेंटचा स्क्रीनशॉट व घर क्रमांक खालील WhatsApp बटनावर पाठवावा."></textarea>
-                        </div>
-                    </div>
-                    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
-                        <button type="button" class="btn btn-primary" id="btnSaveTaxAccount" onclick="addOrUpdateTaxAccount()">बँक खाते व QR जोडा</button>
-                        <button type="button" class="btn btn-secondary" id="btnCancelTaxAccount" style="display:none;" onclick="cancelEditTaxAccount()">रद्द करा</button>
-                    </div>
-                    <div id="adminTaxAccountsList"></div>
+
                 </div>
             </div>
 
