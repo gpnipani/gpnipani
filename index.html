@@ -2160,14 +2160,14 @@
             </div>
             <div class="form-group"><label>चौकशी करणाऱ्याचे पूर्ण नाव</label><input type="text" class="form-control" id="inqApplicantName" placeholder="उदा. अनिल भाऊराव तोरमल"></div>
             <div class="form-group"><label>मोबाईल क्रमांक</label><input type="text" inputmode="numeric" maxlength="10" class="form-control" id="inqApplicantPhone" placeholder="फक्त १० अंकी मोबाईल नंबर" oninput="this.value=marathiDigitsToAscii(this.value).replace(/\D/g,'').slice(0,10)"></div>
-            <div class="form-group">
+            <div class="form-group" id="inqVisitModeGroup">
                 <label>चौकशी / भेटीचा प्रकार निवडा</label>
                 <div style="display:flex; gap:14px; flex-wrap:wrap; background:var(--bg-subtle); padding:10px 12px; border-radius:10px; border:1px solid var(--border-color);">
                     <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:15.5px;">
                         <input type="radio" name="inqVisitMode" id="inqModeOnline" value="ऑनलाइन चौकशी" checked onchange="toggleInquiryAppointmentFields()">
                         <span>ऑनलाइन चौकशी</span>
                     </label>
-                    <label style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:15.5px;">
+                    <label id="inqModeOfficeLabel" style="display:flex; align-items:center; gap:6px; margin:0; cursor:pointer; font-size:15.5px;">
                         <input type="radio" name="inqVisitMode" id="inqModeOffice" value="कार्यालयात प्रत्यक्ष भेट (Appointment)" onchange="toggleInquiryAppointmentFields()">
                         <span>कार्यालयात प्रत्यक्ष भेट / आपले सरकार केंद्र अपॉइंटमेंट</span>
                     </label>
@@ -3021,25 +3021,21 @@
         }
 
 
-        function ensureArrayField(val, fallbackArr, requireNonEmpty) {
-            let arr = [];
-            if (Array.isArray(val)) arr = val;
-            else if (val && typeof val === 'object') arr = Object.values(val);
-            if (requireNonEmpty && (!Array.isArray(arr) || arr.length === 0)) {
-                return Array.isArray(fallbackArr) ? JSON.parse(JSON.stringify(fallbackArr)) : [];
-            }
-            return Array.isArray(arr) ? arr : (Array.isArray(fallbackArr) ? JSON.parse(JSON.stringify(fallbackArr)) : []);
+        function ensureArrayField(val, fallbackArr) {
+            if (Array.isArray(val)) return val;
+            if (val && typeof val === 'object') return Object.values(val);
+            return Array.isArray(fallbackArr) ? JSON.parse(JSON.stringify(fallbackArr)) : [];
         }
 
         function normalizeAppStateArrays() {
-            appState.requests = ensureArrayField(appState.requests, [], false);
-            appState.requestArchiveLog = ensureArrayField(appState.requestArchiveLog, [], false);
-            appState.works = ensureArrayField(appState.works, DEFAULT_STATE.works, true);
-            appState.notices = ensureArrayField(appState.notices, DEFAULT_STATE.notices, true);
-            appState.leadership = ensureArrayField(appState.leadership, DEFAULT_STATE.leadership, true);
-            appState.wardMembers = ensureArrayField(appState.wardMembers, DEFAULT_STATE.wardMembers, true);
-            appState.employees = ensureArrayField(appState.employees, DEFAULT_STATE.employees, true);
-            appState.dignitaries = ensureArrayField(appState.dignitaries, DEFAULT_STATE.dignitaries, true);
+            appState.requests = ensureArrayField(appState.requests, []);
+            appState.requestArchiveLog = ensureArrayField(appState.requestArchiveLog, []);
+            appState.works = ensureArrayField(appState.works, DEFAULT_STATE.works);
+            appState.notices = ensureArrayField(appState.notices, DEFAULT_STATE.notices);
+            appState.leadership = ensureArrayField(appState.leadership, DEFAULT_STATE.leadership);
+            appState.wardMembers = ensureArrayField(appState.wardMembers, DEFAULT_STATE.wardMembers);
+            appState.employees = ensureArrayField(appState.employees, DEFAULT_STATE.employees);
+            if (!appState.employees.length) appState.employees = JSON.parse(JSON.stringify(DEFAULT_STATE.employees));
             appState.panchayatSamitiDepts = ensureArrayField(appState.panchayatSamitiDepts, DEFAULT_STATE.panchayatSamitiDepts);
             appState.villageOfficials = ensureArrayField(appState.villageOfficials, DEFAULT_STATE.villageOfficials);
             appState.villageCommittees = ensureArrayField(appState.villageCommittees, DEFAULT_STATE.villageCommittees);
@@ -3297,9 +3293,6 @@
         }
 
         function populateActualPortalContent() {
-            if (typeof normalizeAppStateArrays === 'function') {
-                normalizeAppStateArrays();
-            }
             document.getElementById('topPhone').textContent = appState.phone;
             document.getElementById('topEmail').textContent = appState.email;
             document.getElementById('headerGpName').textContent = appState.gpName;
@@ -5631,36 +5624,7 @@
                 <div class="row"><strong>दिनांक व वेळ:</strong> ${rec.date || '-'}</div>
                 <div style="margin-top:16px;padding-top:10px;border-top:1px solid #cbd5e1;font-size:13.5px;color:#475569;text-align:center;">अधिकृत वेबपोर्टल: https://gpnipani.online | Website Design by Anil Bhaurao Tormal</div>
                 <div class="no-print" style="text-align:center;margin-top:18px;"><button onclick="window.print()" style="padding:10px 22px;font-size:16px;background:#ea580c;color:#fff;border:none;border-radius:8px;cursor:pointer;">प्रिंट करा / Save as PDF</button></div>
-                </div><script>
-        (function ensurePortalButtonsInteractive() {
-            function bindFallbackClicks() {
-                document.querySelectorAll('[onclick]').forEach(el => {
-                    if (el.dataset.gpBound === '1') return;
-                    el.dataset.gpBound = '1';
-                    el.addEventListener('click', function(ev) {
-                        const code = this.getAttribute('onclick') || '';
-                        if (!code.trim()) return;
-                        try {
-                            const fn = new Function('event', code);
-                            const res = fn.call(this, ev);
-                            if (res === false) {
-                                ev.preventDefault();
-                            }
-                        } catch (err) {
-                            console.error('Button action error:', code, err);
-                        }
-                    });
-                });
-            }
-            if (document.readyState === 'loading') {
-                document.addEventListener('DOMContentLoaded', bindFallbackClicks);
-            } else {
-                bindFallbackClicks();
-            }
-            setTimeout(bindFallbackClicks, 800);
-        })();
-</script>
-</body></html>`);
+                </div></body></html>`);
             w.document.close();
             setTimeout(() => { try { w.focus(); w.print(); } catch (e) {} }, 350);
         }
@@ -8849,7 +8813,7 @@
         function syncAppointmentFeatureUI() {
             const enabled = isAppointmentFeatureEnabled();
             const offRadio = document.getElementById('inqModeOffice');
-            const offLbl = offRadio ? offRadio.closest('label') : null;
+            const offLbl = document.getElementById('inqModeOfficeLabel') || (offRadio ? offRadio.parentElement : null);
             const onlineRadio = document.getElementById('inqModeOnline');
             const box = document.getElementById('inqAppointmentFields');
             if (!enabled) {
@@ -8858,7 +8822,7 @@
                 if (offLbl) offLbl.style.display = 'none';
                 if (box) box.style.display = 'none';
             } else {
-                if (offLbl) offLbl.style.display = 'flex';
+                if (offLbl) offLbl.style.display = 'inline-flex';
             }
             const statusLbl = document.getElementById('adminApptStatusLabel');
             const btn = document.getElementById('btnToggleApptFeature');
