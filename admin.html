@@ -4631,7 +4631,9 @@
                     }
                     appState.accounts.developer = { masterEmail: 'aniltormal2@gmail.com' };
                     logPortalActivity(`बॅकअप फाईलवरून डेटा रिस्टोअर केला (${file.name}).`);
-                    normalizeAppStateArrays(); safeLocalStorageSet('gp_portal_v6', JSON.stringify(appState));
+                    if (appState.accounts && appState.accounts.staffList) appState.accounts.staffList = normalizeStaffListArray(appState.accounts.staffList);
+                    normalizeAppStateArrays();
+                    reconcileActiveSessionRoleFromAccounts(); safeLocalStorageSet('gp_portal_v6', JSON.stringify(appState));
                     syncToFirebaseIfConfigured();
                     populateAdminForms();
                     renderPublicPortalWithShimmer();
@@ -6377,7 +6379,87 @@
             document.getElementById('taxComingSoonModal').classList.add('active');
         }
 
-                async function signInCitizenWithGoogle() {
+                function normalizeStaffListArray(raw) {
+            if (Array.isArray(raw)) return raw.filter(Boolean);
+            if (raw && typeof raw === 'object') return Object.values(raw).filter(Boolean);
+            return [];
+        }
+
+        function normalizeAuthEmail(val) {
+            return String(val || '').replace(/[\s\u200B-\u200D\uFEFF]/g, '').toLowerCase();
+        }
+
+        async function fetchLatestAccountsFromFirebase(idToken) {
+            const dbUrl = ((appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl) || '').trim().replace(/\/$/, '');
+            if (!dbUrl) return;
+            const urls = [];
+            if (idToken) urls.push(`${dbUrl}/grampanchayatPortal/accounts.json?auth=${encodeURIComponent(idToken)}`);
+            urls.push(`${dbUrl}/grampanchayatPortal/accounts.json`);
+            for (const url of urls) {
+                try {
+                    const res = await fetch(url, { cache: 'no-store' });
+                    if (!res.ok) continue;
+                    const remoteAcc = await res.json();
+                    if (remoteAcc && typeof remoteAcc === 'object') {
+                        if (!appState.accounts) appState.accounts = {};
+                        if (remoteAcc.gramsevak) appState.accounts.gramsevak = remoteAcc.gramsevak;
+                        if (remoteAcc.staffList !== undefined) appState.accounts.staffList = normalizeStaffListArray(remoteAcc.staffList);
+                        if (remoteAcc.citizens !== undefined) appState.accounts.citizens = normalizeStaffListArray(remoteAcc.citizens);
+                        if (remoteAcc.citizenConfig) appState.accounts.citizenConfig = remoteAcc.citizenConfig;
+                        if (remoteAcc.developer && remoteAcc.developer.masterEmail) {
+                            appState.accounts.developer = Object.assign({}, appState.accounts.developer || {}, remoteAcc.developer);
+                        }
+                        safeLocalStorageSet('gp_portal_v6', JSON.stringify(appState));
+                        return;
+                    }
+                } catch (e) {}
+            }
+        }
+
+        function resolveRoleForEmail(rawEmail) {
+            const gEmail = normalizeAuthEmail(rawEmail);
+            if (!gEmail) return { role: 'citizen', active: true };
+            const masterEmail = normalizeAuthEmail((appState.accounts && appState.accounts.developer && appState.accounts.developer.masterEmail) || 'aniltormal2@gmail.com');
+            if (masterEmail && gEmail === masterEmail) {
+                return { role: 'developer', active: true };
+            }
+            const gsObj = (appState.accounts && appState.accounts.gramsevak) || {};
+            const gsUser = normalizeAuthEmail(gsObj.user || gsObj.email || '');
+            if (gsUser && gEmail === gsUser) {
+                return { role: 'gramsevak', active: gsObj.active !== false };
+            }
+            const staffList = normalizeStaffListArray(appState.accounts && appState.accounts.staffList);
+            const matchedStaff = staffList.find(s =>
+                s && (normalizeAuthEmail(s.email) === gEmail || normalizeAuthEmail(s.user) === gEmail)
+            );
+            if (matchedStaff) {
+                return { role: 'operator', active: matchedStaff.active !== false, staff: matchedStaff };
+            }
+            return { role: 'citizen', active: true };
+        }
+
+        function reconcileActiveSessionRoleFromAccounts() {
+            try {
+                if (currentRole !== 'citizen' || !currentCitizen || !currentCitizen.email) return;
+                const resolved = resolveRoleForEmail(currentCitizen.email);
+                if ((resolved.role === 'developer' || resolved.role === 'gramsevak' || resolved.role === 'operator') && resolved.active) {
+                    currentRole = resolved.role;
+                    const emailVal = currentCitizen.email;
+                    currentCitizen = null;
+                    const raw = localStorage.getItem('gp_saved_session_v1');
+                    if (raw) {
+                        const sess = JSON.parse(raw);
+                        sess.role = resolved.role;
+                        sess.user = emailVal;
+                        delete sess.citizen;
+                        localStorage.setItem('gp_saved_session_v1', JSON.stringify(sess));
+                    }
+                    updateNavLoginButton();
+                }
+            } catch (e) {}
+        }
+
+        async function signInCitizenWithGoogle() {
             const cfg = appState.cloudConfig || {};
             if (!cfg.firebaseApiKey || !cfg.firebaseProjectId || typeof firebase === 'undefined') {
                 showToast('कृपया इंटरनेट कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.');
@@ -6397,21 +6479,19 @@
                 const gUser = result.user;
                 if (!gUser) return;
 
-                const gEmail = (gUser.email || '').toLowerCase();
-                const masterEmail = ((appState.accounts && appState.accounts.developer && appState.accounts.developer.masterEmail) || 'aniltormal2@gmail.com').toLowerCase();
-                const gsUser = ((appState.accounts && appState.accounts.gramsevak && appState.accounts.gramsevak.user) || '').toLowerCase();
-                const staffList = (appState.accounts && appState.accounts.staffList) || [];
-                const matchedStaff = staffList.find(s =>
-                    (s.email && String(s.email).toLowerCase() === gEmail) ||
-                    (s.user && String(s.user).toLowerCase() === gEmail)
-                );
-
                 let idToken = '';
                 try { idToken = await gUser.getIdToken(); } catch (e) {}
                 if (idToken) firebaseMasterIdToken = idToken;
 
-                if (gEmail && gEmail === masterEmail) {
+                // Always fetch latest accounts/staffList from Firebase before deciding role
+                await fetchLatestAccountsFromFirebase(idToken);
+
+                const gEmail = normalizeAuthEmail(gUser.email || '');
+                const resolved = resolveRoleForEmail(gEmail);
+
+                if (resolved.role === 'developer') {
                     currentRole = 'developer';
+                    currentCitizen = null;
                     savePersistentLoginSession('developer', { user: gUser.email, token: idToken });
                     updateNavLoginButton();
                     closeModals();
@@ -6420,12 +6500,13 @@
                     return;
                 }
 
-                if (gEmail && gsUser && gEmail === gsUser) {
-                    if (appState.accounts.gramsevak && appState.accounts.gramsevak.active === false) {
+                if (resolved.role === 'gramsevak') {
+                    if (!resolved.active) {
                         showToast('हे ग्रामसेवक खाते सध्या बंद केले आहे.');
                         return;
                     }
                     currentRole = 'gramsevak';
+                    currentCitizen = null;
                     savePersistentLoginSession('gramsevak', { user: gUser.email, token: idToken });
                     updateNavLoginButton();
                     closeModals();
@@ -6434,23 +6515,24 @@
                     return;
                 }
 
-                if (matchedStaff) {
-                    if (matchedStaff.active === false) {
+                if (resolved.role === 'operator') {
+                    if (!resolved.active) {
                         showToast('तुमचे कर्मचारी खाते सध्या बंद केले आहे.');
                         return;
                     }
                     currentRole = 'operator';
+                    currentCitizen = null;
                     savePersistentLoginSession('operator', { user: gUser.email, token: idToken });
                     updateNavLoginButton();
                     closeModals();
                     enterAdminDashboard();
-                    showToast('Google खात्याद्वारे कर्मचारी लॉगिन यशस्वी!');
+                    showToast('Google खात्याद्वारे संगणक परिचालक / कर्मचारी लॉगिन यशस्वी!');
                     return;
                 }
 
                 if (!appState.accounts) appState.accounts = {};
                 if (!appState.accounts.citizens) appState.accounts.citizens = [];
-                let foundCit = appState.accounts.citizens.find(c => c.email && c.email.toLowerCase() === gEmail);
+                let foundCit = normalizeStaffListArray(appState.accounts.citizens).find(c => c.email && normalizeAuthEmail(c.email) === gEmail);
                 if (!foundCit) {
                     foundCit = {
                         name: gUser.displayName || 'नागरिक (Google)',
@@ -8606,6 +8688,7 @@
                 if (sess.role === 'citizen' && sess.citizen) {
                     currentRole = 'citizen';
                     currentCitizen = sess.citizen;
+                    reconcileActiveSessionRoleFromAccounts();
                     updateNavLoginButton();
                     return true;
                 }
@@ -9664,17 +9747,31 @@
 
                 function addStaffAccount() {
             const name = document.getElementById('newStaffName').value.trim();
-            const user = document.getElementById('newStaffUser').value.trim();
+            const rawUser = document.getElementById('newStaffUser').value.replace(/[\s\u200B-\u200D\uFEFF]/g, '');
+            const user = rawUser.includes('@') ? rawUser.toLowerCase() : rawUser;
             if (!user) {
                 showToast('कृपया कर्मचाऱ्याचा युजर आयडी किंवा ईमेल भरा.');
                 return;
             }
-            if (!appState.accounts.staffList) appState.accounts.staffList = [];
-            appState.accounts.staffList.push({
-                name: name || 'ग्रामपंचायत कर्मचारी',
-                user,
-                active: true
-            });
+            if (!appState.accounts) appState.accounts = {};
+            appState.accounts.staffList = normalizeStaffListArray(appState.accounts.staffList);
+            const normNew = normalizeAuthEmail(user);
+            const existing = appState.accounts.staffList.find(s =>
+                s && (normalizeAuthEmail(s.user) === normNew || normalizeAuthEmail(s.email) === normNew)
+            );
+            if (existing) {
+                existing.name = name || existing.name || 'ग्रामपंचायत कर्मचारी';
+                existing.user = user;
+                if (user.includes('@')) existing.email = user;
+                existing.active = true;
+            } else {
+                appState.accounts.staffList.push({
+                    name: name || 'ग्रामपंचायत कर्मचारी',
+                    user,
+                    email: user.includes('@') ? user : '',
+                    active: true
+                });
+            }
             document.getElementById('newStaffName').value = '';
             document.getElementById('newStaffUser').value = '';
             saveStateToStorage();
@@ -9912,7 +10009,7 @@
             // 3. Master Developer Exclusive Controls (Stats, Governance Mode, Leadership/Members, Design, Gramsevak & Master Accounts)
             if (currentRole === 'developer') {
                 if (document.getElementById('mstGsUser')) {
-                    appState.accounts.gramsevak.user = document.getElementById('mstGsUser').value.trim() || 'gramsevak';
+                    const _gsVal = document.getElementById('mstGsUser').value.replace(/[\s\u200B-\u200D\uFEFF]/g, ''); appState.accounts.gramsevak.user = (_gsVal.includes('@') ? _gsVal.toLowerCase() : _gsVal) || 'gramsevak';
                     }
                 if (customDropdownValues['ddGovernanceMode']) {
                     appState.governanceMode = customDropdownValues['ddGovernanceMode'];
