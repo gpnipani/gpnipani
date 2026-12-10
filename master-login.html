@@ -4588,21 +4588,25 @@
         }
 
 
-        function ensureArrayField(val, fallbackArr) {
-            if (Array.isArray(val)) return val;
-            if (val && typeof val === 'object') return Object.values(val);
-            return Array.isArray(fallbackArr) ? JSON.parse(JSON.stringify(fallbackArr)) : [];
+        function ensureArrayField(val, fallbackArr, requireNonEmpty) {
+            let arr = [];
+            if (Array.isArray(val)) arr = val;
+            else if (val && typeof val === 'object') arr = Object.values(val);
+            if (requireNonEmpty && (!Array.isArray(arr) || arr.length === 0)) {
+                return Array.isArray(fallbackArr) ? JSON.parse(JSON.stringify(fallbackArr)) : [];
+            }
+            return Array.isArray(arr) ? arr : (Array.isArray(fallbackArr) ? JSON.parse(JSON.stringify(fallbackArr)) : []);
         }
 
         function normalizeAppStateArrays() {
-            appState.requests = ensureArrayField(appState.requests, []);
-            appState.requestArchiveLog = ensureArrayField(appState.requestArchiveLog, []);
-            appState.works = ensureArrayField(appState.works, DEFAULT_STATE.works);
-            appState.notices = ensureArrayField(appState.notices, DEFAULT_STATE.notices);
-            appState.leadership = ensureArrayField(appState.leadership, DEFAULT_STATE.leadership);
-            appState.wardMembers = ensureArrayField(appState.wardMembers, DEFAULT_STATE.wardMembers);
-            appState.employees = ensureArrayField(appState.employees, DEFAULT_STATE.employees);
-            if (!appState.employees.length) appState.employees = JSON.parse(JSON.stringify(DEFAULT_STATE.employees));
+            appState.requests = ensureArrayField(appState.requests, [], false);
+            appState.requestArchiveLog = ensureArrayField(appState.requestArchiveLog, [], false);
+            appState.works = ensureArrayField(appState.works, DEFAULT_STATE.works, true);
+            appState.notices = ensureArrayField(appState.notices, DEFAULT_STATE.notices, true);
+            appState.leadership = ensureArrayField(appState.leadership, DEFAULT_STATE.leadership, true);
+            appState.wardMembers = ensureArrayField(appState.wardMembers, DEFAULT_STATE.wardMembers, true);
+            appState.employees = ensureArrayField(appState.employees, DEFAULT_STATE.employees, true);
+            appState.dignitaries = ensureArrayField(appState.dignitaries, DEFAULT_STATE.dignitaries, true);
             appState.panchayatSamitiDepts = ensureArrayField(appState.panchayatSamitiDepts, DEFAULT_STATE.panchayatSamitiDepts);
             appState.villageOfficials = ensureArrayField(appState.villageOfficials, DEFAULT_STATE.villageOfficials);
             appState.villageCommittees = ensureArrayField(appState.villageCommittees, DEFAULT_STATE.villageCommittees);
@@ -4860,6 +4864,9 @@
         }
 
         function populateActualPortalContent() {
+            if (typeof normalizeAppStateArrays === 'function') {
+                normalizeAppStateArrays();
+            }
             document.getElementById('topPhone').textContent = appState.phone;
             document.getElementById('topEmail').textContent = appState.email;
             document.getElementById('headerGpName').textContent = appState.gpName;
