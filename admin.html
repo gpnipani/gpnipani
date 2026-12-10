@@ -3741,11 +3741,11 @@
     <div class="modal-backdrop" id="loginModal">
         <div class="modal-box" style="max-width:440px; border-top:6px solid var(--primary); border-radius:18px; padding:22px 20px; box-shadow:0 24px 55px rgba(15,23,42,0.28);">
             <div style="text-align:center; margin-bottom:16px;">
-                <div style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg,#fff7ed,#ffedd5); border:1.5px solid #fdba74; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; box-shadow:0 6px 16px rgba(234,88,12,0.12);">
+                <div style="width:54px; height:54px; border-radius:16px; background:linear-gradient(135deg,#fff7ed,#ffedd5); border:1.5px solid #fdba74; display:flex; align-items:center; justify-content:center; margin:0 auto 10px;">
                     <svg viewBox="0 0 24 24" style="width:28px;height:28px;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
                 </div>
                 <h3 style="font-size: 23px; color: var(--secondary); margin:0 0 4px;">लॉगिन व साईन अप</h3>
-                <p style="color: var(--text-muted); font-size: 14.5px; margin:0;">तुमच्या Google खात्याद्वारे लॉगिन करा किंवा नवीन खाते आपोआप तयार होईल.</p>
+                <p style="color: var(--text-muted); font-size: 14.5px; margin:0;">Google खात्याद्वारे लॉगिन करा किंवा नवीन खाते तयार करा.</p>
             </div>
 
             <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; background:var(--bg-subtle); padding:10px 13px; border-radius:12px; border:1px solid var(--border-color);">
@@ -3755,7 +3755,7 @@
                 </label>
             </div>
 
-            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; gap:10px; padding:12px 18px; font-size:16.5px; border-radius:12px; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1; box-shadow:0 6px 18px rgba(15,23,42,0.08);" onclick="signInCitizenWithGoogle()">
+            <button type="button" class="btn btn-primary" style="width:100%; justify-content:center; gap:10px; padding:12px 18px; font-size:16.5px; border-radius:12px; background:#ffffff; color:#0f172a; border:1.5px solid #cbd5e1;" onclick="signInCitizenWithGoogle()">
                 <svg viewBox="0 0 24 24" style="width:20px;height:20px;flex-shrink:0;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 20.4 7.4 23 12 23z"/></svg>
                 <span>Google द्वारे लॉगिन / साईन अप करा</span>
             </button>
@@ -10773,28 +10773,23 @@
             if (document.body) {
                 document.body.style.fontSize = clamped === 1 ? '' : (Math.round(18 * clamped) + 'px');
             }
-            let styleEl = document.getElementById('gpDynamicFontScaleStyle');
+            let styleEl = document.getElementById('gpPortalFontScaleCss');
             if (!styleEl) {
                 styleEl = document.createElement('style');
-                styleEl.id = 'gpDynamicFontScaleStyle';
+                styleEl.id = 'gpPortalFontScaleCss';
                 document.head.appendChild(styleEl);
             }
             if (clamped === 1) {
                 styleEl.textContent = '';
             } else {
-                const baseFz = Math.round(18 * clamped);
-                const hFz = Math.round(24 * clamped);
-                const smFz = Math.round(15 * clamped);
+                const bodyPx = Math.round(18 * clamped);
+                const cardPx = Math.round(16 * clamped);
                 styleEl.textContent = `
-                    #publicPortalView p, #publicPortalView li, #publicPortalView a, #publicPortalView span, #publicPortalView label, #publicPortalView button {
-                        font-size: ${baseFz}px;
+                    #publicPortalView, #publicPortalView p, #publicPortalView li, #publicPortalView a, #publicPortalView label, .modal-box p, .modal-box label, footer p, footer a, footer li {
+                        font-size: ${bodyPx}px;
                     }
-                    #publicPortalView h1, #publicPortalView h2, #publicPortalView h3, .modal-box h3 {
-                        font-size: ${hFz}px;
-                    }
-                    .modal-box p, .modal-box span, .modal-box label, .modal-box button,
-                    footer p, footer a, footer span, footer li {
-                        font-size: ${smFz}px;
+                    #publicPortalView .card-item p, #publicPortalView .notice-row p {
+                        font-size: ${cardPx}px;
                     }
                     .font-size-controls, .font-size-controls button {
                         font-size: 13px !important;
@@ -10853,10 +10848,8 @@ function toMarathiDigitsV26(n) {
                 el.textContent = toMarathiDigitsV26(localCount);
             }
 
-            let sessionCounted = false;
-            try {
-                sessionCounted = sessionStorage.getItem('gp_visitor_counted_session_v1') === '1';
-            } catch (e) {}
+            let sessionDone = false;
+            try { sessionDone = sessionStorage.getItem('gp_visitor_done_v1') === '1'; } catch (e) {}
 
             if (dbUrl) {
                 try {
@@ -10876,10 +10869,10 @@ function toMarathiDigitsV26(n) {
                             serverCount = Math.floor(raw.count);
                         }
 
-                        if (sessionCounted) {
-                            const showVal = serverCount > 0 ? serverCount : (localCount > 0 ? localCount : 1);
-                            try { localStorage.setItem('gp_last_visitor_count_v1', String(showVal)); } catch (e) {}
-                            el.textContent = toMarathiDigitsV26(showVal);
+                        if (sessionDone) {
+                            const finalShow = serverCount > 0 ? serverCount : (localCount > 0 ? localCount : 1);
+                            try { localStorage.setItem('gp_last_visitor_count_v1', String(finalShow)); } catch (e) {}
+                            el.textContent = toMarathiDigitsV26(finalShow);
                             return;
                         }
 
@@ -10893,7 +10886,7 @@ function toMarathiDigitsV26(n) {
                         });
                         if (putRes.ok) {
                             try {
-                                sessionStorage.setItem('gp_visitor_counted_session_v1', '1');
+                                sessionStorage.setItem('gp_visitor_done_v1', '1');
                                 localStorage.setItem('gp_last_visitor_count_v1', String(nextVal));
                             } catch (e) {}
                             el.textContent = toMarathiDigitsV26(nextVal);
@@ -10905,15 +10898,15 @@ function toMarathiDigitsV26(n) {
                             break;
                         }
                     }
-                    const fallbackServer = localCount > 0 ? localCount : 1;
-                    el.textContent = toMarathiDigitsV26(fallbackServer);
+                    const fallbackVal = localCount > 0 ? localCount : 1;
+                    el.textContent = toMarathiDigitsV26(fallbackVal);
                     return;
                 } catch (e) {}
             }
 
-            const offlineVal = sessionCounted ? (localCount > 0 ? localCount : 1) : ((localCount > 0 ? localCount : 0) + 1);
+            const offlineVal = sessionDone ? (localCount > 0 ? localCount : 1) : ((localCount > 0 ? localCount : 0) + 1);
             try {
-                sessionStorage.setItem('gp_visitor_counted_session_v1', '1');
+                sessionStorage.setItem('gp_visitor_done_v1', '1');
                 localStorage.setItem('gp_last_visitor_count_v1', String(offlineVal));
             } catch (e) {}
             el.textContent = toMarathiDigitsV26(offlineVal);
