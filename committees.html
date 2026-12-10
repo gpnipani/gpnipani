@@ -344,6 +344,12 @@
             .font-size-btn { font-size: 12.5px !important; padding: 1px 5px !important; }
         }
 
+
+        .toast.toast-warn {
+            background: linear-gradient(135deg, #991b1b 0%, #dc2626 100%) !important;
+            border-color: #fecaca !important;
+            box-shadow: 0 22px 48px rgba(153, 27, 27, 0.42) !important;
+        }
     </style>
     <meta name="theme-color" content="#ea580c">
     <link rel="manifest" href="manifest.json">
@@ -700,11 +706,16 @@
             localStorage.setItem('gp_theme_v5', next);
             applySavedTheme();
         }
+        let _subToastTimer = null;
         function showToast(msg) {
             const el = document.getElementById('toastMsg');
+            if (!el) return;
+            const isWarn = /कृपया|चुकीच|आवश्यक|उपलब्ध नाही|आढळल|थांबा|त्रुट|मर्यादा|अवैध|बंद|अनिवार्य/.test(String(msg || ''));
+            el.classList.toggle('toast-warn', isWarn);
             el.textContent = msg;
             el.style.display = 'block';
-            setTimeout(() => { el.style.display = 'none'; }, 4500);
+            if (_subToastTimer) clearTimeout(_subToastTimer);
+            _subToastTimer = setTimeout(() => { el.style.display = 'none'; }, 4500);
         }
         function openDedicatedInquiryModal(val) {
             if (typeof checkSubpageInquiryPaused === 'function' && checkSubpageInquiryPaused()) return;
@@ -1353,56 +1364,94 @@
                 || (typeof FB_DB_URL !== 'undefined' ? FB_DB_URL : '')
                 || 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app').trim().replace(/\/$/, '');
 
-            let baseCount = 0;
+            let localCount = 0;
             try {
-                const savedLocal = Number(localStorage.getItem('gp_last_visitor_count_v1') || '0');
-                if (savedLocal > 0) {
-                    baseCount = savedLocal;
-                    el.textContent = toMarathiDigitsV26(savedLocal);
-                }
+                const v = Number(localStorage.getItem('gp_last_visitor_count_v1') || '0');
+                if (!isNaN(v) && v > 0) localCount = Math.floor(v);
             } catch (e) {}
+            if (localCount > 0) {
+                el.textContent = toMarathiDigitsV26(localCount);
+            }
 
-            // Increment once per 30-minute window per browser so reloads/page visits reflect real traffic cleanly
-            const nowTs = Date.now();
-            let lastIncTs = 0;
-            try { lastIncTs = Number(localStorage.getItem('gp_visitor_last_inc_ts_v1') || '0'); } catch (e) {}
-            const shouldIncrement = (!lastIncTs) || ((nowTs - lastIncTs) > (30 * 60 * 1000));
+            let sessionDone = false;
+            try { sessionDone = sessionStorage.getItem('gp_visitor_done_v1') === '1'; } catch (e) {}
 
-            let remoteCount = null;
             if (dbUrl) {
+                const countUrl = `${dbUrl}/grampanchayatPortalMeta/visitorCount.json`;
                 try {
-                    const metaUrl = `${dbUrl}/grampanchayatPortalMeta/visitorCount.json`;
-                    const res = await fetch(metaUrl, { cache: 'no-store' });
-                    if (res.ok) {
-                        const raw = await res.json();
+                    let serverCount = 0;
+                    const getRes = await fetch(countUrl, { cache: 'no-store' });
+                    if (getRes.ok) {
+                        const raw = await getRes.json();
                         if (typeof raw === 'number' && !isNaN(raw) && raw >= 0) {
-                            remoteCount = Math.floor(raw);
+                            serverCount = Math.floor(raw);
+                        } else if (raw && typeof raw.count === 'number' && !isNaN(raw.count) && raw.count >= 0) {
+                            serverCount = Math.floor(raw.count);
                         }
                     }
-                    const nextVal = Math.max(remoteCount || 0, baseCount) + (shouldIncrement ? 1 : 0);
-                    const finalVal = Math.max(1, nextVal);
-                    if (shouldIncrement) {
-                        try { localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs)); } catch (e) {}
-                        fetch(metaUrl, {
+
+                    if (sessionDone) {
+                        const showVal = serverCount > 0 ? serverCount : (localCount > 0 ? localCount : 1);
+                        try { localStorage.setItem('gp_last_visitor_count_v1', String(showVal)); } catch (e) {}
+                        el.textContent = toMarathiDigitsV26(showVal);
+                        return;
+                    }
+
+                    // Atomic server-side increment (no custom CORS headers)
+                    let finalVal = serverCount + 1;
+                    let savedOk = false;
+                    try {
+                        const incRes = await fetch(countUrl, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(finalVal)
-                        }).catch(() => {});
+                            body: JSON.stringify({ '.sv': { increment: 1 } })
+                        });
+                        if (incRes.ok) {
+                            const incData = await incRes.json();
+                            if (typeof incData === 'number' && !isNaN(incData) && incData > 0) {
+                                finalVal = Math.floor(incData);
+                                savedOk = true;
+                            }
+                        }
+                    } catch (e) {}
+
+                    if (!savedOk) {
+                        const putRes = await fetch(countUrl, {
+                            method: 'PUT',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(serverCount + 1)
+                        });
+                        if (putRes.ok) {
+                            const putData = await putRes.json();
+                            finalVal = (typeof putData === 'number' && !isNaN(putData) && putData > 0)
+                                ? Math.floor(putData)
+                                : (serverCount + 1);
+                            savedOk = true;
+                        }
                     }
-                    try { localStorage.setItem('gp_last_visitor_count_v1', String(finalVal)); } catch (e) {}
-                    el.textContent = toMarathiDigitsV26(finalVal);
+
+                    if (savedOk) {
+                        try {
+                            sessionStorage.setItem('gp_visitor_done_v1', '1');
+                            localStorage.setItem('gp_last_visitor_count_v1', String(finalVal));
+                        } catch (e) {}
+                        el.textContent = toMarathiDigitsV26(finalVal);
+                        return;
+                    }
+
+                    const fallbackServer = serverCount > 0 ? serverCount : (localCount > 0 ? localCount : 1);
+                    el.textContent = toMarathiDigitsV26(fallbackServer);
                     return;
                 } catch (e) {}
             }
 
-            const fallbackVal = Math.max(1, baseCount + (shouldIncrement ? 1 : 0));
-            if (shouldIncrement) {
-                try { localStorage.setItem('gp_visitor_last_inc_ts_v1', String(nowTs)); } catch (e) {}
-            }
-            try { localStorage.setItem('gp_last_visitor_count_v1', String(fallbackVal)); } catch (e) {}
-            el.textContent = toMarathiDigitsV26(fallbackVal);
+            const offlineVal = sessionDone ? (localCount > 0 ? localCount : 1) : ((localCount > 0 ? localCount : 0) + 1);
+            try {
+                sessionStorage.setItem('gp_visitor_done_v1', '1');
+                localStorage.setItem('gp_last_visitor_count_v1', String(offlineVal));
+            } catch (e) {}
+            el.textContent = toMarathiDigitsV26(offlineVal);
         }
-
         if (document.readyState === 'loading') {
             document.addEventListener('DOMContentLoaded', () => runPortalVisitorCounterV26());
         } else {
