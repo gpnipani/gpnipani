@@ -402,7 +402,7 @@
 
             <!-- Taxpayer Search (3-Way: Name Dropdown, Property No., or Mobile No.) -->
             <div class="info-card" style="border-left:5px solid var(--primary);">
-                <h3 style="font-size:21px; color:var(--secondary); margin-bottom:4px;">करदात्याची माहिती शोधा (नाव / घर क्रमांक / मोबाईल)</h3>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;"><h3 style="font-size:21px; color:var(--secondary); margin:0;">करदात्याची माहिती शोधा (नाव / घर क्रमांक / मोबाईल)</h3><button type="button" class="btn btn-secondary" style="padding:5px 12px; font-size:14px;" onclick="loadTaxSystemState(true)">↻ यादी रिफ्रेश करा</button></div>
                 <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">खालीलपैकी कोणत्याही एका पर्यायाने करदाता शोधा — अपलोड केलेल्या Excel मधील सर्व नागरिकांची नावे ड्रॉपडाऊनमध्ये उपलब्ध आहेत.</p>
 
                 <div class="form-group col-dd-wrap" id="colCitizenDropdownWrap" style="margin-bottom:14px;">
@@ -600,19 +600,59 @@
             });
         }
 
-        async function loadTaxSystemState() {
+        async function resolveCollectorAuthToken() {
             try {
-                const res = await fetch(TAX_NODE_URL + '.json', { cache: 'no-store' });
-                if (res.ok) {
+                if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && firebase.auth && firebase.auth().currentUser) {
+                    const fresh = await firebase.auth().currentUser.getIdToken();
+                    if (fresh) { collectorToken = fresh; return fresh; }
+                }
+            } catch (e) {}
+            if (collectorToken) return collectorToken;
+            try {
+                const cRaw = localStorage.getItem('gp_tax_collector_sess_v1');
+                if (cRaw) { const cs = JSON.parse(cRaw); if (cs && cs.token) return cs.token; }
+                const mRaw = localStorage.getItem('gp_saved_session_v1');
+                if (mRaw) { const ms = JSON.parse(mRaw); if (ms && ms.token) return ms.token; }
+            } catch (e) {}
+            return '';
+        }
+
+        async function loadTaxSystemState(showToastMsg) {
+            // 1. Immediate local fallback so cached records appear instantly
+            try {
+                const local = localStorage.getItem('gp_tax_system_v50');
+                if (local) {
+                    const p = JSON.parse(local);
+                    if (p && typeof p === 'object') {
+                        if (p.config) taxSystemState.config = Object.assign(taxSystemState.config, p.config);
+                        if (p.records) taxSystemState.records = Array.isArray(p.records) ? p.records.filter(Boolean) : Object.values(p.records).filter(Boolean);
+                        if (p.payments) taxSystemState.payments = Array.isArray(p.payments) ? p.payments.filter(Boolean) : Object.values(p.payments).filter(Boolean);
+                        if (p.collectors) taxSystemState.collectors = Array.isArray(p.collectors) ? p.collectors.filter(Boolean) : Object.values(p.collectors).filter(Boolean);
+                    }
+                }
+            } catch (e) {}
+
+            // 2. Live Firebase fetch (tries authenticated token first, then public URL)
+            const tok = await resolveCollectorAuthToken();
+            const urls = tok ? [TAX_NODE_URL + '.json?auth=' + encodeURIComponent(tok), TAX_NODE_URL + '.json'] : [TAX_NODE_URL + '.json'];
+            for (const u of urls) {
+                try {
+                    const res = await fetch(u, { cache: 'no-store' });
+                    if (!res.ok) continue;
                     const remote = await res.json();
                     if (remote && typeof remote === 'object') {
                         if (remote.config) taxSystemState.config = Object.assign(taxSystemState.config, remote.config);
                         if (remote.records) taxSystemState.records = Array.isArray(remote.records) ? remote.records.filter(Boolean) : Object.values(remote.records).filter(Boolean);
                         if (remote.payments) taxSystemState.payments = Array.isArray(remote.payments) ? remote.payments.filter(Boolean) : Object.values(remote.payments).filter(Boolean);
                         if (remote.collectors) taxSystemState.collectors = Array.isArray(remote.collectors) ? remote.collectors.filter(Boolean) : Object.values(remote.collectors).filter(Boolean);
+                        try { localStorage.setItem('gp_tax_system_v50', JSON.stringify(taxSystemState)); } catch (e) {}
+                        break;
                     }
-                }
-            } catch (e) {}
+                } catch (e) {}
+            }
+            updateCollectorExcelCountBadge();
+            if (activeCollector) renderCollectorSummaryAndHistory();
+            if (showToastMsg) showToast(`एकूण ${toMarathiDigits((taxSystemState.records || []).length)} करदाता नोंदी लोड झाल्या!`, false);
         }
 
         async function saveTaxSystemState() {
@@ -1283,6 +1323,14 @@
 
         document.addEventListener('DOMContentLoaded', async () => {
             applySavedTheme();
+            try {
+                const cRaw0 = localStorage.getItem('gp_tax_collector_sess_v1');
+                if (cRaw0) { const cs0 = JSON.parse(cRaw0); if (cs0 && cs0.token) collectorToken = cs0.token; }
+                if (!collectorToken) {
+                    const mRaw0 = localStorage.getItem('gp_saved_session_v1');
+                    if (mRaw0) { const ms0 = JSON.parse(mRaw0); if (ms0 && ms0.token) collectorToken = ms0.token; }
+                }
+            } catch (e) {}
             await loadTaxSystemState();
             // Auto-restore collector or master session if already logged in
             try {

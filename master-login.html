@@ -1871,6 +1871,10 @@
             justify-content: center;
         }
 
+    
+        /* Align all homepage service card action buttons on the exact same horizontal line */
+        #sec-services .card-item { display: flex; flex-direction: column; align-items: center; height: 100%; }
+        #sec-services .card-item > .btn, #sec-services .card-item > a.btn { margin-top: auto; }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -2762,8 +2766,8 @@
 
             <!-- Tab: Form Pause / Temporary Disable Controls -->
             <div class="admin-tab-pane" id="tab-form-controls">
-                <div class="info-card" style="border-left: 5px solid #dc2626;">
-                    <h3 style="color:#b91c1c;">दाखला अर्ज, तक्रार अर्ज व चौकशी फॉर्म तात्पुरते बंद / चालू नियंत्रण</h3>
+                <div class="info-card" style="border-left: 5px solid var(--primary);">
+                    <h3 style="color:var(--primary);">दाखला अर्ज, तक्रार अर्ज व चौकशी फॉर्म तात्पुरते बंद / चालू नियंत्रण</h3>
                     <p style="font-size:16px; color:var(--text-muted); margin-bottom:16px;">कोणतीही ऑनलाइन फॉर्म सेवा तात्पुरती बंद (OFF) केल्यास, नागरिकांनी त्या बटनावर क्लिक करताच खाली लिहिलेले कारण पॉप-अप (Pop-up) मध्ये दिसेल.</p>
 
                     <div style="display:flex; flex-direction:column; gap:16px;">
@@ -2819,13 +2823,14 @@
                             <p style="font-size:15px; color:var(--text-muted); margin:0;">ही सुविधा बंद (OFF) केल्यास चौकशी फॉर्म सबमिट होईल व पोचपावती मिळेल, पण संबंधित अधिकाऱ्याला WhatsApp वर फॉरवर्ड करण्याचे बटण तात्पुरते लपवले जाईल.</p>
                         </div>
                                             <div style="background:var(--bg-subtle); padding:15px; border-radius:12px; border:1.5px solid var(--border-color);">
-                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-                                <div>
-                                    <strong style="font-size:19px; color:var(--secondary);">५. कार्यालय व आपले सरकार केंद्र अपॉइंटमेंट सुविधा</strong>
-                                    <div style="font-size:15px; color:var(--text-muted); margin-top:2px;">सद्यस्थिती: <span id="adminApptStatusLabel" style="color:var(--primary); font-weight:700;">चालू</span></div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:6px;">
+                                <strong style="font-size:19px; color:var(--secondary);">५. कार्यालय व आपले सरकार केंद्र अपॉइंटमेंट सुविधा</strong>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <span id="adminApptStatusLabel" style="font-size:16px; color:#15803d;">सुरू (ON)</span>
+                                    <button type="button" class="inweb-switch on" id="swApptFeature" onclick="toggleAppointmentFeatureEnabled()"><span class="inweb-switch-knob"></span></button>
                                 </div>
-                                <button type="button" class="btn btn-secondary" id="btnToggleApptFeature" style="padding:7px 16px; font-size:15px;" onclick="toggleAppointmentFeatureEnabled()">अपॉइंटमेंट सुविधा बंद करा</button>
                             </div>
+                            <p style="font-size:14.5px; color:var(--text-muted); margin:0;">ही सुविधा बंद (OFF) केल्यास मुख्य पृष्ठ व उप-पानांवरील अपॉइंटमेंट घेण्याचा पर्याय तात्पुरता लपवला जाईल.</p>
                         </div>
                     </div>
 
@@ -3033,7 +3038,7 @@
 
             <!-- Tab: Backup & Activity Log -->
             <div class="admin-tab-pane" id="tab-backup">
-                <div class="info-card" style="border-left: 5px solid #0f766e;">
+                <div class="info-card" style="border-left: 5px solid var(--secondary);">
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
                         <div>
                             <h3 style="color:#0f766e; margin-bottom:3px;">पोर्टल डेटा बॅकअप, रिस्टोअर व हालचाल नोंद (Backup & Activity Log)</h3>
@@ -3051,6 +3056,24 @@
                         <div style="font-size:16.5px; color:var(--secondary); margin-bottom:8px;"><strong>अलीकडील प्रशासकीय हालचालींची नोंद</strong></div>
                         <div id="adminActivityLogBox" style="max-height:280px; overflow-y:auto; background:var(--bg-subtle); border:1px solid var(--border-color); border-radius:10px; padding:10px 12px; font-size:15px;"></div>
                     </div>
+                    <!-- Master Admin Only: Go-Live Test Data Reset -->
+                    <div id="masterGoLiveResetBox" style="margin-top:18px; padding:16px; border-radius:12px; border:1.5px solid var(--primary); background:var(--bg-subtle);">
+                        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                            <h4 style="color:var(--primary); font-size:19px; margin:0;">टेस्ट डेटा स्वच्छ करा (Go-Live Reset — फक्त मास्टर ॲडमिन)</h4>
+                            <span class="mtax-badge mtax-badge-pending">गावाची मूळ माहिती सुरक्षित राहील</span>
+                        </div>
+                        <p style="font-size:14.5px; color:var(--text-muted); margin-bottom:10px;">पोर्टल नागरिकांसाठी नव्याने सुरू करण्यापूर्वी फक्त निवडलेला टेस्टिंग डेटा स्वच्छ करा. तुमची गावाची माहिती, पदाधिकारी, योजना, नोटीस व डिझाइनला धक्का लागणार नाही.</p>
+                        <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:12px; font-size:15.5px;">
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkResetRequests"> <span>टेस्ट अर्ज, तक्रारी, अपॉइंटमेंट व चौकशी नोंदी स्वच्छ करा (<code>requests</code>)</span></label>
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkResetCitizens"> <span>टेस्ट नोंदणीकृत नागरिक खाती स्वच्छ करा (<code>accounts/citizens</code>)</span></label>
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkResetTaxData"> <span>टेस्ट कर भरणा पेमेंट्स व आर्काइव्ह स्वच्छ करा (पावती क्र. पुन्हा सुरुवातीपासून)</span></label>
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="chkResetVisitors"> <span>एकूण भेटी (Visitors Counter) शून्यावरून (०) सुरू करा</span></label>
+                        </div>
+                        <div style="display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary" onclick="executeMasterGoLiveReset()">🧹 निवडलेला टेस्ट डेटा स्वच्छ करा (Go-Live Reset)</button>
+                        </div>
+                    </div>
+
                 </div>
             </div>
 
@@ -3200,7 +3223,7 @@
             </div>
             <!-- Tab: Tax & UPI QR (Multi-Bank Accounts v17) -->
             <div class="admin-tab-pane" id="tab-tax">
-                <div class="info-card" style="border-left: 5px solid #16a34a;">
+                <div class="info-card" style="border-left: 5px solid var(--primary);">
                                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 14px; background:var(--bg-subtle); border:1.5px solid var(--border-color); border-radius:12px; margin-bottom:14px;">
                         <div>
                             <div style="font-size:17px; font-weight:700; color:var(--secondary);">मुख्य पृष्ठावरील 'कर भरा' बटण सेवा (चालू / बंद)</div>
@@ -3208,11 +3231,11 @@
                         </div>
                         <button type="button" class="inweb-switch" id="swTaxHomeEnabled" onclick="toggleTaxPortalHomeBtn()"><span class="inweb-switch-knob"></span></button>
                     </div>
-                    <div id="embeddedMasterTaxPanel" style="margin-bottom:20px; border:1.5px solid #16a34a; border-radius:14px; padding:16px; background:var(--bg-card);">
+                    <div id="embeddedMasterTaxPanel" style="margin-bottom:20px; border:1.5px solid var(--primary); border-radius:14px; padding:16px; background:var(--bg-card);">
                         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
                             <div>
                                 <span class="mtax-badge mtax-badge-paid">फक्त मास्टर ॲडमिन अधिकार (Master Admin Only)</span>
-                                <h3 style="color:#15803d; margin-top:4px; font-size:22px;">नमुना क्र. ९ (Excel) व नमुना क्र. १० (पावती) कर व्यवस्थापन पॅनल</h3>
+                                <h3 style="color:var(--secondary); margin-top:4px; font-size:22px;">नमुना क्र. ९ (Excel) व नमुना क्र. १० (पावती) कर व्यवस्थापन पॅनल</h3>
                             </div>
                             <div style="display:flex; gap:8px; flex-wrap:wrap;">
                                 <a href="tax-collector.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:linear-gradient(135deg,#0f766e,#115e59); text-decoration:none; padding:7px 14px; font-size:15px;">वसुली कर्मचारी पोर्टल ↗</a>
@@ -3264,6 +3287,13 @@
 
                         <!-- Sub-Tab 2: Demo Excel & Safe Upload with Confirmation Popup -->
                         <div id="mtab-excel" class="mtax-pane" style="display:none;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; padding:12px 14px; background:var(--bg-subtle); border:1.5px solid var(--primary); border-radius:12px; margin-bottom:14px;">
+                                <div>
+                                    <div style="font-size:17px; font-weight:700; color:var(--secondary);">🔒 नमुना क्र. ९ यादी सुरक्षा लॉक (Records Lock)</div>
+                                    <div id="taxExcelLockDesc" style="font-size:14px; color:var(--text-muted);">सध्या अनलॉक आहे — नवीन Excel अपलोड करता येईल. अंतिम यादी अपलोड झाल्यावर हा लॉक चालू (ON) ठेवा.</div>
+                                </div>
+                                <button type="button" class="inweb-switch" id="swTaxExcelLock" onclick="toggleTaxExcelRecordsLock()"><span class="inweb-switch-knob"></span></button>
+                            </div>
                             <div class="grid-2">
                                 <div class="info-card" style="margin:0; background:var(--bg-subtle);">
                                     <h4 style="color:var(--secondary); margin-bottom:6px; font-size:18px;">पायरी १: नमुना क्र. ९ डेमो Excel डाउनलोड करा</h4>
@@ -3423,8 +3453,8 @@
 
             <!-- Tab: Photo & Video Gallery (Multi-Photo Upload v17) -->
             <div class="admin-tab-pane" id="tab-gallery">
-                <div class="info-card" style="border-left: 5px solid #ea580c;">
-                    <h3 style="color:#ea580c; margin-bottom:4px;">फोटो व व्हिडिओ गॅलरी व्यवस्थापन (एकापेक्षा जास्त फोटो अपलोड)</h3>
+                <div class="info-card" style="border-left: 5px solid var(--primary);">
+                    <h3 style="color:var(--primary); margin-bottom:4px;">फोटो व व्हिडिओ गॅलरी व्यवस्थापन (एकापेक्षा जास्त फोटो अपलोड)</h3>
                     <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:14px;">गावातील कार्यक्रम, स्वच्छता मोहीम, वृक्षारोपण व विकासकामांचे एकाच वेळी अनेक फोटो (Multi-Photo) किंवा YouTube व्हिडिओ लिंक येथे जोडा.</p>
                     <div class="grid-2">
                         <div class="form-group"><label>शीर्षक / कार्यक्रमाचे नाव</label><input type="text" class="form-control" id="galTitle" placeholder="उदा. स्वातंत्र्य दिन ध्वजारोहण सोहळा"></div>
@@ -3453,8 +3483,8 @@
 
             <!-- Tab: Custom Sections Builder -->
             <div class="admin-tab-pane" id="tab-custom-sections">
-                <div class="info-card" style="border-left: 5px solid #7c3aed;">
-                    <h3 style="color:#6d28d9; margin-bottom:4px;">नवीन सानुकूल विभाग जोडा (Custom Section Builder)</h3>
+                <div class="info-card" style="border-left: 5px solid var(--primary);">
+                    <h3 style="color:var(--primary); margin-bottom:4px;">नवीन सानुकूल विभाग जोडा (Custom Section Builder)</h3>
                     <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:14px;">गावाच्या विशेष गरजेनुसार (उदा. जत्रा/यात्रा माहिती, पाणीपुरवठा वेळापत्रक, पर्यटन स्थळ, विशेष मोहीम) मुख्य पानावर कोणताही नवीन विभाग तयार करा.</p>
                     <div class="grid-2">
                         <div class="form-group"><label>विभागाचे मुख्य शीर्षक</label><input type="text" class="form-control" id="csTitle" placeholder="उदा. गावाचे पाणीपुरवठा वेळापत्रक"></div>
@@ -6212,6 +6242,7 @@
             setV('cfgOnlineBookNo', c.onlineBookNo || 'ONL-01');
             setV('cfgNextHouseRecNo', c.nextHouseReceiptNo || 1001);
             setV('cfgNextWaterRecNo', c.nextWaterReceiptNo || 2001);
+            syncTaxExcelLockUI();
         }
         async function saveEmbeddedMasterTaxConfig() {
             if (currentRole !== 'developer') { showToast('हा अधिकार फक्त मास्टर ॲडमिनसाठी राखीव आहे.'); return; }
@@ -6225,6 +6256,7 @@
                 district: mDist ? mDist[1].trim() : 'अहिल्यानगर',
                 fyYear: g('cfgTaxFy') || '२०२६ - २०२७',
                 onlineBookNo: g('cfgOnlineBookNo') || 'ONL-01',
+                recordsLocked: Boolean(masterTaxSysState.config && masterTaxSysState.config.recordsLocked === true),
                 nextHouseReceiptNo: Math.max(1, parseInt(g('cfgNextHouseRecNo'), 10) || 1001),
                 nextWaterReceiptNo: Math.max(1, parseInt(g('cfgNextWaterRecNo'), 10) || 2001),
                 houseAccount: { accName: g('cfgHouseAccName'), bankName: g('cfgHouseBank'), accNo: g('cfgHouseAccNo'), upiId: g('cfgHouseUpi'), whatsapp: marathiDigitsToAscii(g('cfgHouseWa')).replace(/\D/g,'').slice(-10) },
@@ -6254,8 +6286,37 @@
             XLSX.writeFile(wb, 'Demo_Namuna9_Tax_Upload_Format.xlsx');
             showToast('नमुना क्र. ९ डेमो Excel फाईल डाउनलोड झाली!');
         }
+        function syncTaxExcelLockUI() {
+            const locked = Boolean(masterTaxSysState && masterTaxSysState.config && masterTaxSysState.config.recordsLocked === true);
+            const sw = document.getElementById('swTaxExcelLock');
+            if (sw) sw.classList.toggle('on', locked);
+            const desc = document.getElementById('taxExcelLockDesc');
+            if (desc) {
+                desc.textContent = locked
+                    ? '🔒 यादी लॉक (LOCKED) आहे — चुकून कोणतीही नवीन Excel अपलोड किंवा ओव्हरराईट होऊ शकणार नाही.'
+                    : 'सध्या अनलॉक आहे — नवीन Excel अपलोड करता येईल. अंतिम यादी अपलोड झाल्यावर हा लॉक चालू (ON) ठेवा.';
+            }
+        }
+        async function toggleTaxExcelRecordsLock() {
+            if (currentRole !== 'developer') {
+                showToast('हा अधिकार फक्त मास्टर ॲडमिनसाठी राखीव आहे.');
+                return;
+            }
+            if (!masterTaxSysState.config) masterTaxSysState.config = {};
+            masterTaxSysState.config.recordsLocked = !(masterTaxSysState.config.recordsLocked === true);
+            syncTaxExcelLockUI();
+            await saveEmbeddedMasterTaxState();
+            showToast(masterTaxSysState.config.recordsLocked
+                ? '🔒 नमुना क्र. ९ करदाता यादी सुरक्षितपणे लॉक (LOCK) केली आहे!'
+                : '🔓 नमुना क्र. ९ करदाता यादी अनलॉक केली आहे — आता अपडेट करता येईल.');
+        }
         function handleEmbeddedNamuna9Upload(inputEl) {
             if (currentRole !== 'developer') return;
+            if (masterTaxSysState && masterTaxSysState.config && masterTaxSysState.config.recordsLocked === true) {
+                showToast('🔒 नमुना क्र. ९ यादी सध्या लॉक आहे! नवीन Excel अपलोड करण्यासाठी आधी वरील सुरक्षा लॉक बंद (OFF) करा.');
+                if (inputEl) inputEl.value = '';
+                return;
+            }
             const file = inputEl && inputEl.files && inputEl.files[0];
             if (!file) return;
             if (typeof XLSX === 'undefined') { showToast('Excel लायब्ररी लोड होत आहे, कृपया पुन्हा प्रयत्न करा.'); return; }
@@ -9671,6 +9732,77 @@
             }
         }
 
+        async function executeMasterGoLiveReset() {
+            if (currentRole !== 'developer') {
+                showToast('हा अधिकार फक्त मास्टर ॲडमिनसाठी राखीव आहे.');
+                return;
+            }
+            const rReq = Boolean(document.getElementById('chkResetRequests')?.checked);
+            const rCit = Boolean(document.getElementById('chkResetCitizens')?.checked);
+            const rTax = Boolean(document.getElementById('chkResetTaxData')?.checked);
+            const rVis = Boolean(document.getElementById('chkResetVisitors')?.checked);
+            if (!rReq && !rCit && !rTax && !rVis) {
+                showToast('कृपया स्वच्छ करण्यासाठी किमान एक पर्याय निवडा.');
+                return;
+            }
+            if (!confirm('तुम्ही निवडलेला टेस्टिंग डेटा कायमचा स्वच्छ केला जाईल. गावाची मूळ माहिती, पदाधिकारी, योजना व सेटिंग्ज सुरक्षित राहतील. पुढे जायचे का?')) return;
+
+            const dbUrl = ((appState && appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl) || 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app').trim().replace(/\/$/, '');
+            let tok = '';
+            try { tok = (typeof getActiveFirebaseIdToken === 'function') ? await getActiveFirebaseIdToken() : (firebaseMasterIdToken || ''); } catch (e) {}
+            const authQ = tok ? ('?auth=' + encodeURIComponent(tok)) : '';
+
+            if (rReq) {
+                appState.requests = [];
+                appState.requestArchiveLog = [];
+            }
+            if (rCit) {
+                if (!appState.accounts) appState.accounts = {};
+                appState.accounts.citizens = [];
+            }
+            if (rReq || rCit) {
+                saveStateToStorage();
+                if (typeof renderAdminRequests === 'function') renderAdminRequests();
+            }
+            if (rTax) {
+                if (typeof loadEmbeddedMasterTaxState === 'function') {
+                    await loadEmbeddedMasterTaxState(false);
+                }
+                if (typeof masterTaxSysState !== 'undefined' && masterTaxSysState) {
+                    masterTaxSysState.payments = [];
+                    masterTaxSysState.archives = {};
+                    if (masterTaxSysState.config) {
+                        masterTaxSysState.config.nextHouseReceiptNo = 1001;
+                        masterTaxSysState.config.nextWaterReceiptNo = 2001;
+                    }
+                    if (Array.isArray(masterTaxSysState.records)) {
+                        masterTaxSysState.records.forEach(r => {
+                            if (!r) return;
+                            r.houseStatus = 'प्रलंबित'; r.houseReceiptNo = ''; r.houseBookNo = ''; r.housePaidDate = ''; r.houseUtr = ''; r.housePayMode = ''; r.houseCollectedBy = '';
+                            r.waterStatus = 'प्रलंबित'; r.waterReceiptNo = ''; r.waterBookNo = ''; r.waterPaidDate = ''; r.waterUtr = ''; r.waterPayMode = ''; r.waterCollectedBy = '';
+                        });
+                    }
+                    if (typeof saveEmbeddedMasterTaxState === 'function') await saveEmbeddedMasterTaxState();
+                }
+                try { await fetch(dbUrl + '/grampanchayatTaxBackups.json' + authQ, { method: 'DELETE' }); } catch (e) {}
+            }
+            if (rVis) {
+                try {
+                    localStorage.setItem('gp_last_visitor_count_v1', '0');
+                    await fetch(dbUrl + '/grampanchayatPortalMeta/visitorCount.json' + authQ, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(0)
+                    });
+                } catch (e) {}
+            }
+            ['chkResetRequests', 'chkResetCitizens', 'chkResetTaxData', 'chkResetVisitors'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.checked = false;
+            });
+            showToast('निवडलेला टेस्टिंग डेटा यशस्वीरित्या स्वच्छ झाला! पोर्टल Go-Live साठी तयार आहे.');
+        }
+
         function renderRolePermissionMatrix() {
             const host = document.getElementById('masterRolePermMatrixHost');
             if (!host || currentRole !== 'developer') return;
@@ -9947,7 +10079,7 @@
         }
 
         function maybeShowUrgentPopupOnHome() {
-            if (document.getElementById('adminShellView').classList.contains('active')) return;
+            const _admShellEl = document.getElementById('adminShellView'); if (_admShellEl && _admShellEl.classList.contains('active')) return;
             if (sessionStorage.getItem('gp_urgent_dismissed') === '1') return;
             const urg = appState.urgentNotice;
             if (urg && urg.active && (urg.title || urg.message || urg.photo || urg.pdf)) {
@@ -11001,6 +11133,8 @@
 
         function refreshMasterControlsUI() {
             if (typeof syncUsersSubTabsRoleAccess === 'function') syncUsersSubTabsRoleAccess();
+            const goLiveBox = document.getElementById('masterGoLiveResetBox');
+            if (goLiveBox) goLiveBox.style.display = currentRole === 'developer' ? 'block' : 'none';
             const masterBox = document.getElementById('masterOnlyAccountsBox');
             if (masterBox) {
                 masterBox.style.display = currentRole === 'developer' ? 'block' : 'none';
@@ -11974,13 +12108,13 @@
                 if (offLbl) offLbl.style.display = 'inline-flex';
             }
             const statusLbl = document.getElementById('adminApptStatusLabel');
-            const btn = document.getElementById('btnToggleApptFeature');
+            const sw = document.getElementById('swApptFeature');
             if (statusLbl) {
-                statusLbl.textContent = enabled ? 'चालू' : 'बंद';
+                statusLbl.textContent = enabled ? 'सुरू (ON)' : 'तात्पुरती बंद (OFF)';
                 statusLbl.style.color = enabled ? '#15803d' : '#dc2626';
             }
-            if (btn) {
-                btn.textContent = enabled ? 'अपॉइंटमेंट सुविधा बंद करा' : 'अपॉइंटमेंट सुविधा चालू करा';
+            if (sw) {
+                sw.classList.toggle('on', enabled);
             }
         }
         function toggleAppointmentFeatureEnabled() {

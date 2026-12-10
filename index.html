@@ -1853,6 +1853,10 @@
             justify-content: center;
         }
 
+    
+        /* Align all homepage service card action buttons on the exact same horizontal line */
+        #sec-services .card-item { display: flex; flex-direction: column; align-items: center; height: 100%; }
+        #sec-services .card-item > .btn, #sec-services .card-item > a.btn { margin-top: auto; }
     </style>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
@@ -7309,7 +7313,7 @@
         }
 
         function maybeShowUrgentPopupOnHome() {
-            if (document.getElementById('adminShellView').classList.contains('active')) return;
+            const _admShellEl = document.getElementById('adminShellView'); if (_admShellEl && _admShellEl.classList.contains('active')) return;
             if (sessionStorage.getItem('gp_urgent_dismissed') === '1') return;
             const urg = appState.urgentNotice;
             if (urg && urg.active && (urg.title || urg.message || urg.photo || urg.pdf)) {
