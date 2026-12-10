@@ -348,6 +348,98 @@
             .font-size-btn { font-size: 12.5px !important; padding: 1px 5px !important; }
         }
 
+
+        .vle-profile-card {
+            display: grid;
+            grid-template-columns: 165px 1fr;
+            gap: 20px;
+            align-items: center;
+            background: var(--bg-card);
+            border: 1.5px solid var(--border-color);
+            border-left: 6px solid var(--primary);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+        .vle-avatar-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+        }
+        .vle-avatar-ring {
+            width: 118px;
+            height: 118px;
+            border-radius: 50%;
+            border: 3.5px solid var(--primary);
+            background: linear-gradient(135deg, #1e3a8a, #ea580c);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            font-weight: 700;
+            overflow: hidden;
+            box-shadow: 0 6px 18px rgba(234, 88, 12, 0.18);
+        }
+        .vle-avatar-ring img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .vle-role-pill {
+            display: inline-block;
+            background: #fff7ed;
+            color: #c2410c;
+            border: 1px solid #fdba74;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .vle-meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 8px 16px;
+            margin: 10px 0 12px;
+            font-size: 15.5px;
+            color: var(--text-main);
+        }
+        .vle-meta-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 6px;
+            line-height: 1.4;
+        }
+        .vle-drive-box {
+            background: #f0fdf4;
+            border: 1.5px solid #86efac;
+            color: #166534;
+            border-radius: 10px;
+            padding: 9px 13px;
+            font-size: 15.5px;
+            margin-bottom: 12px;
+            line-height: 1.45;
+        }
+        .vle-actions-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px;
+            align-items: center;
+        }
+        @media (max-width: 680px) {
+            .vle-profile-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            .vle-meta-grid {
+                text-align: left;
+            }
+            .vle-actions-row {
+                justify-content: center;
+            }
+        }
     </style>
     <meta name="theme-color" content="#ea580c">
     <link rel="manifest" href="manifest.json">
@@ -1292,12 +1384,76 @@
                 { name: 'पीएम किसान (PM-KISAN) व ॲग्रीस्टॅक शेतकरी आयडी', fee: 'शासनमान्य दर', docs: 'आधार कार्ड, ७/१२ उतारा व आधार लिंक मोबाईल' }
             ]
         };
-        function renderCscPage(csc) {
-            document.getElementById('cscBannerBox').innerHTML = `
-                <div style="font-size: 20px; color: var(--secondary);"><strong>${csc.operatorName}</strong> | संपर्क: <a href="tel:${csc.phone}" style="color:var(--primary);">${csc.phone}</a></div>
-                <div style="font-size: 16px; color: var(--text-muted); margin-top: 4px;">कार्यालयीन वेळ: ${csc.timing}</div>
-                <div style="font-size: 16.5px; color: #15803d; margin-top: 6px;"><strong>विशेष सूचना:</strong> ${csc.activeDrive}</div>
-            `;
+        function escCscHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+        function findMatchedVleEmployee(empList) {
+            if (!Array.isArray(empList)) return null;
+            return empList.find(e => e && /संगणक|परिचालक|vle|csc|ऑपरेटर/i.test(String(e.role || ''))) || null;
+        }
+        function renderCscPage(csc, employeesList) {
+            const matchedEmp = findMatchedVleEmployee(employeesList);
+            const genericTitle = 'संगणक परिचालक (VLE), आपले सरकार सेवा केंद्र';
+            const customName = (csc.operatorName || '').trim();
+            const displayName = (customName && customName !== genericTitle)
+                ? customName
+                : ((matchedEmp && matchedEmp.name) ? matchedEmp.name : (customName || genericTitle));
+            const displayPhoto = (csc.photo || '').trim() || (matchedEmp && matchedEmp.photo ? String(matchedEmp.photo).trim() : '');
+            const displayPhoneRaw = (csc.phone || '').trim() || (matchedEmp && matchedEmp.phone ? String(matchedEmp.phone).trim() : DEFAULT_CSC.phone);
+            const phoneDigits = marathiToAsciiDigits(displayPhoneRaw).replace(/\D/g, '');
+            const waNumber = phoneDigits.length === 10 ? ('91' + phoneDigits) : phoneDigits;
+            const initials = displayName.replace(/^(श्री\.|सौ\.|कु\.)\s*/g, '').trim().charAt(0) || 'स';
+            const avatarInner = displayPhoto
+                ? `<img src="${escCscHtml(displayPhoto)}" alt="${escCscHtml(displayName)}" onerror="this.style.display='none';this.parentElement.textContent='${escCscHtml(initials)}'">`
+                : escCscHtml(initials);
+
+            const vleId = (csc.vleId || '').trim();
+            const qualification = (csc.qualification || '').trim();
+            const email = (csc.email || '').trim();
+            const location = (csc.location || '').trim() || 'ग्रामपंचायत कार्यालय, पिंपळगाव निपाणी';
+            const timing = (csc.timing || '').trim() || DEFAULT_CSC.timing;
+            const bio = (csc.bio || '').trim();
+            const activeDrive = (csc.activeDrive || '').trim() || DEFAULT_CSC.activeDrive;
+
+            const bannerEl = document.getElementById('cscBannerBox');
+            if (bannerEl) {
+                bannerEl.style.background = 'transparent';
+                bannerEl.style.border = 'none';
+                bannerEl.style.padding = '0';
+                bannerEl.innerHTML = `
+                    <div class="vle-profile-card">
+                        <div class="vle-avatar-col">
+                            <div class="vle-avatar-ring">${avatarInner}</div>
+                            <span class="vle-role-pill">अधिकृत संगणक परिचालक (VLE)</span>
+                        </div>
+                        <div>
+                            <div style="font-size: 22px; font-weight: 700; color: var(--secondary); line-height: 1.25;">${escCscHtml(displayName)}</div>
+                            <div style="font-size: 15px; color: var(--primary); font-weight: 600; margin-top: 2px;">संगणक परिचालक — आपले सरकार सेवा केंद्र (CSC)</div>
+                            ${bio ? `<p style="font-size: 15px; color: var(--text-muted); margin: 8px 0 4px; line-height: 1.45;">${escCscHtml(bio)}</p>` : ''}
+                            <div class="vle-meta-grid">
+                                ${vleId ? `<div class="vle-meta-item"><span><strong>केंद्र / VLE आयडी:</strong> ${escCscHtml(vleId)}</span></div>` : ''}
+                                ${qualification ? `<div class="vle-meta-item"><span><strong>शैक्षणिक पात्रता:</strong> ${escCscHtml(qualification)}</span></div>` : ''}
+                                ${email ? `<div class="vle-meta-item"><span><strong>ईमेल:</strong> <a href="mailto:${escCscHtml(email)}" style="color:var(--secondary); text-decoration:none;">${escCscHtml(email)}</a></span></div>` : ''}
+                                <div class="vle-meta-item"><span><strong>संपर्क क्रमांक:</strong> <a href="tel:${escCscHtml(phoneDigits || displayPhoneRaw)}" style="color:var(--primary); font-weight:700; text-decoration:none;">${escCscHtml(displayPhoneRaw)}</a></span></div>
+                                <div class="vle-meta-item"><span><strong>केंद्राचे ठिकाण:</strong> ${escCscHtml(location)}</span></div>
+                                <div class="vle-meta-item"><span><strong>कार्यालयीन वेळ:</strong> ${escCscHtml(timing)}</span></div>
+                            </div>
+                            ${activeDrive ? `<div class="vle-drive-box"><strong>विशेष मोहीम / ताजी सूचना:</strong> ${escCscHtml(activeDrive)}</div>` : ''}
+                            <div class="vle-actions-row">
+                                ${phoneDigits ? `<a href="tel:${escCscHtml(phoneDigits)}" class="btn btn-secondary" style="padding: 7px 14px; font-size: 15px;">📞 कॉल करा</a>` : ''}
+                                ${waNumber ? `<a href="https://wa.me/${escCscHtml(waNumber)}?text=${encodeURIComponent('नमस्कार, आपले सरकार सेवा केंद्रातील सेवेबाबत माहिती हवी आहे.')}" target="_blank" rel="noopener" class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#ffffff; padding: 7px 14px; font-size: 15px;">💬 WhatsApp संपर्क</a>` : ''}
+                                <button type="button" class="btn btn-primary subpage-appt-btn" style="padding: 7px 14px; font-size: 15px;" onclick="selectAppointmentItem('इतर आपले सरकार सेवा')">📅 प्रत्यक्ष भेट अपॉइंटमेंट घ्या</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
             const list = csc.servicesList || DEFAULT_CSC.servicesList;
             document.getElementById('cscServicesGrid').innerHTML = list.map(s => `
                 <div class="card-item">
@@ -1318,15 +1474,26 @@
         }
         (async function initCsc() {
             let csc = DEFAULT_CSC;
+            let empList = [];
             try {
                 const local = JSON.parse(localStorage.getItem('gp_portal_v6') || '{}');
                 if (local.aapleSarkarCenter) csc = local.aapleSarkarCenter;
+                if (Array.isArray(local.employees)) empList = local.employees;
+                else if (local.employees && typeof local.employees === 'object') empList = Object.values(local.employees);
             } catch (e) {}
-            renderCscPage(csc);
+            renderCscPage(csc, empList);
             try {
-                const res = await fetch(`${FB_DB_URL}/grampanchayatPortal/aapleSarkarCenter.json`);
-                const remote = await res.json();
-                if (remote && remote.servicesList) renderCscPage(remote);
+                const [cscRes, empRes] = await Promise.all([
+                    fetch(`${FB_DB_URL}/grampanchayatPortal/aapleSarkarCenter.json`, { cache: 'no-store' }),
+                    fetch(`${FB_DB_URL}/grampanchayatPortal/employees.json`, { cache: 'no-store' })
+                ]);
+                const remoteCsc = await cscRes.json();
+                const remoteEmp = await empRes.json();
+                const nextCsc = (remoteCsc && (remoteCsc.servicesList || remoteCsc.timing || remoteCsc.operatorName)) ? remoteCsc : csc;
+                let nextEmp = empList;
+                if (Array.isArray(remoteEmp)) nextEmp = remoteEmp;
+                else if (remoteEmp && typeof remoteEmp === 'object') nextEmp = Object.values(remoteEmp);
+                renderCscPage(nextCsc, nextEmp);
             } catch (e) {}
         })();
 

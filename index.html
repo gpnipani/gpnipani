@@ -2739,6 +2739,12 @@
             },
             aapleSarkarCenter: {
                 operatorName: 'संगणक परिचालक (VLE), आपले सरकार सेवा केंद्र',
+                vleId: '',
+                qualification: '',
+                email: '',
+                location: 'ग्रामपंचायत कार्यालय, पिंपळगाव निपाणी',
+                bio: '',
+                photo: '',
                 phone: '९८२२५५६६७७',
                 timing: 'सकाळी ९:४५ ते सायं. ५:३० (शासकीय सुट्टीचे दिवस वगळून)',
                 activeDrive: 'सध्या केंद्रावर ॲग्रीस्टॅक शेतकरी ओळखपत्र (Farmer ID), लाडकी बहीण ई-केवायसी व आयुष्मान भारत कार्ड नोंदणी सुरू आहे.',
@@ -7271,6 +7277,18 @@
 
         function renderVillageOfficialsEditor() {
             const csc = appState.aapleSarkarCenter || DEFAULT_STATE.aapleSarkarCenter;
+            if (document.getElementById('inpCscOperatorName')) document.getElementById('inpCscOperatorName').value = csc.operatorName || '';
+            if (document.getElementById('inpCscVleId')) document.getElementById('inpCscVleId').value = csc.vleId || '';
+            if (document.getElementById('inpCscQualification')) document.getElementById('inpCscQualification').value = csc.qualification || '';
+            if (document.getElementById('inpCscEmail')) document.getElementById('inpCscEmail').value = csc.email || '';
+            if (document.getElementById('inpCscLocation')) document.getElementById('inpCscLocation').value = csc.location || '';
+            if (document.getElementById('inpCscBio')) document.getElementById('inpCscBio').value = csc.bio || '';
+            if (document.getElementById('inpCscPhoto')) {
+                document.getElementById('inpCscPhoto').value = csc.photo || '';
+                if (typeof updateAdminFileStatusLabel === 'function') {
+                    updateAdminFileStatusLabel('inpCscPhoto', csc.photo ? 'वेगळा फोटो सेव्ह आहे' : 'मुख्य कर्मचारी फोटो वापरेल', csc.photo ? 'ready' : '');
+                }
+            }
             if (document.getElementById('inpCscTiming')) document.getElementById('inpCscTiming').value = csc.timing || '';
             if (document.getElementById('inpCscPhone')) document.getElementById('inpCscPhone').value = csc.phone || '';
             if (document.getElementById('inpCscDrive')) document.getElementById('inpCscDrive').value = csc.activeDrive || '';
@@ -8157,6 +8175,13 @@
                     if (phEl) emp.photo = phEl.value.trim();
                 });
                 if (appState.aapleSarkarCenter) {
+                    if (document.getElementById('inpCscOperatorName')) appState.aapleSarkarCenter.operatorName = document.getElementById('inpCscOperatorName').value.trim();
+                    if (document.getElementById('inpCscVleId')) appState.aapleSarkarCenter.vleId = document.getElementById('inpCscVleId').value.trim();
+                    if (document.getElementById('inpCscQualification')) appState.aapleSarkarCenter.qualification = document.getElementById('inpCscQualification').value.trim();
+                    if (document.getElementById('inpCscEmail')) appState.aapleSarkarCenter.email = document.getElementById('inpCscEmail').value.trim();
+                    if (document.getElementById('inpCscLocation')) appState.aapleSarkarCenter.location = document.getElementById('inpCscLocation').value.trim();
+                    if (document.getElementById('inpCscBio')) appState.aapleSarkarCenter.bio = document.getElementById('inpCscBio').value.trim();
+                    if (document.getElementById('inpCscPhoto')) appState.aapleSarkarCenter.photo = document.getElementById('inpCscPhoto').value.trim();
                     if (document.getElementById('inpCscTiming')) appState.aapleSarkarCenter.timing = document.getElementById('inpCscTiming').value.trim();
                     if (document.getElementById('inpCscPhone')) appState.aapleSarkarCenter.phone = document.getElementById('inpCscPhone').value.trim();
                     if (document.getElementById('inpCscDrive')) appState.aapleSarkarCenter.activeDrive = document.getElementById('inpCscDrive').value.trim();

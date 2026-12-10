@@ -2250,12 +2250,47 @@
                     <p style="font-size:16px; color:var(--text-muted); margin-bottom:14px;">येथून आपले सरकार सेवा केंद्राची वेळ, संपर्क/WhatsApp क्रमांक व विशेष मोहीम/सूचना अपडेट करता येतात.</p>
                     <div class="grid-2" style="background: var(--bg-subtle); padding: 14px; border-radius: 10px; margin-bottom: 16px;">
                         <div class="form-group" style="margin-bottom:8px;">
+                            <label>संगणक परिचालक (VLE) पूर्ण नाव <small style="color:var(--text-muted);">(रिकामे ठेवल्यास कर्मचारी यादीतून आपोआप येईल)</small></label>
+                            <input type="text" class="form-control" id="inpCscOperatorName" placeholder="उदा. श्री. राहुल अशोक कदम">
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label>केंद्र / VLE क्रमांक (ऐच्छिक)</label>
+                            <input type="text" class="form-control" id="inpCscVleId" placeholder="उदा. VLE-MH-2401">
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label>शैक्षणिक पात्रता</label>
+                            <input type="text" class="form-control" id="inpCscQualification" placeholder="उदा. B.A., MS-CIT, संगणक डिप्लोमा">
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label>ईमेल आयडी</label>
+                            <input type="email" class="form-control" id="inpCscEmail" placeholder="उदा. csc.gpnipani@gmail.com">
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label>केंद्राचे ठिकाण</label>
+                            <input type="text" class="form-control" id="inpCscLocation" placeholder="उदा. ग्रामपंचायत कार्यालय, पिंपळगाव निपाणी">
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
                             <label>आपले सरकार केंद्र वेळ</label>
                             <input type="text" class="form-control" id="inpCscTiming">
                         </div>
                         <div class="form-group" style="margin-bottom:8px;">
                             <label>आपले सरकार केंद्र संपर्क / WhatsApp क्रमांक</label>
                             <input type="text" inputmode="numeric" maxlength="10" class="form-control" id="inpCscPhone" oninput="this.value=marathiDigitsToAscii(this.value).replace(/\D/g,'').slice(0,10)">
+                        </div>
+                        <div class="form-group" style="margin-bottom:8px;">
+                            <label>संगणक परिचालक फोटो <small style="color:var(--text-muted);">(ऐच्छिक — न दिल्यास कर्मचारी यादीतील फोटो दिसेल)</small></label>
+                            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                <input type="hidden" id="inpCscPhoto" value="">
+                                <div id="inpCscPhoto_status" class="unclickable-file-status" aria-hidden="true">मुख्य कर्मचारी फोटो वापरेल</div>
+                                <label class="btn btn-secondary" style="cursor:pointer; margin:0; padding:6px 12px; font-size:14.5px;">
+                                    <span>फोटो निवडा</span>
+                                    <input type="file" accept="image/*" style="display:none;" onchange="handleCloudinaryUpload(this, 'inpCscPhoto')">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="form-group" style="grid-column: 1 / -1; margin-bottom:8px;">
+                            <label>परिचालकाचा छोटा परिचय / नागरिकांसाठी संदेश (ऐच्छिक)</label>
+                            <input type="text" class="form-control" id="inpCscBio" placeholder="उदा. सर्व शासकीय ऑनलाइन दाखले व योजनांच्या नोंदणीसाठी तत्पर सेवा.">
                         </div>
                         <div class="form-group" style="grid-column: 1 / -1; margin-bottom:0;">
                             <label>आपले सरकार केंद्र विशेष मोहीम / सूचना</label>
@@ -4262,6 +4297,12 @@
             },
             aapleSarkarCenter: {
                 operatorName: 'संगणक परिचालक (VLE), आपले सरकार सेवा केंद्र',
+                vleId: '',
+                qualification: '',
+                email: '',
+                location: 'ग्रामपंचायत कार्यालय, पिंपळगाव निपाणी',
+                bio: '',
+                photo: '',
                 phone: '९८२२५५६६७७',
                 timing: 'सकाळी ९:४५ ते सायं. ५:३० (शासकीय सुट्टीचे दिवस वगळून)',
                 activeDrive: 'सध्या केंद्रावर ॲग्रीस्टॅक शेतकरी ओळखपत्र (Farmer ID), लाडकी बहीण ई-केवायसी व आयुष्मान भारत कार्ड नोंदणी सुरू आहे.',
@@ -8795,6 +8836,18 @@
 
         function renderVillageOfficialsEditor() {
             const csc = appState.aapleSarkarCenter || DEFAULT_STATE.aapleSarkarCenter;
+            if (document.getElementById('inpCscOperatorName')) document.getElementById('inpCscOperatorName').value = csc.operatorName || '';
+            if (document.getElementById('inpCscVleId')) document.getElementById('inpCscVleId').value = csc.vleId || '';
+            if (document.getElementById('inpCscQualification')) document.getElementById('inpCscQualification').value = csc.qualification || '';
+            if (document.getElementById('inpCscEmail')) document.getElementById('inpCscEmail').value = csc.email || '';
+            if (document.getElementById('inpCscLocation')) document.getElementById('inpCscLocation').value = csc.location || '';
+            if (document.getElementById('inpCscBio')) document.getElementById('inpCscBio').value = csc.bio || '';
+            if (document.getElementById('inpCscPhoto')) {
+                document.getElementById('inpCscPhoto').value = csc.photo || '';
+                if (typeof updateAdminFileStatusLabel === 'function') {
+                    updateAdminFileStatusLabel('inpCscPhoto', csc.photo ? 'वेगळा फोटो सेव्ह आहे' : 'मुख्य कर्मचारी फोटो वापरेल', csc.photo ? 'ready' : '');
+                }
+            }
             if (document.getElementById('inpCscTiming')) document.getElementById('inpCscTiming').value = csc.timing || '';
             if (document.getElementById('inpCscPhone')) document.getElementById('inpCscPhone').value = csc.phone || '';
             if (document.getElementById('inpCscDrive')) document.getElementById('inpCscDrive').value = csc.activeDrive || '';
@@ -9681,6 +9734,13 @@
                     if (phEl) emp.photo = phEl.value.trim();
                 });
                 if (appState.aapleSarkarCenter) {
+                    if (document.getElementById('inpCscOperatorName')) appState.aapleSarkarCenter.operatorName = document.getElementById('inpCscOperatorName').value.trim();
+                    if (document.getElementById('inpCscVleId')) appState.aapleSarkarCenter.vleId = document.getElementById('inpCscVleId').value.trim();
+                    if (document.getElementById('inpCscQualification')) appState.aapleSarkarCenter.qualification = document.getElementById('inpCscQualification').value.trim();
+                    if (document.getElementById('inpCscEmail')) appState.aapleSarkarCenter.email = document.getElementById('inpCscEmail').value.trim();
+                    if (document.getElementById('inpCscLocation')) appState.aapleSarkarCenter.location = document.getElementById('inpCscLocation').value.trim();
+                    if (document.getElementById('inpCscBio')) appState.aapleSarkarCenter.bio = document.getElementById('inpCscBio').value.trim();
+                    if (document.getElementById('inpCscPhoto')) appState.aapleSarkarCenter.photo = document.getElementById('inpCscPhoto').value.trim();
                     if (document.getElementById('inpCscTiming')) appState.aapleSarkarCenter.timing = document.getElementById('inpCscTiming').value.trim();
                     if (document.getElementById('inpCscPhone')) appState.aapleSarkarCenter.phone = document.getElementById('inpCscPhone').value.trim();
                     if (document.getElementById('inpCscDrive')) appState.aapleSarkarCenter.activeDrive = document.getElementById('inpCscDrive').value.trim();
