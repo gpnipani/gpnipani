@@ -1,24 +1,9 @@
-const CACHE_NAME = 'gpnipani-pwa-v134';
+const CACHE_NAME = 'gpnipani-pwa-v135';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './admin.html',
-  './master-login.html',
-  './committees.html',
-  './aaple-sarkar.html',
-  './panchayat-samiti.html',
-  './village-officials.html',
-  './sample-forms.html',
-  './schemes.html',
-  './tax-payment.html',
-  './budget.html',
-  './directory.html',
-  './gallery.html',
-  './custom-section.html',
-  './banner-maker.html',
   './manifest.json',
-  './icon-192.png',
-  './icon-512.png'
+  './icon-192.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -40,7 +25,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = event.request.url;
-  if (url.includes('firebasedatabase.app') || url.includes('cloudinary.com')) {
+  if (url.includes('firebasedatabase.app') || url.includes('cloudinary.com') || url.includes('challenges.cloudflare.com')) {
     return;
   }
   event.respondWith(

@@ -1444,21 +1444,39 @@
             { dept: 'आरोग्य विभाग', scheme: 'प्राथमिक आरोग्य केंद्र सेवा, माता-बाल लसीकरण व राष्ट्रीय आरोग्य कार्यक्रम', contact: 'तालुका आरोग्य अधिकारी, अकोले' },
             { dept: 'समाजकल्याण व घरकुल विभाग', scheme: 'रमाई आवास, शबरी आवास, प्रधानमंत्री आवास योजना (ग्रामीण) व दिव्यांग कल्याण निधी', contact: 'विस्तार अधिकारी (सांख्यिकी / समाजकल्याण)' }
         ];
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+        function sanitizeSafeUrl(url) {
+            const raw = String(url || '').trim();
+            if (/^(https?:\/\/|data:image\/)/i.test(raw)) return raw;
+            return '';
+        }
         function renderPsPage(list) {
-            document.getElementById('psDeptsGrid').innerHTML = list.map(d => `
+            document.getElementById('psDeptsGrid').innerHTML = list.map(d => {
+                const safeDept = escapeHtml(d.dept || '');
+                const safeScheme = escapeHtml(d.scheme || '');
+                const safeContact = escapeHtml(d.contact || '');
+                return `
                 <div class="card-item">
                     <div>
                         <span class="badge">पंचायत समिती अकोले</span>
-                        <h3 style="font-size: 21px; margin-bottom: 6px;">${d.dept}</h3>
-                        <p style="font-size: 16px; color: var(--text-main); margin-bottom: 6px;"><strong>प्रमुख योजना व कामे:</strong> ${d.scheme}</p>
-                        <p style="font-size: 15px; color: var(--text-muted);"><strong>संपर्क अधिकारी:</strong> ${d.contact}</p>
+                        <h3 style="font-size: 21px; margin-bottom: 6px;">${safeDept}</h3>
+                        <p style="font-size: 16px; color: var(--text-main); margin-bottom: 6px;"><strong>प्रमुख योजना व कामे:</strong> ${safeScheme}</p>
+                        <p style="font-size: 15px; color: var(--text-muted);"><strong>संपर्क अधिकारी:</strong> ${safeContact}</p>
                     </div>
                     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                        <button type="button" class="btn btn-secondary" style="padding: 6px 13px; font-size: 15px;" onclick="selectInquiryItem('${d.dept.replace(/'/g, "&#39;")}')">चौकशी करा</button>
-                        <button type="button" class="btn btn-primary subpage-appt-btn" style="padding: 6px 13px; font-size: 15px;" onclick="selectAppointmentItem('${d.dept.replace(/'/g, "&#39;")}')">अपॉइंटमेंट घ्या</button>
+                        <button type="button" class="btn btn-secondary" style="padding: 6px 13px; font-size: 15px;" onclick="selectInquiryItem('${safeDept}')">चौकशी करा</button>
+                        <button type="button" class="btn btn-primary subpage-appt-btn" style="padding: 6px 13px; font-size: 15px;" onclick="selectAppointmentItem('${safeDept}')">अपॉइंटमेंट घ्या</button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
             const ddOpts = list.map(d => ({ value: d.dept, label: d.dept }));
             syncSubpageAppointmentUI();
             renderInwebDropdown('ddInqSubject', ddOpts, customDropdownValues['ddInqSubject'] || ddOpts[0].value);

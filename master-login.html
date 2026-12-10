@@ -6,7 +6,8 @@
     <title>मास्टर लॉगिन | ग्रामपंचायत पिंपळगाव निपाणी — https://gpnipani.online</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@600;700&family=Kalam:wght@400;700&family=Khand:wght@500;600;700&family=Noto+Sans+Devanagari:wght@600;700&family=Poppins:wght@600;700&family=Rozha+One&family=Tiro+Devanagari+Marathi&family=Yatra+One&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@600;700&family=Khand:wght@500;600;700&family=Noto+Sans+Devanagari:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Poppins:wght@600;700&family=Rozha+One&family=Tiro+Devanagari+Marathi&family=Yatra+One&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
     <style>
         :root {
             --primary: #ea580c;
@@ -4259,9 +4260,9 @@
     </div>
 
     <!-- लॉगिन SDK for Citizen One-Time Google Sign-In -->
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js" defer></script>
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
     <script>
         (function revealWhenFontReady() {
@@ -6194,7 +6195,7 @@
                             <span class="inweb-switch-knob"></span>
                         </button>
                         <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:13.5px;" onclick="toggleCustomSectionMenu(${idx})">${inMenu ? 'मेनूतून काढा' : 'मेनूत दाखवा'}</button>
-                        <a href="custom-section.html?id=${encodeURIComponent(cs.id || ('cs_' + (idx + 1)))}" target="_blank" class="btn btn-secondary" style="padding:5px 10px; font-size:14px; text-decoration:none;">पेज पहा ↗</a>
+                        <a href="custom-section.html?id=${encodeURIComponent(cs.id || ('cs_' + (idx + 1)))}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="padding:5px 10px; font-size:14px; text-decoration:none;">पेज पहा ↗</a>
                         <button type="button" class="btn btn-secondary" style="padding:5px 10px; font-size:14px;" onclick="editCustomSection(${idx})">एडिट</button>
                         <button type="button" class="btn btn-danger" style="padding:5px 10px; font-size:14px;" onclick="deleteCustomSection(${idx})">काढा</button>
                     </div>
@@ -9744,16 +9745,37 @@
         }
 
         // Firebase Realtime Database Sync (when configured by Master Developer)
+        async function getActiveFirebaseIdToken() {
+            try {
+                if (typeof firebase !== 'undefined' && firebase.auth && firebase.auth().currentUser) {
+                    const fresh = await firebase.auth().currentUser.getIdToken();
+                    if (fresh) {
+                        firebaseMasterIdToken = fresh;
+                        return fresh;
+                    }
+                }
+            } catch (e) {}
+            return (typeof firebaseMasterIdToken === 'string' && firebaseMasterIdToken) ? firebaseMasterIdToken : '';
+        }
+
         async function syncToFirebaseIfConfigured() {
             const dbUrl = (appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl || '').replace(/\/$/, '');
             if (!dbUrl) return;
-            try {
-                await fetch(`${dbUrl}/grampanchayatPortal.json`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(appState)
-                });
-            } catch (e) { /* silent fallback */ }
+            const payload = JSON.stringify(appState);
+            const idToken = await getActiveFirebaseIdToken();
+            const targetUrls = idToken
+                ? [`${dbUrl}/grampanchayatPortal.json?auth=${encodeURIComponent(idToken)}`, `${dbUrl}/grampanchayatPortal.json`]
+                : [`${dbUrl}/grampanchayatPortal.json`];
+            for (const u of targetUrls) {
+                try {
+                    const res = await fetch(u, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: payload
+                    });
+                    if (res.ok) return;
+                } catch (e) { /* try fallback */ }
+            }
         }
 
         let activeUploadCounter = 0;

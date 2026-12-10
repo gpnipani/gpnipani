@@ -1445,26 +1445,45 @@
             { role: 'स्वस्त धान्य दुकानदार (रेशन दुकान)', dept: 'अन्न व नागरी पुरवठा विभाग', name: 'अधिकृत रास्त भाव धान्य दुकान, पिंपळगाव निपाणी', phone: '९४२२००७७००', photo: '', color: '#0f766e' },
             { role: 'मुख्याध्यापक, जि.प. प्राथमिक शाळा', dept: 'शिक्षण विभाग (जि.प. अहिल्यानगर)', name: 'श्री. मुख्याध्यापक, जि.प. शाळा पिंपळगाव निपाणी', phone: '९४२२००८८००', photo: '', color: '#4338ca' }
         ];
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+        function sanitizeSafeUrl(url) {
+            const raw = String(url || '').trim();
+            if (/^(https?:\/\/|data:image\/)/i.test(raw)) return raw;
+            return '';
+        }
         function renderVoPage(list) {
             document.getElementById('voCardsGrid').innerHTML = list.map(off => {
-                const ini = (off.name || 'शा').replace(/^(श्री\.|सौ\.|श्रीमती|डॉ\.)\s*/g, '').trim().charAt(0) || 'शा';
-                const photoHtml = off.photo
-                    ? `<img src="${off.photo}" alt="${off.name}" onerror="this.style.display='none';this.parentElement.textContent='${ini}'">`
+                const safeName = escapeHtml(off.name || '');
+                const safeRole = escapeHtml(off.role || '');
+                const safeDept = escapeHtml(off.dept || '');
+                const safePhone = escapeHtml(off.phone || '');
+                const safeColor = /^#[0-9a-fA-F]{3,8}$/.test(String(off.color || '').trim()) ? String(off.color).trim() : '#1e3a8a';
+                const ini = escapeHtml((off.name || 'शा').replace(/^(श्री\.|सौ\.|श्रीमती|डॉ\.)\s*/g, '').trim().charAt(0) || 'शा');
+                const safePhoto = sanitizeSafeUrl(off.photo);
+                const photoHtml = safePhoto
+                    ? `<img loading="lazy" src="${escapeHtml(safePhoto)}" alt="${safeName}" onerror="this.style.display='none';this.parentElement.textContent='${ini}'">`
                     : ini;
                 return `
                     <div class="card-item">
                         <div class="person-card" style="border:none; padding:0; box-shadow:none;">
-                            <div class="person-photo" style="background:${off.color || '#1e3a8a'};">${photoHtml}</div>
+                            <div class="person-photo" style="background:${safeColor};">${photoHtml}</div>
                             <div style="flex:1; min-width:0;">
-                                <span class="badge">${off.role}</span>
-                                <h3 style="font-size: 20px; margin-bottom: 4px; line-height: 1.25;">${off.name}</h3>
-                                <div style="font-size: 15px; color: var(--primary); margin-bottom: 4px;">${off.dept}</div>
-                                <p style="font-size: 16px; color: var(--text-muted);">संपर्क: <a href="tel:${off.phone}" style="color:inherit; text-decoration:none;">${off.phone}</a></p>
+                                <span class="badge">${safeRole}</span>
+                                <h3 style="font-size: 20px; margin-bottom: 4px; line-height: 1.25;">${safeName}</h3>
+                                <div style="font-size: 15px; color: var(--primary); margin-bottom: 4px;">${safeDept}</div>
+                                <p style="font-size: 16px; color: var(--text-muted);">संपर्क: <a href="tel:${safePhone}" style="color:inherit; text-decoration:none;">${safePhone}</a></p>
                             </div>
                         </div>
                         <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap; border-top:1px solid var(--border-color); padding-top:10px;">
-                            <button type="button" class="btn btn-secondary" style="padding: 6px 13px; font-size: 15px;" onclick="selectInquiryItem('${off.role.replace(/'/g, "&#39;")}')">चौकशी करा</button>
-                            <button type="button" class="btn btn-primary subpage-appt-btn" style="padding: 6px 13px; font-size: 15px;" onclick="selectAppointmentItem('${off.role.replace(/'/g, "&#39;")}')">अपॉइंटमेंट घ्या</button>
+                            <button type="button" class="btn btn-secondary" style="padding: 6px 13px; font-size: 15px;" onclick="selectInquiryItem('${safeRole}')">चौकशी करा</button>
+                            <button type="button" class="btn btn-primary subpage-appt-btn" style="padding: 6px 13px; font-size: 15px;" onclick="selectAppointmentItem('${safeRole}')">अपॉइंटमेंट घ्या</button>
                         </div>
                     </div>
                 `;
