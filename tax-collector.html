@@ -277,7 +277,22 @@
             #namuna10PrintArea, #namuna10PrintArea * { visibility: visible; }
             #namuna10PrintArea { position: fixed; left: 0; top: 0; width: 100%; }
         }
+    
+        /* Collector Searchable Citizen Dropdown */
+        .col-dd-wrap { position: relative; }
+        .col-dd-input-row { position: relative; display: flex; align-items: center; }
+        .col-dd-clear { position: absolute; right: 10px; background: none; border: none; color: var(--text-muted); font-size: 16px; cursor: pointer; padding: 2px 6px; display: none; }
+        .col-dd-list { position: absolute; left: 0; right: 0; top: calc(100% + 4px); background: var(--bg-card); border: 1.5px solid var(--secondary); border-radius: 12px; box-shadow: 0 14px 32px rgba(15, 23, 42, 0.22); max-height: 290px; overflow-y: auto; z-index: 2500; display: none; }
+        .col-dd-list.open { display: block; }
+        .col-dd-item { padding: 10px 12px; border-bottom: 1px solid var(--border-color); cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; transition: background 0.12s ease; }
+        .col-dd-item:last-child { border-bottom: none; }
+        .col-dd-item:hover { background: var(--bg-subtle); }
+        .col-dd-name { font-size: 16.5px; font-weight: 700; color: var(--secondary); line-height: 1.25; }
+        .col-dd-meta { font-size: 13.5px; color: var(--text-muted); }
+        .col-dd-amt { font-size: 15px; font-weight: 700; white-space: nowrap; }
+        .col-dd-empty { padding: 14px; text-align: center; color: var(--text-muted); font-size: 15px; }
     </style>
+    <script src="portal-nav-sync.js" defer></script>
 </head>
 <body>
     <div class="gp-top-bar">
@@ -385,18 +400,28 @@
                 </div>
             </div>
 
-            <!-- Taxpayer Search -->
+            <!-- Taxpayer Search (3-Way: Name Dropdown, Property No., or Mobile No.) -->
             <div class="info-card" style="border-left:5px solid var(--primary);">
-                <h3 style="font-size:21px; color:var(--secondary); margin-bottom:4px;">करदात्याची माहिती शोधा</h3>
-                <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">मालमत्ता / घर क्रमांक टाकून कर तपासा. मोबाईल नंबर नोंदवलेला नसल्यास येथूनच जोडून देता येईल.</p>
+                <h3 style="font-size:21px; color:var(--secondary); margin-bottom:4px;">करदात्याची माहिती शोधा (नाव / घर क्रमांक / मोबाईल)</h3>
+                <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">खालीलपैकी कोणत्याही एका पर्यायाने करदाता शोधा — अपलोड केलेल्या Excel मधील सर्व नागरिकांची नावे ड्रॉपडाऊनमध्ये उपलब्ध आहेत.</p>
+
+                <div class="form-group col-dd-wrap" id="colCitizenDropdownWrap" style="margin-bottom:14px;">
+                    <label>१. नागरिकाचे नाव ड्रॉपडाऊनमधून शोधा / निवडा <span id="colTotalExcelCount" style="font-size:14px; color:var(--primary); font-weight:600;"></span></label>
+                    <div class="col-dd-input-row">
+                        <input type="text" class="form-control" id="colSearchNameInput" style="padding-right:34px;" placeholder="नागरिकाचे नाव टाईप करा किंवा संपूर्ण यादी पाहण्यासाठी येथे क्लिक करा..." autocomplete="off" onfocus="openCollectorNameDropdown()" oninput="renderCollectorNameDropdown(this.value)">
+                        <button type="button" class="col-dd-clear" id="colSearchNameClear" onclick="clearCollectorNameSearch()" title="पुसा">✕</button>
+                    </div>
+                    <div class="col-dd-list" id="colCitizenDropdownList"></div>
+                </div>
+
                 <div class="grid-3" style="align-items:end;">
                     <div class="form-group" style="margin:0;">
-                        <label>मालमत्ता / घर क्रमांक <span style="color:#dc2626;">*</span></label>
+                        <label>२. मालमत्ता / घर क्रमांक</label>
                         <input type="text" class="form-control" id="colSearchPropNo" placeholder="उदा. 101" onkeydown="if(event.key==='Enter') collectorLookupTaxpayer();">
                     </div>
                     <div class="form-group" style="margin:0;">
-                        <label>मोबाईल क्रमांक (ऐच्छिक)</label>
-                        <input type="text" inputmode="numeric" maxlength="10" class="form-control" id="colSearchMobile" placeholder="१० अंकी मोबाईल (ऐच्छिक)" oninput="this.value=toAsciiDigits(this.value).replace(/\D/g,'').slice(0,10)">
+                        <label>३. मोबाईल क्रमांक</label>
+                        <input type="text" inputmode="numeric" maxlength="10" class="form-control" id="colSearchMobile" placeholder="१० अंकी मोबाईल नंबर" oninput="this.value=toAsciiDigits(this.value).replace(/\D/g,'').slice(0,10)" onkeydown="if(event.key==='Enter') collectorLookupTaxpayer();">
                     </div>
                     <button type="button" class="btn btn-primary" style="padding:10px 20px; font-size:17px;" onclick="collectorLookupTaxpayer()">🔍 कर तपासा</button>
                 </div>
@@ -616,6 +641,93 @@
             return found || null;
         }
 
+        function updateCollectorExcelCountBadge() {
+            const el = document.getElementById('colTotalExcelCount');
+            const n = (taxSystemState.records || []).length;
+            if (el) el.textContent = n > 0 ? `(एकूण ${toMarathiDigits(n)} नोंदी)` : '(अद्याप Excel अपलोड नाही)';
+        }
+
+        function openCollectorNameDropdown() {
+            const inp = document.getElementById('colSearchNameInput');
+            renderCollectorNameDropdown(inp ? inp.value : '');
+            const listEl = document.getElementById('colCitizenDropdownList');
+            if (listEl) listEl.classList.add('open');
+        }
+
+        function closeCollectorNameDropdown() {
+            const listEl = document.getElementById('colCitizenDropdownList');
+            if (listEl) listEl.classList.remove('open');
+        }
+
+        function clearCollectorNameSearch() {
+            const inp = document.getElementById('colSearchNameInput');
+            const clr = document.getElementById('colSearchNameClear');
+            if (inp) inp.value = '';
+            if (clr) clr.style.display = 'none';
+            renderCollectorNameDropdown('');
+            if (inp) inp.focus();
+        }
+
+        function renderCollectorNameDropdown(query) {
+            const listEl = document.getElementById('colCitizenDropdownList');
+            const clr = document.getElementById('colSearchNameClear');
+            if (!listEl) return;
+            const q = String(query || '').trim().toLowerCase();
+            const qAscii = toAsciiDigits(q);
+            if (clr) clr.style.display = q ? 'block' : 'none';
+
+            const allRecs = (taxSystemState.records || []).filter(Boolean).map(computeRecordTotals);
+            const filtered = allRecs.filter(r => {
+                if (!q) return true;
+                const nm = String(r.name || '').toLowerCase();
+                const pr = toAsciiDigits(String(r.propertyNo || '')).toLowerCase();
+                const mb = toAsciiDigits(String(r.mobile || ''));
+                return nm.includes(q) || pr.includes(qAscii) || mb.includes(qAscii);
+            });
+
+            if (!filtered.length) {
+                listEl.innerHTML = '<div class="col-dd-empty">या नावाचा किंवा क्रमांकाचा करदाता Excel यादीत आढळला नाही.</div>';
+                listEl.classList.add('open');
+                return;
+            }
+
+            const shown = filtered.slice(0, 80);
+            listEl.innerHTML = shown.map(r => {
+                const allPaid = (r.houseTotal <= 0 || r.houseStatus === 'भरणा पूर्ण') && (r.waterTotal <= 0 || r.waterStatus === 'भरणा पूर्ण');
+                const remAmt = (r.houseStatus === 'भरणा पूर्ण' ? 0 : r.houseTotal) + (r.waterStatus === 'भरणा पूर्ण' ? 0 : r.waterTotal);
+                return `
+                    <div class="col-dd-item" onclick="selectCitizenFromColDropdown('${escapeHtml(String(r.propertyNo))}')">
+                        <div>
+                            <div class="col-dd-name">${escapeHtml(r.name)}</div>
+                            <div class="col-dd-meta">घर क्र. <strong>${escapeHtml(r.propertyNo)}</strong> | प्रभाग: ${escapeHtml(r.ward || '-')} | मोबाईल: ${escapeHtml(r.mobile || 'नोंद नाही')}</div>
+                        </div>
+                        <div class="col-dd-amt" style="color:${allPaid ? '#15803d' : '#be123c'};">${allPaid ? '✓ पूर्ण' : '₹ ' + toMarathiDigits(remAmt)}</div>
+                    </div>
+                `;
+            }).join('') + (filtered.length > 80 ? `<div class="col-dd-empty">आणखी ${toMarathiDigits(filtered.length - 80)} नोंदी आहेत — अचूक नाव टाईप करून शोधा.</div>` : '');
+            listEl.classList.add('open');
+        }
+
+        function selectCitizenFromColDropdown(propNo) {
+            const rec = (taxSystemState.records || []).find(r => r && toAsciiDigits(String(r.propertyNo).trim()) === toAsciiDigits(String(propNo).trim()));
+            closeCollectorNameDropdown();
+            if (!rec) return;
+            const inpName = document.getElementById('colSearchNameInput');
+            const inpProp = document.getElementById('colSearchPropNo');
+            const inpMob  = document.getElementById('colSearchMobile');
+            const clr     = document.getElementById('colSearchNameClear');
+            if (inpName) inpName.value = `${rec.name} (घर क्र. ${rec.propertyNo})`;
+            if (clr) clr.style.display = 'block';
+            if (inpProp) inpProp.value = rec.propertyNo;
+            if (inpMob) inpMob.value = rec.mobile || '';
+            collectorLookupTaxpayer();
+        }
+
+        document.addEventListener('click', (ev) => {
+            const wrap = document.getElementById('colCitizenDropdownWrap');
+            if (wrap && !wrap.contains(ev.target)) closeCollectorNameDropdown();
+        });
+
         function enterCollectorWorkspace(colObj) {
             activeCollector = colObj;
             document.getElementById('collectorLoginGate').style.display = 'none';
@@ -623,6 +735,7 @@
             document.getElementById('btnCollectorLogout').style.display = 'inline-flex';
             document.getElementById('colDispName').textContent = colObj.name;
             document.getElementById('colDispBooks').innerHTML = `घरपट्टी पुस्तक क्र.: <strong>${escapeHtml(colObj.houseBookNo || 'C-01')}</strong> | पाणीपट्टी पुस्तक क्र.: <strong>${escapeHtml(colObj.waterBookNo || 'CW-01')}</strong>`;
+            updateCollectorExcelCountBadge();
             renderCollectorSummaryAndHistory();
         }
 
@@ -704,10 +817,14 @@
             if (!activeCollector) return;
             const propNo = toAsciiDigits((document.getElementById('colSearchPropNo')?.value || '').trim());
             const optMob = toAsciiDigits((document.getElementById('colSearchMobile')?.value || '').trim()).replace(/\D/g, '');
-            if (!propNo && optMob.length !== 10) { showToast('कृपया मालमत्ता क्रमांक किंवा १०-अंकी मोबाईल क्रमांक टाका.', true); return; }
+            const nameQ  = (document.getElementById('colSearchNameInput')?.value || '').trim().toLowerCase();
+            if (!propNo && optMob.length !== 10 && !nameQ) { showToast('कृपया नागरिकाचे नाव निवडा किंवा मालमत्ता क्र. / १०-अंकी मोबाईल क्र. टाका.', true); return; }
             let found = propNo ? (taxSystemState.records || []).find(r => r && toAsciiDigits(String(r.propertyNo).trim()) === propNo) : null;
             if (!found && optMob.length === 10) {
                 found = (taxSystemState.records || []).find(r => r && r.mobile && toAsciiDigits(r.mobile).replace(/\D/g, '').slice(-10) === optMob);
+            }
+            if (!found && nameQ) {
+                found = (taxSystemState.records || []).find(r => r && String(r.name || '').toLowerCase().includes(nameQ));
             }
             if (!found) { showToast('या मालमत्ता / मोबाईल क्रमांकाची नोंद नमुना क्र. ९ यादीत आढळली नाही.', true); return; }
             activeRec = computeRecordTotals(found);
