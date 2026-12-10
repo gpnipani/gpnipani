@@ -10773,29 +10773,8 @@
             if (document.body) {
                 document.body.style.fontSize = clamped === 1 ? '' : (Math.round(18 * clamped) + 'px');
             }
-            let styleEl = document.getElementById('gpPortalFontScaleCss');
-            if (!styleEl) {
-                styleEl = document.createElement('style');
-                styleEl.id = 'gpPortalFontScaleCss';
-                document.head.appendChild(styleEl);
-            }
-            if (clamped === 1) {
-                styleEl.textContent = '';
-            } else {
-                const bodyPx = Math.round(18 * clamped);
-                const cardPx = Math.round(16 * clamped);
-                styleEl.textContent = `
-                    #publicPortalView, #publicPortalView p, #publicPortalView li, #publicPortalView a, #publicPortalView label, .modal-box p, .modal-box label, footer p, footer a, footer li {
-                        font-size: ${bodyPx}px;
-                    }
-                    #publicPortalView .card-item p, #publicPortalView .notice-row p {
-                        font-size: ${cardPx}px;
-                    }
-                    .font-size-controls, .font-size-controls button {
-                        font-size: 13px !important;
-                    }
-                `;
-            }
+            const oldCss = document.getElementById('gpPortalFontScaleCss');
+            if (oldCss) oldCss.textContent = '';
             try { localStorage.setItem('gp_font_scale_v1', String(clamped)); } catch (e) {}
             document.querySelectorAll('.font-size-btn').forEach(btn => {
                 const role = btn.getAttribute('data-fscale');
