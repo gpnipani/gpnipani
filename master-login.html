@@ -2237,7 +2237,7 @@
             <button type="button" class="admin-tab-btn" data-tab="tab-notices" data-roles="developer,gramsevak,operator" data-label="ग्रामसभा नोटीस व ठराव" onclick="switchAdminTab('tab-notices', this)">४. ग्रामसभा नोटीस व ठराव</button>
             <button type="button" class="admin-tab-btn" data-tab="tab-works" data-roles="developer,gramsevak,operator" data-label="गावातील विकासकामे" onclick="switchAdminTab('tab-works', this)">५. गावातील विकासकामे</button>
             <button type="button" class="admin-tab-btn" data-tab="tab-gallery" data-roles="developer,gramsevak,operator" data-label="फोटो व व्हिडिओ गॅलरी" onclick="switchAdminTab('tab-gallery', this)">फोटो व व्हिडिओ गॅलरी</button>
-            <button type="button" class="admin-tab-btn" data-tab="tab-tax" data-roles="developer,gramsevak" data-label="घरपट्टी व पाणीपट्टी (QR)" onclick="switchAdminTab('tab-tax', this)">घरपट्टी व पाणीपट्टी (QR)</button>
+            <button type="button" class="admin-tab-btn" data-tab="tab-tax" data-roles="developer" data-label="घरपट्टी व पाणीपट्टी (QR)" onclick="switchAdminTab('tab-tax', this)">घरपट्टी व पाणीपट्टी (QR)</button>
             <button type="button" class="admin-tab-btn" data-tab="tab-budget" data-roles="developer,gramsevak" data-label="अंदाजपत्रक व निधी तपशील" onclick="switchAdminTab('tab-budget', this)">अंदाजपत्रक व निधी तपशील</button>
             <button type="button" class="admin-tab-btn" data-tab="tab-directory" data-roles="developer,gramsevak,operator" data-label="गावातील संस्था व सुविधा" onclick="switchAdminTab('tab-directory', this)">गावातील संस्था व सुविधा</button>
             <button type="button" class="admin-tab-btn" data-tab="tab-custom-sections" data-roles="developer,gramsevak" data-label="नवीन सानुकूल विभाग जोडा" onclick="switchAdminTab('tab-custom-sections', this)">नवीन सानुकूल विभाग जोडा</button>
@@ -3146,6 +3146,13 @@
             <!-- Tab: Tax & UPI QR (Multi-Bank Accounts v17) -->
             <div class="admin-tab-pane" id="tab-tax">
                 <div class="info-card" style="border-left: 5px solid #16a34a;">
+                                        <div style="background:linear-gradient(135deg,#ecfdf5,#eff6ff); border:1.5px solid #16a34a; border-radius:12px; padding:14px 16px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <div style="font-size:18px; color:#15803d; font-weight:700;">नमुना क्र. ९ (Excel) व नमुना क्र. १० (पावती) स्वतंत्र कर प्रणाली</div>
+                            <div style="font-size:14.5px; color:var(--text-muted);">फक्त मास्टर ॲडमिनसाठी: डेमो Excel डाउनलोड, करदाता यादी अपलोड, ग्रामनिधी/पाणीपुरवठा खाते सेटिंग व UTR मंजुरी.</div>
+                        </div>
+                        <a href="tax-payment.html?mode=master" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="background:linear-gradient(135deg,#15803d,#166534); text-decoration:none; padding:9px 18px; font-size:16px;">कर व्यवस्थापन पॅनल उघडा ↗</a>
+                    </div>
                     <h3 style="color:#15803d; margin-bottom:4px;">घरपट्टी व पाणीपट्टी ऑनलाइन भरणा (एकापेक्षा जास्त बँक खाती व QR)</h3>
                     <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:14px;">ग्रामपंचायतीचे घरपट्टी खाते, पाणीपट्टी खाते किंवा ग्रामनिधी खाते अशी एकापेक्षा जास्त बँक खाती व त्यांचे स्वतंत्र UPI QR कोड येथे जोडा किंवा एडिट करा.</p>
                     <div class="grid-2">

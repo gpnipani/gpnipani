@@ -9,6 +9,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Khand:wght@600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
     <style>
         :root { --primary: #ea580c; --primary-dark: #c2410c; --secondary: #1e3a8a; --bg-body: #f8fafc; --bg-card: #ffffff; --bg-subtle: #f1f5f9; --text-main: #0f172a; --text-muted: #475569; --border-color: #e2e8f0; --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06); --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08); }
         [data-theme="dark"] { --primary: #fb923c; --primary-dark: #f97316; --secondary: #93c5fd; --bg-body: #0b1120; --bg-card: #111827; --bg-subtle: #1e293b; --text-main: #f8fafc; --text-muted: #cbd5e1; --border-color: #334155; }
@@ -208,6 +213,69 @@
             .font-size-btn { font-size: 12.5px !important; padding: 1px 5px !important; }
         }
 
+    
+        .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 15.5px; font-weight: 700; color: var(--text-main); margin-bottom: 5px; }
+        .form-control { width: 100%; padding: 9px 12px; border: 1.5px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle); color: var(--text-main); font-size: 16.5px; font-weight: 600; outline: none; }
+        .form-control:focus { border-color: var(--primary); background: var(--bg-card); }
+        .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); color: #fff; }
+        .btn-blue { background: linear-gradient(135deg, #1d4ed8, #1e3a8a); color: #fff; }
+        .btn-danger { background: linear-gradient(135deg, #dc2626, #991b1b); color: #fff; }
+        .badge-pending { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+        .badge-verify { background: #dbeafe; color: #1e40af; border: 1px solid #3b82f6; }
+        .badge-paid { background: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+        .badge-na { background: #e2e8f0; color: #334155; }
+        .tax-fund-card { border-radius: 16px; border: 1.5px solid var(--border-color); padding: 18px; background: var(--bg-card); box-shadow: var(--shadow-sm); }
+        .tax-fund-house { border-top: 5px solid #be123c; }
+        .tax-fund-water { border-top: 5px solid #0f766e; }
+        .bill-table { width: 100%; border-collapse: collapse; margin: 10px 0 14px; font-size: 15.5px; }
+        .bill-table th, .bill-table td { border: 1px solid var(--border-color); padding: 6px 8px; text-align: right; }
+        .bill-table th:first-child, .bill-table td:first-child { text-align: left; }
+        .bill-table thead th { background: var(--bg-subtle); color: var(--secondary); }
+        .bill-table tfoot td { background: var(--bg-subtle); font-weight: 700; font-size: 16.5px; border-top: 2px solid var(--text-muted); }
+        .qr-panel { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--bg-subtle); border: 1.5px dashed var(--border-color); border-radius: 14px; padding: 14px; margin-top: 10px; }
+        .qr-box { width: 164px; height: 164px; background: #fff; padding: 8px; border-radius: 12px; border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .btn-upload-doc { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; padding: 8px 14px; border-radius: 10px; font-size: 15px; font-weight: 700; background: linear-gradient(135deg, #eff6ff, #dbeafe); color: #1d4ed8; border: 1.5px dashed #2563eb; }
+        [data-theme="dark"] .btn-upload-doc { background: rgba(37,99,235,0.22); color: #93c5fd; border-color: #60a5fa; }
+        .tabs-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; }
+        .tab-pill { padding: 8px 15px; border-radius: 10px; border: 1.5px solid var(--border-color); background: var(--bg-subtle); color: var(--text-main); font-size: 15.5px; font-weight: 700; cursor: pointer; }
+        .tab-pill.active { background: var(--secondary); color: #fff; border-color: var(--secondary); }
+        .table-wrap { overflow-x: auto; }
+        .admin-tbl { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+        .admin-tbl th, .admin-tbl td { border: 1px solid var(--border-color); padding: 7px 9px; text-align: left; white-space: nowrap; }
+        .admin-tbl th { background: var(--bg-subtle); color: var(--secondary); }
+
+        /* Official Namuna No. 10 Receipt Styles (Exact Printed Format — Zero Handwritten Text) */
+        .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 12000; overflow-y: auto; }
+        .modal-backdrop.active { display: flex; }
+        .modal-box { background: var(--bg-card); border-radius: 16px; max-width: 720px; width: 100%; max-height: 92vh; overflow-y: auto; padding: 18px; position: relative; box-shadow: 0 24px 60px rgba(0,0,0,0.4); }
+        .namuna10-paper { color: #111827; font-family: 'Noto Sans Devanagari', 'Khand', sans-serif; border: 2px solid #1f2937; padding: 20px 22px; border-radius: 4px; max-width: 620px; margin: 0 auto; line-height: 1.45; }
+        .namuna10-house { background: #fce8e6; }
+        .namuna10-water { background: #e8f5e9; }
+        .n10-top-rule { display: flex; justify-content: space-between; font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+        .n10-title { text-align: center; font-size: 24px; font-weight: 800; letter-spacing: 0.3px; margin-bottom: 4px; color: #0f172a; }
+        .n10-subline { text-align: center; font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+        .n10-meta-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 15.5px; font-weight: 700; margin-bottom: 8px; }
+        .n10-book-pill { border: 1.5px solid #1f2937; border-radius: 10px; padding: 2px 12px; display: inline-block; }
+        .n10-fill-line { font-size: 15.5px; font-weight: 600; margin-bottom: 6px; }
+        .n10-val { display: inline-block; border-bottom: 1px dotted #1f2937; padding: 0 6px; font-weight: 700; color: #0f172a; }
+        .n10-table { width: 100%; border-collapse: collapse; margin: 10px 0 12px; font-size: 15px; background: rgba(255,255,255,0.22); }
+        .n10-table th, .n10-table td { border: 1.5px solid #1f2937; padding: 5px 8px; }
+        .n10-table th { text-align: center; font-weight: 700; }
+        .n10-table td { font-weight: 600; }
+        .n10-table td.num { text-align: right; font-weight: 700; }
+        .n10-table tr.n10-total-row td { border-top: 3px double #1f2937; border-bottom: 2px solid #1f2937; font-weight: 800; font-size: 16px; }
+        .n10-signs { display: flex; justify-content: space-between; margin-top: 26px; font-size: 15.5px; font-weight: 700; padding: 0 10px; }
+        .n10-footer { text-align: center; margin-top: 8px; font-size: 15.5px; font-weight: 700; }
+        .n10-online-note { text-align: center; margin-top: 10px; font-size: 12.5px; color: #374151; border-top: 1px dashed #6b7280; padding-top: 6px; }
+        .toast.toast-warn { background: linear-gradient(135deg, #991b1b, #dc2626) !important; border-color: #fecaca !important; }
+        @media print {
+            body * { visibility: hidden; }
+            #namuna10PrintArea, #namuna10PrintArea * { visibility: visible; }
+            #namuna10PrintArea { position: fixed; left: 0; top: 0; width: 100%; }
+        }
     </style>
 </head>
 <body>
@@ -279,15 +347,156 @@
         </div>
     </nav>
     <main class="container">
-        <div class="page-hero">
-            <h1 id="pageHeroTitle">घरपट्टी व पाणीपट्टी ऑनलाइन भरणा (UPI / QR)</h1>
-            <p id="pageHeroDesc">ग्रामपंचायतीचा अधिकृत बँक तपशील व UPI QR कोड वापरून घरबसल्या कर भरणा करा आणि WhatsApp वर पावती मिळवा.</p>
+        <div class="page-hero" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px;">
+            <div>
+                <h1 id="pageHeroTitle">घरपट्टी व पाणीपट्टी ऑनलाइन कर भरणा प्रणाली</h1>
+                <p id="pageHeroDesc">नमुना क्र. ९ नुसार स्वतंत्र कर तपासणी, ग्रामनिधी व पाणीपुरवठा खात्यांसाठी वेगळे डायनॅमिक UPI QR कोड व नमुना क्र. १० डिजिटल पावती.</p>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" id="btnToggleMasterPanel" class="btn" style="display:none; background:#fff; color:#1e3a8a;" onclick="toggleMasterTaxPanel()">मास्टर ॲडमिन कर व्यवस्थापन</button>
+            </div>
         </div>
-        <div id="taxPaymentContainer"></div>
-        <div style="margin-top: 28px; text-align: center;">
+
+        <!-- ==================== MASTER ADMIN ONLY PANEL (HIDDEN FOR NON-DEVELOPER) ==================== -->
+        <section id="masterTaxAdminSection" class="info-card" style="display:none; border-left: 6px solid #15803d;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                <div>
+                    <span class="badge badge-paid">फक्त मास्टर ॲडमिन अधिकार (Master Admin Only)</span>
+                    <h2 style="font-size:24px; color:var(--secondary); margin-top:4px;">नमुना क्र. ९ व नमुना क्र. १० — स्वतंत्र कर व्यवस्थापन पॅनल</h2>
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="toggleMasterTaxPanel(false)">नागरिक व्ह्यू पहा</button>
+            </div>
+
+            <div class="tabs-row">
+                <button type="button" class="tab-pill active" onclick="switchMasterTaxTab('mtab-accounts', this)">१. ग्रामनिधी व पाणीपुरवठा खाते</button>
+                <button type="button" class="tab-pill" onclick="switchMasterTaxTab('mtab-excel', this)">२. डेमो Excel व यादी अपलोड</button>
+                <button type="button" class="tab-pill" onclick="switchMasterTaxTab('mtab-verify', this)">३. UTR पडताळणी व नमुना १० मंजुरी</button>
+                <button type="button" class="tab-pill" onclick="switchMasterTaxTab('mtab-report', this)">४. करदाता यादी व वसुली अहवाल</button>
+            </div>
+
+            <!-- Master Tab 1: Dual Bank/UPI Accounts -->
+            <div id="mtab-accounts" class="mtab-pane">
+                <div class="grid-2">
+                    <div class="tax-fund-card tax-fund-house">
+                        <h3 style="color:#be123c; margin-bottom:10px;">खाते १: ग्रामनिधी खाते (फक्त घरपट्टी कर)</h3>
+                        <div class="form-group"><label>खातेदाराचे नाव</label><input type="text" class="form-control" id="cfgHouseAccName" placeholder="उदा. ग्रामनिधी खाते, ग्रामपंचायत पिंपळगाव निपाणी"></div>
+                        <div class="form-group"><label>बँकेचे नाव</label><input type="text" class="form-control" id="cfgHouseBank" placeholder="उदा. स्टेट बँक ऑफ इंडिया / जिल्हा मध्यवर्ती बँक"></div>
+                        <div class="form-group"><label>खाते क्रमांक / IFSC</label><input type="text" class="form-control" id="cfgHouseAccNo" placeholder="खाते क्र. व IFSC"></div>
+                        <div class="form-group"><label>अधिकृत UPI ID (ग्रामनिधी) <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="cfgHouseUpi" placeholder="उदा. gramnidhi.gpnipani@sbi"></div>
+                        <div class="form-group"><label>WhatsApp संपर्क क्रमांक</label><input type="text" inputmode="numeric" maxlength="10" class="form-control" id="cfgHouseWa" placeholder="१० अंकी नंबर"></div>
+                    </div>
+                    <div class="tax-fund-card tax-fund-water">
+                        <h3 style="color:#0f766e; margin-bottom:10px;">खाते २: पाणीपुरवठा खाते (फक्त पाणीपट्टी कर)</h3>
+                        <div class="form-group"><label>खातेदाराचे नाव</label><input type="text" class="form-control" id="cfgWaterAccName" placeholder="उदा. पाणीपुरवठा निधी, ग्रामपंचायत पिंपळगाव निपाणी"></div>
+                        <div class="form-group"><label>बँकेचे नाव</label><input type="text" class="form-control" id="cfgWaterBank" placeholder="उदा. जिल्हा मध्यवर्ती सहकारी बँक"></div>
+                        <div class="form-group"><label>खाते क्रमांक / IFSC</label><input type="text" class="form-control" id="cfgWaterAccNo" placeholder="खाते क्र. व IFSC"></div>
+                        <div class="form-group"><label>अधिकृत UPI ID (पाणीपुरवठा) <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="cfgWaterUpi" placeholder="उदा. panipurvatha.gpnipani@sbi"></div>
+                        <div class="form-group"><label>WhatsApp संपर्क क्रमांक</label><input type="text" inputmode="numeric" maxlength="10" class="form-control" id="cfgWaterWa" placeholder="१० अंकी नंबर"></div>
+                    </div>
+                </div>
+                <div class="grid-3" style="margin-top:12px;">
+                    <div class="form-group"><label>आर्थिक वर्ष (नमुना १० साठी)</label><input type="text" class="form-control" id="cfgTaxFy" placeholder="उदा. २०२६ - २०२७"></div>
+                    <div class="form-group"><label>ग्रामपंचायत नाव</label><input type="text" class="form-control" id="cfgTaxGpName" placeholder="पिंपळगाव निपाणी"></div>
+                    <div class="form-group"><label>तालुका व जिल्हा</label><input type="text" class="form-control" id="cfgTaxTalDist" placeholder="ता. अकोले, जि. अहिल्यानगर"></div>
+                </div>
+                <div style="text-align:right; margin-top:8px;">
+                    <button type="button" class="btn btn-green" onclick="saveMasterTaxConfig()">दोन्ही खात्यांची सेटिंग सेव्ह करा</button>
+                </div>
+            </div>
+
+            <!-- Master Tab 2: Demo Excel Download & Upload -->
+            <div id="mtab-excel" class="mtab-pane" style="display:none;">
+                <div class="grid-2">
+                    <div class="info-card" style="margin:0; background:var(--bg-subtle);">
+                        <h3 style="color:var(--secondary); margin-bottom:6px;">पायरी १: नमुना क्र. ९ डेमो Excel डाउनलोड करा</h3>
+                        <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">या डेमो Excel मध्ये घरपट्टी (थकबाकी + चालू + दिवाबत्ती + आरोग्य कर) आणि पाणीपट्टी (सामान्य/खास थकबाकी + चालू) यांचे तयार कॉलम्स व बेरजेचे फॉर्मुले आहेत.</p>
+                        <button type="button" class="btn btn-blue" onclick="downloadDemoNamuna9Excel()">📥 डेमो Excel फाईल डाउनलोड करा (.xlsx)</button>
+                    </div>
+                    <div class="info-card" style="margin:0; background:var(--bg-subtle);">
+                        <h3 style="color:var(--primary); margin-bottom:6px;">पायरी २: भरलेली नमुना क्र. ९ Excel / CSV अपलोड करा</h3>
+                        <p style="font-size:15px; color:var(--text-muted); margin-bottom:12px;">माहिती भरलेली .xlsx, .xls किंवा .csv फाईल निवडा. एकूण घरपट्टी, एकूण पाणीपट्टी व एकूण कर आपोआप मोजला जाईल.</p>
+                        <label class="btn-upload-doc">
+                            <span>📤 नमुना ९ Excel फाईल निवडा</span>
+                            <input type="file" id="inpTaxExcelUpload" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleNamuna9ExcelUpload(this)">
+                        </label>
+                        <div id="excelUploadPreviewMsg" style="margin-top:10px; font-size:15px; color:#15803d;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Master Tab 3: UTR Payment Verification & Namuna 10 Approval -->
+            <div id="mtab-verify" class="mtab-pane" style="display:none;">
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+                    <button type="button" class="btn btn-secondary" onclick="renderMasterVerifyList('all')">सर्व भरणा विनंत्या</button>
+                    <button type="button" class="btn btn-secondary" onclick="renderMasterVerifyList('house')">फक्त ग्रामनिधी (घरपट्टी)</button>
+                    <button type="button" class="btn btn-secondary" onclick="renderMasterVerifyList('water')">फक्त पाणीपुरवठा (पाणीपट्टी)</button>
+                </div>
+                <div id="masterVerifyList"></div>
+            </div>
+
+            <!-- Master Tab 4: Taxpayer Records & Recovery Report -->
+            <div id="mtab-report" class="mtab-pane" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+                    <div id="masterRecoverySummary" style="font-size:16px; color:var(--secondary);"></div>
+                    <button type="button" class="btn btn-green" onclick="downloadTaxRecoveryExcel()">📊 अद्ययावत वसुली अहवाल डाउनलोड करा (.xlsx)</button>
+                </div>
+                <div class="table-wrap" id="masterTaxRecordsTable"></div>
+            </div>
+        </section>
+
+        <!-- ==================== CITIZEN TAX LOOKUP & DUAL PAYMENT VIEW ==================== -->
+        <section id="citizenTaxPortalSection">
+            <div class="info-card" style="border-left: 5px solid var(--secondary);">
+                <h2 style="font-size:23px; color:var(--secondary); margin-bottom:4px;">तुमचा घरपट्टी व पाणीपट्टी कर तपासा</h2>
+                <p style="font-size:15.5px; color:var(--text-muted); margin-bottom:14px;">गोपनीयतेसाठी तुमचा <strong>मालमत्ता / घर क्रमांक</strong> आणि ग्रामपंचायतीकडे नोंदवलेला <strong>१०-अंकी मोबाईल क्रमांक</strong> दोन्ही अचूक टाका.</p>
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label>मालमत्ता / घर क्रमांक <span style="color:#dc2626;">*</span></label>
+                        <input type="text" class="form-control" id="citSearchPropNo" placeholder="उदा. 105">
+                    </div>
+                    <div class="form-group">
+                        <label>नोंदणीकृत मोबाईल क्रमांक <span style="color:#dc2626;">*</span></label>
+                        <input type="text" inputmode="numeric" maxlength="10" class="form-control" id="citSearchMobile" placeholder="१० अंकी मोबाईल नंबर" oninput="this.value=toAsciiDigits(this.value).replace(/\D/g,'').slice(0,10)">
+                    </div>
+                    <div class="form-group">
+                        <label>सुरक्षा पडताळणी: <span id="taxCaptchaQ" style="color:var(--primary);">३ + ४ = ?</span> <span style="color:#dc2626;">*</span></label>
+                        <div style="display:flex; gap:6px;">
+                            <input type="text" inputmode="numeric" class="form-control" id="taxCaptchaAns" placeholder="उत्तर">
+                            <button type="button" class="btn btn-secondary" style="padding:6px 10px;" onclick="refreshTaxCaptcha()" title="नवीन प्रश्न">↻</button>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:4px;">
+                    <div id="taxLookupHint" style="font-size:14.5px; color:var(--text-muted);">नोंदणीकृत मोबाईल क्रमांक नसल्यास ग्रामपंचायत कार्यालयात अपडेट करून घ्या.</div>
+                    <button type="button" class="btn btn-primary" style="padding:10px 24px; font-size:17.5px;" onclick="lookupCitizenTaxBill()">🔍 माझा कर तपासा</button>
+                </div>
+            </div>
+
+            <!-- Dynamic Citizen Bill Result -->
+            <div id="citizenBillResultHost" style="display:none;"></div>
+        </section>
+
+        <div style="margin-top: 26px; text-align: center;">
             <a href="index.html" class="btn btn-secondary">← मुख्य पृष्ठावर परत जा</a>
         </div>
     </main>
+
+    <!-- Official Namuna No. 10 Receipt Modal -->
+    <div class="modal-backdrop" id="namuna10Modal" onclick="if(event.target===this) closeNamuna10Modal();">
+        <div class="modal-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                <strong style="font-size:19px; color:var(--secondary);">अधिकृत नमुना नं. १० — डिजिटल कर पावती</strong>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button type="button" class="btn btn-blue" style="padding:6px 12px; font-size:14.5px;" onclick="downloadNamuna10As('jpg')">⬇ JPG पावती</button>
+                    <button type="button" class="btn btn-green" style="padding:6px 12px; font-size:14.5px;" onclick="downloadNamuna10As('pdf')">⬇ PDF पावती</button>
+                    <button type="button" class="btn btn-secondary" style="padding:6px 12px; font-size:14.5px;" onclick="window.print()">🖨 प्रिंट</button>
+                    <button type="button" class="btn btn-secondary" style="padding:6px 11px;" onclick="closeNamuna10Modal()">✕</button>
+                </div>
+            </div>
+            <div id="namuna10PrintArea"></div>
+        </div>
+    </div>
+
     <footer>
         <div class="gov-footer-meta-bar" style="max-width:900px; margin:0 auto 12px;">
             <span class="gov-meta-pill"><span>एकूण भेटी (Visitors): <strong id="portalVisitorCountVal">...</strong></span></span>
@@ -298,321 +507,897 @@
         <div>मु. पो. पिंपळगाव निपाणी, ता. अकोले, जि. अहिल्यानगर (महाराष्ट्र) - ४२२६०५</div>
         <div style="margin-top:6px;">© २०२६ ग्रामपंचायत पिंपळगाव निपाणी | <a href="https://gpnipani.online">https://gpnipani.online</a> | Website Design by <strong>Anil Bhaurao Tormal</strong></div>
     </footer>
+
     <div id="pageToast" class="toast"></div>
+
     <script>
         const FB_DB_URL = 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app';
-        function showToast(msg) {
+        const TAX_NODE_URL = FB_DB_URL + '/grampanchayatTaxSystem';
+        const CLOUDINARY_CLOUD = 'tvqzwvy5';
+        const CLOUDINARY_PRESET = 'gp_portal';
+
+        let taxSystemState = {
+            config: {
+                gpName: 'पिंपळगाव निपाणी',
+                taluka: 'अकोले',
+                district: 'अहिल्यानगर',
+                fyYear: '२०२६ - २०२७',
+                houseAccount: {
+                    accName: 'ग्रामनिधी खाते, ग्रामपंचायत पिंपळगाव निपाणी',
+                    bankName: '',
+                    accNo: '',
+                    upiId: '',
+                    whatsapp: ''
+                },
+                waterAccount: {
+                    accName: 'पाणीपुरवठा निधी, ग्रामपंचायत पिंपळगाव निपाणी',
+                    bankName: '',
+                    accNo: '',
+                    upiId: '',
+                    whatsapp: ''
+                }
+            },
+            records: [],
+            payments: []
+        };
+
+        let taxCaptchaExpected = 7;
+        let failedAttempts = 0;
+        let lockUntilTs = 0;
+        let activeTaxRecord = null;
+        let activeReceiptMeta = { filename: 'Namuna10_Receipt' };
+
+        function escapeHtml(str) {
+            return String(str == null ? '' : str)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function toAsciiDigits(str) {
+            const m = {'०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9'};
+            return String(str == null ? '' : str).replace(/[०-९]/g, d => m[d] || d);
+        }
+        function toMarathiDigits(num) {
+            const d = ['०','१','२','३','४','५','६','७','८','९'];
+            return String(num == null ? '0' : num).replace(/\d/g, x => d[Number(x)] || x);
+        }
+        function parseNum(v) {
+            const n = Number(toAsciiDigits(String(v == null ? '0' : v)).replace(/[^0-9.-]/g, ''));
+            return isNaN(n) ? 0 : Math.round(n * 100) / 100;
+        }
+        function showToast(msg, isWarn) {
             const t = document.getElementById('pageToast');
             if (!t) return;
+            const autoWarn = typeof isWarn === 'boolean' ? isWarn : /कृपया|चुकीच|आढळल|नाही|थांबा|बंद|अवैध/.test(String(msg || ''));
+            t.classList.toggle('toast-warn', autoWarn);
             t.textContent = msg;
             t.classList.add('show');
-            setTimeout(() => t.classList.remove('show'), 2600);
+            clearTimeout(window._taxToastTimer);
+            window._taxToastTimer = setTimeout(() => t.classList.remove('show'), 4000);
         }
         function applySavedTheme() {
             const t = localStorage.getItem('gp_theme_v5') || 'light';
             document.documentElement.setAttribute('data-theme', t);
-            const btn = document.getElementById('themeBtn');
-            if (btn) btn.textContent = t === 'dark' ? 'डार्क' : 'लाईट';
+            const tb = document.getElementById('themeBtn');
+            if (tb) tb.textContent = (t === 'dark') ? 'डार्क' : 'लाईट';
         }
         function togglePageTheme() {
-            const next = (document.documentElement.getAttribute('data-theme') || 'light') === 'dark' ? 'light' : 'dark';
-            localStorage.setItem('gp_theme_v5', next);
+            const cur = document.documentElement.getAttribute('data-theme') || 'light';
+            const nxt = cur === 'dark' ? 'light' : 'dark';
+            localStorage.setItem('gp_theme_v5', nxt);
             applySavedTheme();
         }
-        applySavedTheme();
-        
-        function syncSubpageNavWithState(portalData) {
-            const nav = document.getElementById('subNavLinks');
-            if (!nav || !portalData) return;
-            const vis = portalData.visibility || {};
-            nav.querySelectorAll('[data-nav-sec]').forEach(el => {
-                const k = el.getAttribute('data-nav-sec');
-                if (k === 'bannermaker') {
-                    el.style.display = (vis.bannermaker === true) ? '' : 'none';
-                } else if (k && vis[k] === false) {
-                    el.style.display = 'none';
-                } else {
-                    el.style.display = '';
-                }
-            });
-            nav.querySelectorAll('.dynamic-custom-nav-item').forEach(el => el.remove());
-            const csList = Array.isArray(portalData.customSections) ? portalData.customSections : [];
-            if (vis.customsections === false || !csList.length) return;
-            const urlParams = new URLSearchParams(window.location.search);
-            const activeCsId = urlParams.get('id') || '';
-            csList.forEach((cs, idx) => {
-                if (!cs || cs.visible === false || cs.showInMenu === false || !cs.title) return;
-                const cid = cs.id || ('cs_' + idx);
-                const li = document.createElement('li');
-                li.className = 'dynamic-custom-nav-item';
-                const isAct = (window.location.pathname.endsWith('custom-section.html') && activeCsId === cid);
-                li.innerHTML = `<a href="custom-section.html?id=${encodeURIComponent(cid)}"${isAct ? ' class="active-page"' : ''}>${cs.title}</a>`;
-                nav.appendChild(li);
-            });
+        function adjustPortalFontScale(delta) {
+            const cur = Number(localStorage.getItem('gp_font_scale_v1') || '1');
+            const nxt = Math.min(1.24, Math.max(0.86, Math.round((cur + delta) * 100) / 100));
+            localStorage.setItem('gp_font_scale_v1', String(nxt));
+            document.documentElement.style.fontSize = (nxt * 100) + '%';
         }
-        (async function loadSubpageDynamicMenu() {
-            let data = null;
-            try { data = JSON.parse(localStorage.getItem('gp_portal_v6') || 'null'); } catch (e) {}
-            if (data) syncSubpageNavWithState(data);
+        function resetPortalFontScale() {
+            localStorage.setItem('gp_font_scale_v1', '1');
+            document.documentElement.style.fontSize = '100%';
+        }
+        function getMasterSessionToken() {
             try {
-                const res = await fetch('https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app/grampanchayatPortal.json');
-                const remote = await res.json();
-                if (remote && typeof remote === 'object') syncSubpageNavWithState(remote);
+                const raw = localStorage.getItem('gp_saved_session_v1');
+                if (!raw) return null;
+                const s = JSON.parse(raw);
+                if (s && s.role === 'developer') return s.token || 'dev_local';
             } catch (e) {}
-        })();
-
-        
-        const DEFAULT_TAX_ACCOUNTS = [{
-            label: 'घरपट्टी व पाणीपट्टी खाते',
-            bankName: 'अहमदनगर जिल्हा मध्यवर्ती सहकारी बँक (ADCC) / राष्ट्रीयीकृत बँक',
-            accName: 'ग्रामपंचायत फंड, पिंपळगाव निपाणी',
-            accNo: 'कार्यालयातून तपासून भरा',
-            ifsc: 'IFSC कोड भरा',
-            upiId: 'gpnipani@upi',
-            whatsapp: '9975571585',
-            qrPhoto: '',
-            note: 'घरपट्टी व पाणीपट्टी ऑनलाइन भरल्यानंतर पेमेंटचा स्क्रीनशॉट, तुमचे नाव व घर क्रमांक खालील WhatsApp बटनावर पाठवावा. पावती ग्रामपंचायत कार्यालयातून अथवा WhatsApp वर दिली जाईल.'
-        }];
-        function optCloudImg(u) {
-            if (u && u.includes('res.cloudinary.com') && u.includes('/image/upload/') && !u.includes('/w_800,')) {
-                return u.replace('/image/upload/', '/image/upload/w_800,q_auto,f_auto/');
-            }
-            return u || '';
+            return null;
         }
-        function renderTaxAccounts(accounts, gpName) {
-            const host = document.getElementById('taxPaymentContainer');
-            if (!host) return;
-            const list = (Array.isArray(accounts) && accounts.length) ? accounts : DEFAULT_TAX_ACCOUNTS;
-            host.innerHTML = list.map((d, idx) => {
-                const waDigits = String(d.whatsapp || '').replace(/\D/g, '');
-                const waMsg = encodeURIComponent(`नमस्कार ${gpName || 'ग्रामपंचायत पिंपळगाव निपाणी'}, मी ${d.label || 'घरपट्टी / पाणीपट्टी'} ऑनलाइन भरली आहे. खाली पेमेंटचा स्क्रीनशॉट व घर क्रमांक पाठवत आहे.`);
-                const waHref = waDigits ? `https://wa.me/91${waDigits.slice(-10)}?text=${waMsg}` : '';
-                return `
-                <div class="info-card" style="border-left: 5px solid #16a34a; margin-bottom: 20px;">
-                    <div class="tax-split-grid">
-                        <div>
-                            <span class="badge" style="margin-bottom:8px;">${d.label || 'ऑनलाइन कर भरणा सुविधा'}</span>
-                            <h2 style="font-size:24px; color:var(--secondary); margin-bottom:10px;">${d.accName || 'ग्रामपंचायत फंड'}</h2>
-                            <div style="display:flex; flex-direction:column; gap:7px; font-size:17.5px; color:var(--text-main); margin-bottom:14px;">
-                                <div><strong>बँकेचे नाव:</strong> ${d.bankName || '-'}</div>
-                                <div><strong>खाते क्रमांक:</strong> ${d.accNo || '-'}</div>
-                                <div><strong>IFSC कोड:</strong> ${d.ifsc || '-'}</div>
-                                <div><strong>UPI ID:</strong> <span style="color:var(--primary);">${d.upiId || '-'}</span></div>
-                            </div>
-                            ${d.note ? `<p style="font-size:15.5px; color:var(--text-muted); background:var(--bg-subtle); padding:12px 14px; border-radius:10px; margin-bottom:16px;">${d.note}</p>` : ''}
-                            <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                                ${waHref ? `<a href="${waHref}" target="_blank" rel="noopener" class="btn" style="background:linear-gradient(135deg,#16a34a,#15803d); color:#fff; padding:10px 18px;">WhatsApp वर पावती स्क्रीनशॉट पाठवा</a>` : ''}
-                                ${d.upiId ? `<button type="button" class="btn btn-secondary" onclick="navigator.clipboard && navigator.clipboard.writeText('${String(d.upiId).replace(/'/g, '')}'); showToast('UPI ID कॉपी झाला!');">UPI ID कॉपी करा</button>` : ''}
-                            </div>
-                        </div>
-                        <div class="tax-qr-box">
-                            ${d.qrPhoto
-                                ? `<img src="${optCloudImg(d.qrPhoto)}" alt="Gram Panchayat UPI QR Code"><div style="font-size:16px; color:var(--secondary);"><strong>कोणत्याही UPI App ने स्कॅन करा</strong></div>`
-                                : `<div style="padding:30px 14px; color:var(--text-muted); font-size:16px;">अधिकृत UPI QR कोड अद्याप अपलोड केलेला नाही.<br><span style="font-size:14.5px;">(ॲडमिन पॅनल → घरपट्टी व पाणीपट्टी टॅबमधून QR फोटो अपलोड करा)</span></div>`
+        function isMasterAdmin() {
+            return Boolean(getMasterSessionToken());
+        }
+
+        const MAR_0_99 = [
+            'शून्य','एक','दोन','तीन','चार','पाच','सहा','सात','आठ','नऊ',
+            'दहा','अकरा','बारा','तेरा','चौदा','पंधरा','सोळा','सतरा','अठरा','एकोणीस',
+            'वीस','एकवीस','बावीस','तेवीस','चोवीस','पंचवीस','सव्वीस','सत्तावीस','अठ्ठावीस','एकोणतीस',
+            'तीस','एकतीस','बत्तीस','तेहतीस','चौतीस','पस्तीस','छत्तीस','सदतीस','अडतीस','एकोणचाळीस',
+            'चाळीस','एक्केचाळीस','बेचाळीस','त्रेचाळीस','चव्वेचाळीस','पंचेचाळीस','सेहेचाळीस','सत्तेचाळीस','अठ्ठेचाळीस','एकोणपन्नास',
+            'पन्नास','एकावन्न','बावन्न','त्रेपन्न','चोपन्न','पंचावन्न','छप्पन्न','सत्तावन्न','अठ्ठावन्न','एकोणसाठ',
+            'साठ','एकसष्ठ','बासष्ठ','त्रेसष्ठ','चौसष्ठ','पासष्ठ','सहासष्ठ','सदुसष्ठ','अडुसष्ठ','एकोणसत्तर',
+            'सत्तर','एक्काहत्तर','बाहत्तर','त्र्याहत्तर','चौऱ्याहत्तर','पंचाहत्तर','शहात्तर','सत्याहत्तर','अठ्ठ्याहत्तर','एकोणऐंशी',
+            'ऐंशी','एक्क्याऐंशी','ब्याऐंशी','त्र्याऐंशी','चौऱ्याऐंशी','पंच्याऐंशी','शहाऐंशी','सत्त्याऐंशी','अठ्ठ्याऐंशी','एकोणनव्वद',
+            'नव्वद','एक्क्याण्णव','ब्याण्णव','त्र्याण्णव','चौऱ्याण्णव','पंच्याण्णव','शहाण्णव','सत्त्याण्णव','अठ्ठ्याण्णव','नव्व्याण्णव'
+        ];
+        function numberToMarathiWords(num) {
+            let n = Math.floor(Math.abs(Number(num) || 0));
+            if (n === 0) return 'शून्य';
+            let parts = [];
+            const lakh = Math.floor(n / 100000); n %= 100000;
+            const thou = Math.floor(n / 1000); n %= 1000;
+            const hund = Math.floor(n / 100); n %= 100;
+            if (lakh > 0) parts.push((lakh < 100 ? MAR_0_99[lakh] : String(lakh)) + ' लाख');
+            if (thou > 0) parts.push(MAR_0_99[thou] + ' हजार');
+            if (hund > 0) parts.push(MAR_0_99[hund] + 'शे');
+            if (n > 0) parts.push(MAR_0_99[n]);
+            return parts.join(' ');
+        }
+
+        function refreshTaxCaptcha() {
+            const a = Math.floor(2 + Math.random() * 8);
+            const b = Math.floor(1 + Math.random() * 8);
+            taxCaptchaExpected = a + b;
+            const q = document.getElementById('taxCaptchaQ');
+            const inp = document.getElementById('taxCaptchaAns');
+            if (q) q.textContent = `${toMarathiDigits(a)} + ${toMarathiDigits(b)} = ?`;
+            if (inp) inp.value = '';
+        }
+
+        function computeRecordTotals(r) {
+            const hArr = parseNum(r.houseArrears), hCur = parseNum(r.houseCurrent);
+            const lArr = parseNum(r.lightArrears), lCur = parseNum(r.lightCurrent);
+            const hlArr = parseNum(r.healthArrears), hlCur = parseNum(r.healthCurrent);
+            const rent = parseNum(r.plotRent), hNot = parseNum(r.houseNoticeFee), pen = parseNum(r.penaltyOrRebate);
+            const houseArrearsTotal = hArr + lArr + hlArr;
+            const houseCurrentTotal = hCur + lCur + hlCur + rent + hNot + pen;
+            const houseTotal = Math.max(0, houseArrearsTotal + houseCurrentTotal);
+
+            const wgArr = parseNum(r.waterGenArrears), wgCur = parseNum(r.waterGenCurrent);
+            const wsArr = parseNum(r.waterSpecArrears), wsCur = parseNum(r.waterSpecCurrent);
+            const wNot = parseNum(r.waterNoticeFee), wWar = parseNum(r.warrantFee);
+            const waterArrearsTotal = wgArr + wsArr;
+            const waterCurrentTotal = wgCur + wsCur + wNot + wWar;
+            const waterTotal = Math.max(0, waterArrearsTotal + waterCurrentTotal);
+
+            return Object.assign({}, r, {
+                houseArrears: hArr, houseCurrent: hCur,
+                lightArrears: lArr, lightCurrent: lCur,
+                healthArrears: hlArr, healthCurrent: hlCur,
+                plotRent: rent, houseNoticeFee: hNot, penaltyOrRebate: pen,
+                houseArrearsTotal, houseCurrentTotal, houseTotal,
+                waterGenArrears: wgArr, waterGenCurrent: wgCur,
+                waterSpecArrears: wsArr, waterSpecCurrent: wsCur,
+                waterUnits: parseNum(r.waterUnits),
+                waterNoticeFee: wNot, warrantFee: wWar,
+                waterArrearsTotal, waterCurrentTotal, waterTotal,
+                grandTotal: houseTotal + waterTotal
+            });
+        }
+
+        async function loadTaxSystemState() {
+            try {
+                const local = localStorage.getItem('gp_tax_system_v50');
+                if (local) {
+                    const parsed = JSON.parse(local);
+                    if (parsed && parsed.config) taxSystemState = Object.assign(taxSystemState, parsed);
+                }
+            } catch (e) {}
+            try {
+                const res = await fetch(TAX_NODE_URL + '.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const remote = await res.json();
+                    if (remote && typeof remote === 'object') {
+                        if (remote.config) taxSystemState.config = Object.assign(taxSystemState.config, remote.config);
+                        if (remote.records) taxSystemState.records = Array.isArray(remote.records) ? remote.records.filter(Boolean) : Object.values(remote.records).filter(Boolean);
+                        if (remote.payments) taxSystemState.payments = Array.isArray(remote.payments) ? remote.payments.filter(Boolean) : Object.values(remote.payments).filter(Boolean);
+                        try { localStorage.setItem('gp_tax_system_v50', JSON.stringify(taxSystemState)); } catch (e) {}
+                    }
+                }
+            } catch (e) {}
+            populateMasterTaxInputs();
+            if (isMasterAdmin()) {
+                const btn = document.getElementById('btnToggleMasterPanel');
+                if (btn) btn.style.display = 'inline-flex';
+                const params = new URLSearchParams(window.location.search);
+                if (params.get('mode') === 'master') toggleMasterTaxPanel(true);
+            }
+        }
+
+        async function saveTaxSystemState() {
+            try { localStorage.setItem('gp_tax_system_v50', JSON.stringify(taxSystemState)); } catch (e) {}
+            const tok = getMasterSessionToken();
+            const urls = (tok && tok !== 'dev_local')
+                ? [TAX_NODE_URL + '.json?auth=' + encodeURIComponent(tok), TAX_NODE_URL + '.json']
+                : [TAX_NODE_URL + '.json'];
+            for (const u of urls) {
+                try {
+                    const res = await fetch(u, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(taxSystemState)
+                    });
+                    if (res.ok) return true;
+                } catch (e) {}
+            }
+            return false;
+        }
+
+        function toggleMasterTaxPanel(forceShow) {
+            if (!isMasterAdmin()) { showToast('हा विभाग फक्त मास्टर ॲडमिनसाठी राखीव आहे.', true); return; }
+            const sec = document.getElementById('masterTaxAdminSection');
+            if (!sec) return;
+            const show = (typeof forceShow === 'boolean') ? forceShow : (sec.style.display === 'none');
+            sec.style.display = show ? 'block' : 'none';
+            if (show) {
+                populateMasterTaxInputs();
+                renderMasterVerifyList('all');
+                renderMasterRecordsTable();
+                sec.scrollIntoView({ behavior: 'smooth' });
+            }
+        }
+
+        function switchMasterTaxTab(tabId, btnEl) {
+            document.querySelectorAll('.mtab-pane').forEach(p => p.style.display = 'none');
+            document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+            const pane = document.getElementById(tabId);
+            if (pane) pane.style.display = 'block';
+            if (btnEl) btnEl.classList.add('active');
+            if (tabId === 'mtab-verify') renderMasterVerifyList('all');
+            if (tabId === 'mtab-report') renderMasterRecordsTable();
+        }
+
+        function populateMasterTaxInputs() {
+            const c = taxSystemState.config || {};
+            const h = c.houseAccount || {};
+            const w = c.waterAccount || {};
+            const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+            setV('cfgHouseAccName', h.accName); setV('cfgHouseBank', h.bankName); setV('cfgHouseAccNo', h.accNo); setV('cfgHouseUpi', h.upiId); setV('cfgHouseWa', h.whatsapp);
+            setV('cfgWaterAccName', w.accName); setV('cfgWaterBank', w.bankName); setV('cfgWaterAccNo', w.accNo); setV('cfgWaterUpi', w.upiId); setV('cfgWaterWa', w.whatsapp);
+            setV('cfgTaxFy', c.fyYear || '२०२६ - २०२७');
+            setV('cfgTaxGpName', c.gpName || 'पिंपळगाव निपाणी');
+            setV('cfgTaxTalDist', `ता. ${c.taluka || 'अकोले'}, जि. ${c.district || 'अहिल्यानगर'}`);
+        }
+
+        async function saveMasterTaxConfig() {
+            if (!isMasterAdmin()) return;
+            const g = id => (document.getElementById(id)?.value || '').trim();
+            const td = g('cfgTaxTalDist');
+            const mTal = td.match(/ता\.\s*([^,]+)/);
+            const mDist = td.match(/जि\.\s*(.+)$/);
+            taxSystemState.config = {
+                gpName: g('cfgTaxGpName') || 'पिंपळगाव निपाणी',
+                taluka: mTal ? mTal[1].trim() : 'अकोले',
+                district: mDist ? mDist[1].trim() : 'अहिल्यानगर',
+                fyYear: g('cfgTaxFy') || '२०२६ - २०२७',
+                houseAccount: { accName: g('cfgHouseAccName'), bankName: g('cfgHouseBank'), accNo: g('cfgHouseAccNo'), upiId: g('cfgHouseUpi'), whatsapp: toAsciiDigits(g('cfgHouseWa')).replace(/\D/g,'').slice(-10) },
+                waterAccount: { accName: g('cfgWaterAccName'), bankName: g('cfgWaterBank'), accNo: g('cfgWaterAccNo'), upiId: g('cfgWaterUpi'), whatsapp: toAsciiDigits(g('cfgWaterWa')).replace(/\D/g,'').slice(-10) }
+            };
+            await saveTaxSystemState();
+            showToast('ग्रामनिधी व पाणीपुरवठा खात्यांची सेटिंग सेव्ह झाली!', false);
+        }
+
+        function downloadDemoNamuna9Excel() {
+            if (typeof XLSX === 'undefined') { showToast('Excel लायब्ररी लोड होत आहे, २ सेकंदांनी पुन्हा प्रयत्न करा.', true); return; }
+            const headers = [
+                'प्रभाग क्र.', 'मालमत्ता क्रमांक', 'करदात्याचे नाव', 'मोबाईल क्रमांक', 'आर्थिक वर्ष', 'बिल क्र.',
+                'घरपट्टी थकबाकी', 'घरपट्टी चालू', 'दिवाबत्ती कर थकबाकी', 'दिवाबत्ती कर चालू',
+                'आरोग्य कर थकबाकी', 'आरोग्य कर चालू', 'जागा भाडे', 'घरपट्टी नोटीस फी', '५% दंड किंवा सुट', 'एकूण घरपट्टी',
+                'सामान्य पाणीपट्टी थकबाकी', 'सामान्य पाणीपट्टी चालू', 'खास पाणीपट्टी थकबाकी', 'खास पाणीपट्टी चालू',
+                'एकूण युनिट', 'पाणीपट्टी नोटीस फी', 'वारंट फी', 'एकूण पाणीपट्टी', 'एकूण भरावयाचा कर'
+            ];
+            const sampleRows = [
+                ['१', '101', 'उदाहरण करदाता १', '9800000001', '२०२६ - २०२७', 'B-101', 500, 600, 25, 25, 25, 25, 0, 0, 0, 1200, 0, 0, 600, 600, 0, 0, 0, 1200, 2400],
+                ['२', '102', 'उदाहरण करदाता २', '9800000002', '२०२६ - २०२७', 'B-102', 0, 800, 0, 45, 0, 45, 0, 0, 0, 890, 0, 0, 0, 0, 0, 0, 0, 0, 890]
+            ];
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...sampleRows]);
+            ws['P2'] = { f: 'SUM(G2:O2)' }; ws['X2'] = { f: 'SUM(Q2:T2)+V2+W2' }; ws['Y2'] = { f: 'P2+X2' };
+            ws['P3'] = { f: 'SUM(G3:O3)' }; ws['X3'] = { f: 'SUM(Q3:T3)+V3+W3' }; ws['Y3'] = { f: 'P3+X3' };
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Namuna_9_Tax_List');
+            XLSX.writeFile(wb, 'Demo_Namuna9_Tax_Upload_Format.xlsx');
+            showToast('नमुना क्र. ९ डेमो Excel फाईल डाउनलोड झाली!', false);
+        }
+
+        function handleNamuna9ExcelUpload(inputEl) {
+            if (!isMasterAdmin()) return;
+            const file = inputEl && inputEl.files && inputEl.files[0];
+            if (!file) return;
+            if (typeof XLSX === 'undefined') { showToast('Excel लायब्ररी लोड होत आहे, कृपया पुन्हा प्रयत्न करा.', true); return; }
+            const reader = new FileReader();
+            reader.onload = async (ev) => {
+                try {
+                    const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+                    const ws = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+                    const parsed = [];
+                    rows.forEach(row => {
+                        const getCol = (keys) => {
+                            for (const k of keys) {
+                                if (row[k] !== undefined && String(row[k]).trim() !== '') return row[k];
                             }
+                            return '';
+                        };
+                        const propNo = toAsciiDigits(String(getCol(['मालमत्ता क्रमांक', 'घर नंबर', 'Property No', 'propertyNo'])).trim());
+                        const name = String(getCol(['करदात्याचे नाव', 'नाव', 'Name', 'name'])).trim();
+                        if (!propNo || !name) return;
+                        const mobile = toAsciiDigits(String(getCol(['मोबाईल क्रमांक', 'मोबाईल', 'Mobile', 'mobile']))).replace(/\D/g, '').slice(-10);
+                        const rec = computeRecordTotals({
+                            ward: String(getCol(['प्रभाग क्र.', 'प्रभाग', 'Ward'])).trim(),
+                            propertyNo: propNo,
+                            name,
+                            mobile,
+                            fyYear: String(getCol(['आर्थिक वर्ष', 'FY'])).trim() || taxSystemState.config.fyYear || '२०२६ - २०२७',
+                            billNo: String(getCol(['बिल क्र.', 'Bill No'])).trim() || ('B-' + propNo),
+                            houseArrears: getCol(['घरपट्टी थकबाकी', 'थकबाकी घरपट्टी']),
+                            houseCurrent: getCol(['घरपट्टी चालू', 'चालू घरपट्टी', 'घरपट्टी']),
+                            lightArrears: getCol(['दिवाबत्ती कर थकबाकी']),
+                            lightCurrent: getCol(['दिवाबत्ती कर चालू', 'दिवाबत्ती कर']),
+                            healthArrears: getCol(['आरोग्य कर थकबाकी']),
+                            healthCurrent: getCol(['आरोग्य कर चालू', 'आरोग्य कर']),
+                            plotRent: getCol(['जागा भाडे']),
+                            houseNoticeFee: getCol(['घरपट्टी नोटीस फी', 'नोटीस फी']),
+                            penaltyOrRebate: getCol(['५% दंड किंवा सुट', '५% दंड/सुट']),
+                            waterGenArrears: getCol(['सामान्य पाणीपट्टी थकबाकी', 'थकबाकी पाणीपट्टी']),
+                            waterGenCurrent: getCol(['सामान्य पाणीपट्टी चालू', 'चालू पाणीपट्टी', 'पाणीपट्टी']),
+                            waterSpecArrears: getCol(['खास पाणीपट्टी थकबाकी']),
+                            waterSpecCurrent: getCol(['खास पाणीपट्टी चालू', 'खास पाणीपट्टी']),
+                            waterUnits: getCol(['एकूण युनिट']),
+                            waterNoticeFee: getCol(['पाणीपट्टी नोटीस फी']),
+                            warrantFee: getCol(['वारंट फी']),
+                            houseStatus: 'प्रलंबित',
+                            waterStatus: 'प्रलंबित',
+                            houseReceiptNo: '', houseBookNo: '', housePaidDate: '', houseUtr: '',
+                            waterReceiptNo: '', waterBookNo: '', waterPaidDate: '', waterUtr: ''
+                        });
+                        const old = (taxSystemState.records || []).find(o => o && String(o.propertyNo) === propNo);
+                        if (old) {
+                            if (old.houseStatus === 'भरणा पूर्ण') {
+                                rec.houseStatus = old.houseStatus; rec.houseReceiptNo = old.houseReceiptNo; rec.houseBookNo = old.houseBookNo; rec.housePaidDate = old.housePaidDate; rec.houseUtr = old.houseUtr;
+                            }
+                            if (old.waterStatus === 'भरणा पूर्ण') {
+                                rec.waterStatus = old.waterStatus; rec.waterReceiptNo = old.waterReceiptNo; rec.waterBookNo = old.waterBookNo; rec.waterPaidDate = old.waterPaidDate; rec.waterUtr = old.waterUtr;
+                            }
+                        }
+                        parsed.push(rec);
+                    });
+                    if (!parsed.length) { showToast('फाईलमध्ये वैध करदाता नोंदी आढळल्या नाहीत. कृपया डेमो Excel फॉरमॅट वापरा.', true); return; }
+                    taxSystemState.records = parsed;
+                    await saveTaxSystemState();
+                    const msgEl = document.getElementById('excelUploadPreviewMsg');
+                    if (msgEl) msgEl.textContent = `✓ एकूण ${toMarathiDigits(parsed.length)} करदात्यांची नमुना क्र. ९ माहिती यशस्वीरित्या अपलोड व सेव्ह झाली!`;
+                    showToast(`एकूण ${toMarathiDigits(parsed.length)} करदाते सेव्ह झाले!`, false);
+                    renderMasterRecordsTable();
+                } catch (err) {
+                    console.error(err);
+                    showToast('Excel फाईल वाचताना त्रुटी आली. कृपया डेमो फॉरमॅट तपासा.', true);
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            inputEl.value = '';
+        }
+
+        function renderMasterVerifyList(filterFund) {
+            const box = document.getElementById('masterVerifyList');
+            if (!box) return;
+            const list = (taxSystemState.payments || []).filter(p => p && (filterFund === 'all' || p.fundType === filterFund));
+            if (!list.length) {
+                box.innerHTML = '<div style="padding:18px; text-align:center; color:var(--text-muted); background:var(--bg-subtle); border-radius:10px;">सध्या कोणतीही ऑनलाइन कर भरणा विनंती प्रलंबित नाही.</div>';
+                return;
+            }
+            box.innerHTML = list.map(p => {
+                const isHouse = p.fundType === 'house';
+                const statusBadge = p.status === 'मंजूर' ? 'badge-paid' : (p.status === 'नाकारले' ? 'badge-pending' : 'badge-verify');
+                return `
+                    <div class="info-card" style="padding:14px; border-left:5px solid ${isHouse ? '#be123c' : '#0f766e'};">
+                        <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                            <div>
+                                <span class="badge ${statusBadge}">${escapeHtml(p.status || 'पडताळणी सुरू')}</span>
+                                <strong style="margin-left:6px; font-size:18px;">${isHouse ? 'ग्रामनिधी (घरपट्टी)' : 'पाणीपुरवठा (पाणीपट्टी)'} — ₹ ${toMarathiDigits(p.amount)}</strong>
+                            </div>
+                            <span style="font-size:14px; color:var(--text-muted);">${escapeHtml(p.submittedAt || '')}</span>
                         </div>
+                        <div style="font-size:15.5px; margin-bottom:8px;">
+                            <strong>करदाता:</strong> ${escapeHtml(p.name)} | <strong>घर नं.:</strong> ${escapeHtml(p.propertyNo)} | <strong>मोबाईल:</strong> ${escapeHtml(p.mobile)} | <strong>UTR क्र.:</strong> <span style="color:var(--primary);">${escapeHtml(p.utr)}</span>
+                            ${p.proofUrl ? ` | <a href="${escapeHtml(p.proofUrl)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;">पेमेंट स्क्रीनशॉट पहा ↗</a>` : ''}
+                        </div>
+                        ${p.status !== 'मंजूर' ? `
+                        <div class="grid-3" style="align-items:end;">
+                            <div class="form-group" style="margin:0;"><label style="font-size:14px;">नमुना १० पावती नं.</label><input type="text" class="form-control" id="apvRecNo_${escapeHtml(p.id)}" placeholder="उदा. 104"></div>
+                            <div class="form-group" style="margin:0;"><label style="font-size:14px;">पुस्तक नं.</label><input type="text" class="form-control" id="apvBookNo_${escapeHtml(p.id)}" placeholder="उदा. 02"></div>
+                            <div style="display:flex; gap:8px;">
+                                <button type="button" class="btn btn-green" style="padding:8px 14px; font-size:15px;" onclick="approveTaxPayment('${escapeHtml(p.id)}')">✓ मंजूर करा</button>
+                                <button type="button" class="btn btn-danger" style="padding:8px 12px; font-size:15px;" onclick="rejectTaxPayment('${escapeHtml(p.id)}')">✕ नाकारा</button>
+                            </div>
+                        </div>` : `<div style="font-size:15px; color:#15803d;">✓ नमुना १० पावती क्र. <strong>${escapeHtml(p.receiptNo)}</strong> (पुस्तक क्र. ${escapeHtml(p.bookNo || '-')}) मंजूर झाली आहे.</div>`}
                     </div>
-                </div>
                 `;
             }).join('');
         }
-        function extractTaxList(portalObj) {
-            if (!portalObj) return null;
-            if (Array.isArray(portalObj.taxAccounts) && portalObj.taxAccounts.length) return portalObj.taxAccounts;
-            if (portalObj.taxConfig && typeof portalObj.taxConfig === 'object') return [Object.assign({ label: 'घरपट्टी व पाणीपट्टी खाते' }, portalObj.taxConfig)];
-            return null;
-        }
-        (async function initTaxPage() {
-            let local = {};
-            try { local = JSON.parse(localStorage.getItem('gp_portal_v6') || '{}') || {}; } catch (e) {}
-            renderTaxAccounts(extractTaxList(local), local.gpName);
-            try {
-                const res = await fetch(`${FB_DB_URL}/grampanchayatPortal.json`);
-                const remote = await res.json();
-                const rList = extractTaxList(remote);
-                if (rList) renderTaxAccounts(rList, remote.gpName);
-            } catch (e) {}
-        })();
-    </script>
-    <script>
-        function applyPortalFontScale(scaleVal) {
-            const clamped = Math.max(0.84, Math.min(1.24, Number(scaleVal) || 1));
-            document.documentElement.style.zoom = clamped === 1 ? '' : String(clamped);
-            try { localStorage.setItem('gp_font_scale_v1', String(clamped)); } catch (e) {}
-            document.querySelectorAll('.font-size-btn').forEach(btn => {
-                const role = btn.getAttribute('data-fscale');
-                const isAct = (role === 'reset' && Math.abs(clamped - 1) < 0.01)
-                    || (role === 'dec' && clamped < 0.99)
-                    || (role === 'inc' && clamped > 1.01);
-                btn.classList.toggle('active', isAct);
-            });
-        }
-        function adjustPortalFontScale(delta) {
-            let cur = 1;
-            try { cur = parseFloat(localStorage.getItem('gp_font_scale_v1') || '1') || 1; } catch (e) {}
-            applyPortalFontScale(Number((cur + delta).toFixed(2)));
-        }
-        function resetPortalFontScale() { applyPortalFontScale(1); }
-        function formatMarathiNumber(num) {
-            const map = {'0':'०','1':'१','2':'२','3':'३','4':'४','5':'५','6':'६','7':'७','8':'८','9':'९'};
-            return Number(num || 0).toLocaleString('en-IN').replace(/[0-9]/g, d => map[d] || d);
-        }
-        (async function initSubpageV16Meta() {
-            let savedScale = 1;
-            try { savedScale = parseFloat(localStorage.getItem('gp_font_scale_v1') || '1') || 1; } catch (e) {}
-            applyPortalFontScale(savedScale);
 
-            const dtEl = document.getElementById('portalLastUpdatedVal');
-            const visEl = document.getElementById('portalVisitorCountVal');
-            let localPortal = null;
-            try { localPortal = JSON.parse(localStorage.getItem('gp_portal_v6') || 'null'); } catch (e) {}
-            if (dtEl) {
-                dtEl.textContent = (localPortal && localPortal.lastUpdated)
-                    ? localPortal.lastUpdated
-                    : new Date().toLocaleDateString('mr-IN', { day: '2-digit', month: 'long', year: 'numeric' });
-            }
-            if (visEl) {
-                try {
-                    const cached = localStorage.getItem('gp_last_visitor_count_v1');
-                    if (cached && Number(cached) > 0) visEl.textContent = formatMarathiNumber(cached);
-                } catch (e) {}
-            }
-            const baseFb = 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app';
-            try {
-                const [luRes, vcRes] = await Promise.all([
-                    fetch(`${baseFb}/grampanchayatPortal/lastUpdated.json`),
-                    fetch(`${baseFb}/grampanchayatPortalMeta/visitorCount.json`)
-                ]);
-                const lu = await luRes.json();
-                let vc = await vcRes.json();
-                if (dtEl && lu && typeof lu === 'string') dtEl.textContent = lu;
-                vc = (typeof vc === 'number' && !isNaN(vc) && vc >= 0) ? Math.floor(vc) : 0;
-                let alreadyCounted = false;
-                try { alreadyCounted = sessionStorage.getItem('gp_visit_counted_v1') === '1'; } catch (e) {}
-                if (!alreadyCounted) {
-                    vc = vc + 1;
-                    try { sessionStorage.setItem('gp_visit_counted_v1', '1'); } catch (e) {}
-                    fetch(`${baseFb}/grampanchayatPortalMeta/visitorCount.json`, {
-                        method: 'PUT',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(vc)
-                    }).catch(() => {});
+        async function approveTaxPayment(payId) {
+            if (!isMasterAdmin()) return;
+            const p = (taxSystemState.payments || []).find(x => x && x.id === payId);
+            if (!p) return;
+            const recNo = (document.getElementById('apvRecNo_' + payId)?.value || '').trim();
+            const bookNo = (document.getElementById('apvBookNo_' + payId)?.value || '').trim();
+            if (!recNo) { showToast('कृपया अधिकृत नमुना १० पावती क्रमांक भरा.', true); return; }
+            const todayMar = new Date().toLocaleDateString('mr-IN');
+            p.status = 'मंजूर';
+            p.receiptNo = recNo;
+            p.bookNo = bookNo || '-';
+            p.approvedAt = todayMar;
+
+            const rec = (taxSystemState.records || []).find(r => r && String(r.propertyNo) === String(p.propertyNo));
+            if (rec) {
+                if (p.fundType === 'house') {
+                    rec.houseStatus = 'भरणा पूर्ण';
+                    rec.houseReceiptNo = recNo;
+                    rec.houseBookNo = bookNo || '-';
+                    rec.housePaidDate = todayMar;
+                    rec.houseUtr = p.utr;
+                } else {
+                    rec.waterStatus = 'भरणा पूर्ण';
+                    rec.waterReceiptNo = recNo;
+                    rec.waterBookNo = bookNo || '-';
+                    rec.waterPaidDate = todayMar;
+                    rec.waterUtr = p.utr;
                 }
-                if (vc < 1) vc = 1;
-                if (visEl) visEl.textContent = formatMarathiNumber(vc);
-                try { localStorage.setItem('gp_last_visitor_count_v1', String(vc)); } catch (e) {}
-            } catch (e) {
-                if (visEl && visEl.textContent === '...') visEl.textContent = '१';
             }
-        })();
-    </script>
-
-    <script>
-
-        function toMarathiDigitsV26(n) {
-            const map = ['०','१','२','३','४','५','६','७','८','९'];
-            return String(Math.max(1, Math.floor(Number(n) || 1))).replace(/[0-9]/g, d => map[Number(d)]);
+            await saveTaxSystemState();
+            renderMasterVerifyList('all');
+            renderMasterRecordsTable();
+            showToast('कर भरणा मंजूर झाला व नमुना १० पावती जारी झाली!', false);
         }
+
+        async function rejectTaxPayment(payId) {
+            if (!isMasterAdmin()) return;
+            const p = (taxSystemState.payments || []).find(x => x && x.id === payId);
+            if (!p) return;
+            p.status = 'नाकारले';
+            const rec = (taxSystemState.records || []).find(r => r && String(r.propertyNo) === String(p.propertyNo));
+            if (rec) {
+                if (p.fundType === 'house' && rec.houseStatus !== 'भरणा पूर्ण') rec.houseStatus = 'प्रलंबित';
+                if (p.fundType === 'water' && rec.waterStatus !== 'भरणा पूर्ण') rec.waterStatus = 'प्रलंबित';
+            }
+            await saveTaxSystemState();
+            renderMasterVerifyList('all');
+            showToast('पेमेंट विनंती नाकारली गेली.', true);
+        }
+
+        function renderMasterRecordsTable() {
+            const box = document.getElementById('masterTaxRecordsTable');
+            const sumEl = document.getElementById('masterRecoverySummary');
+            if (!box) return;
+            const list = taxSystemState.records || [];
+            let totDemand = 0, totRecovered = 0;
+            list.forEach(r => {
+                totDemand += (r.houseTotal || 0) + (r.waterTotal || 0);
+                if (r.houseStatus === 'भरणा पूर्ण') totRecovered += (r.houseTotal || 0);
+                if (r.waterStatus === 'भरणा पूर्ण') totRecovered += (r.waterTotal || 0);
+            });
+            if (sumEl) {
+                sumEl.innerHTML = `एकूण करदाते: <strong>${toMarathiDigits(list.length)}</strong> | एकूण मागणी: <strong>₹ ${toMarathiDigits(totDemand)}</strong> | वसूल रक्कम: <strong style="color:#15803d;">₹ ${toMarathiDigits(totRecovered)}</strong>`;
+            }
+            if (!list.length) {
+                box.innerHTML = '<div style="padding:16px; color:var(--text-muted);">अद्याप कोणतीही Excel यादी अपलोड केलेली नाही.</div>';
+                return;
+            }
+            box.innerHTML = `
+                <table class="admin-tbl">
+                    <thead><tr>
+                        <th>प्रभाग</th><th>घर नं.</th><th>करदात्याचे नाव</th><th>मोबाईल</th>
+                        <th>एकूण घरपट्टी</th><th>घरपट्टी स्थिती</th><th>एकूण पाणीपट्टी</th><th>पाणीपट्टी स्थिती</th>
+                    </tr></thead>
+                    <tbody>
+                        ${list.map(r => `<tr>
+                            <td>${escapeHtml(r.ward || '-')}</td>
+                            <td><strong>${escapeHtml(r.propertyNo)}</strong></td>
+                            <td>${escapeHtml(r.name)}</td>
+                            <td>${escapeHtml(r.mobile || 'नोंद नाही')}</td>
+                            <td>₹ ${toMarathiDigits(r.houseTotal)}</td>
+                            <td><span class="badge ${r.houseStatus==='भरणा पूर्ण'?'badge-paid':(r.houseStatus==='पडताळणी सुरू'?'badge-verify':'badge-pending')}">${escapeHtml(r.houseStatus || 'प्रलंबित')}</span></td>
+                            <td>₹ ${toMarathiDigits(r.waterTotal)}</td>
+                            <td><span class="badge ${r.waterTotal<=0?'badge-na':(r.waterStatus==='भरणा पूर्ण'?'badge-paid':(r.waterStatus==='पडताळणी सुरू'?'badge-verify':'badge-pending'))}">${r.waterTotal<=0?'लागू नाही':escapeHtml(r.waterStatus || 'प्रलंबित')}</span></td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>
+            `;
+        }
+
+        function downloadTaxRecoveryExcel() {
+            if (typeof XLSX === 'undefined') { showToast('Excel लायब्ररी लोड होत आहे.', true); return; }
+            const rows = (taxSystemState.records || []).map(r => ({
+                'प्रभाग क्र.': r.ward, 'मालमत्ता क्रमांक': r.propertyNo, 'करदात्याचे नाव': r.name, 'मोबाईल क्रमांक': r.mobile,
+                'एकूण घरपट्टी': r.houseTotal, 'घरपट्टी स्थिती': r.houseStatus, 'घरपट्टी नमुना १० पावती क्र.': r.houseReceiptNo || '', 'घरपट्टी UTR': r.houseUtr || '',
+                'एकूण पाणीपट्टी': r.waterTotal, 'पाणीपट्टी स्थिती': r.waterTotal <= 0 ? 'लागू नाही' : r.waterStatus, 'पाणीपट्टी नमुना १० पावती क्र.': r.waterReceiptNo || '', 'पाणीपट्टी UTR': r.waterUtr || ''
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Tax_Recovery_Report');
+            XLSX.writeFile(wb, 'GP_Tax_Recovery_Report.xlsx');
+        }
+
+        function lookupCitizenTaxBill() {
+            if (Date.now() < lockUntilTs) {
+                const rem = Math.ceil((lockUntilTs - Date.now()) / 1000);
+                showToast(`अनेक चुकीच्या प्रयत्नांमुळे सुरक्षा लॉक लागू आहे. कृपया ${toMarathiDigits(rem)} सेकंदांनी प्रयत्न करा.`, true);
+                return;
+            }
+            const propNo = toAsciiDigits((document.getElementById('citSearchPropNo')?.value || '').trim());
+            const mobile = toAsciiDigits((document.getElementById('citSearchMobile')?.value || '').trim()).replace(/\D/g, '');
+            const capAns = Number(toAsciiDigits((document.getElementById('taxCaptchaAns')?.value || '').trim()).replace(/\D/g, ''));
+            if (!propNo) { showToast('कृपया मालमत्ता / घर क्रमांक टाका.', true); return; }
+            if (mobile.length !== 10) { showToast('कृपया नोंदणीकृत १०-अंकी मोबाईल क्रमांक टाका.', true); return; }
+            if (capAns !== taxCaptchaExpected) {
+                showToast('सुरक्षा पडताळणी (गणिती उत्तर) चुकीचे आहे.', true);
+                refreshTaxCaptcha();
+                return;
+            }
+
+            const matchProp = (taxSystemState.records || []).find(r => r && toAsciiDigits(String(r.propertyNo).trim()) === propNo);
+            if (!matchProp) {
+                failedAttempts++;
+                if (failedAttempts >= 5) { lockUntilTs = Date.now() + 120000; failedAttempts = 0; }
+                refreshTaxCaptcha();
+                showToast('दिलेला मालमत्ता क्रमांक किंवा मोबाईल क्रमांक जुळत नाही.', true);
+                return;
+            }
+            if (!matchProp.mobile) {
+                refreshTaxCaptcha();
+                showToast('या मालमत्तेसाठी मोबाईल क्रमांक ग्रामपंचायतीत नोंदवलेला नाही. कृपया ग्रामपंचायत कार्यालयात मोबाईल क्रमांक जोडून घ्या.', true);
+                return;
+            }
+            if (toAsciiDigits(matchProp.mobile).replace(/\D/g, '').slice(-10) !== mobile) {
+                failedAttempts++;
+                if (failedAttempts >= 5) { lockUntilTs = Date.now() + 120000; failedAttempts = 0; }
+                refreshTaxCaptcha();
+                showToast('मालमत्ता क्रमांक आणि नोंदणीकृत मोबाईल क्रमांक जुळत नाही.', true);
+                return;
+            }
+
+            failedAttempts = 0;
+            activeTaxRecord = computeRecordTotals(matchProp);
+            refreshTaxCaptcha();
+            renderCitizenBillCards(activeTaxRecord);
+        }
+
+        function buildUpiLink(upiId, payeeName, amount, note) {
+            if (!upiId) return '';
+            return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName || 'Gram Panchayat')}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
+        }
+
+        function renderCitizenBillCards(rec) {
+            const host = document.getElementById('citizenBillResultHost');
+            if (!host) return;
+            const cfg = taxSystemState.config || {};
+            const hAcc = cfg.houseAccount || {};
+            const wAcc = cfg.waterAccount || {};
+
+            const houseUpiUrl = (rec.houseTotal > 0 && hAcc.upiId) ? buildUpiLink(hAcc.upiId, hAcc.accName, rec.houseTotal, `Prop ${rec.propertyNo} House Tax`) : '';
+            const waterUpiUrl = (rec.waterTotal > 0 && wAcc.upiId) ? buildUpiLink(wAcc.upiId, wAcc.accName, rec.waterTotal, `Prop ${rec.propertyNo} Water Tax`) : '';
+
+            host.style.display = 'block';
+            host.innerHTML = `
+                <div class="info-card" style="background:linear-gradient(135deg,#f8fafc,#eff6ff); border:1.5px solid #93c5fd;">
+                    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center;">
+                        <div>
+                            <div style="font-size:14.5px; color:var(--text-muted);">करदात्याची माहिती (नमुना क्र. ९ नुसार)</div>
+                            <h3 style="font-size:24px; color:var(--secondary);">${escapeHtml(rec.name)}</h3>
+                            <div style="font-size:16px;">घर / मालमत्ता क्र.: <strong>${escapeHtml(rec.propertyNo)}</strong> | प्रभाग: <strong>${escapeHtml(rec.ward || '-')}</strong> | आर्थिक वर्ष: <strong>${escapeHtml(rec.fyYear || cfg.fyYear)}</strong></div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-size:14px; color:var(--text-muted);">एकूण एकत्रित कर</div>
+                            <div style="font-size:28px; color:var(--primary); font-weight:800;">₹ ${toMarathiDigits(rec.grandTotal)}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="tax-fund-card tax-fund-house">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                            <h3 style="color:#be123c; font-size:21px;">विभाग अ: घरपट्टी कर (ग्रामनिधी खाते)</h3>
+                            <span class="badge ${rec.houseStatus==='भरणा पूर्ण'?'badge-paid':(rec.houseStatus==='पडताळणी सुरू'?'badge-verify':'badge-pending')}">${escapeHtml(rec.houseStatus || 'प्रलंबित')}</span>
+                        </div>
+                        <table class="bill-table">
+                            <thead><tr><th>कराचे नांव</th><th>थकबाकी</th><th>चालूबाकी</th><th>एकूण</th></tr></thead>
+                            <tbody>
+                                <tr><td>घरपट्टी</td><td>${toMarathiDigits(rec.houseArrears)}</td><td>${toMarathiDigits(rec.houseCurrent)}</td><td>${toMarathiDigits(rec.houseArrears + rec.houseCurrent)}</td></tr>
+                                <tr><td>दिवाबत्ती कर</td><td>${toMarathiDigits(rec.lightArrears)}</td><td>${toMarathiDigits(rec.lightCurrent)}</td><td>${toMarathiDigits(rec.lightArrears + rec.lightCurrent)}</td></tr>
+                                <tr><td>आरोग्य कर</td><td>${toMarathiDigits(rec.healthArrears)}</td><td>${toMarathiDigits(rec.healthCurrent)}</td><td>${toMarathiDigits(rec.healthArrears + rec.healthCurrent)}</td></tr>
+                                ${rec.plotRent ? `<tr><td>जागा भाडे</td><td>-</td><td>${toMarathiDigits(rec.plotRent)}</td><td>${toMarathiDigits(rec.plotRent)}</td></tr>` : ''}
+                                ${rec.houseNoticeFee ? `<tr><td>नोटीस फी</td><td>-</td><td>${toMarathiDigits(rec.houseNoticeFee)}</td><td>${toMarathiDigits(rec.houseNoticeFee)}</td></tr>` : ''}
+                                ${rec.penaltyOrRebate ? `<tr><td>५% दंड / सुट</td><td>-</td><td>${toMarathiDigits(rec.penaltyOrRebate)}</td><td>${toMarathiDigits(rec.penaltyOrRebate)}</td></tr>` : ''}
+                            </tbody>
+                            <tfoot><tr><td>एकूण घरपट्टी</td><td>₹ ${toMarathiDigits(rec.houseArrearsTotal)}</td><td>₹ ${toMarathiDigits(rec.houseCurrentTotal)}</td><td style="color:#be123c;">₹ ${toMarathiDigits(rec.houseTotal)}</td></tr></tfoot>
+                        </table>
+                        ${rec.houseStatus === 'भरणा पूर्ण' ? `
+                            <div style="background:#f0fdf4; border:1.5px solid #22c55e; border-radius:12px; padding:12px; text-align:center;">
+                                <div style="color:#15803d; font-size:17px; margin-bottom:8px;">✓ घरपट्टी कर भरणा पूर्ण (नमुना १० पावती क्र. ${escapeHtml(rec.houseReceiptNo)})</div>
+                                <button type="button" class="btn btn-green" onclick="openNamuna10Receipt('house')">🧾 नमुना नं. १० घरपट्टी पावती पहा / डाउनलोड करा</button>
+                            </div>
+                        ` : (rec.houseStatus === 'पडताळणी सुरू' ? `
+                            <div style="background:#eff6ff; border:1.5px solid #3b82f6; border-radius:12px; padding:12px; color:#1e40af;">
+                                तुमचा घरपट्टी UTR क्रमांक (<strong>${escapeHtml(rec.houseUtr || '-')}</strong>) नोंदवला गेला आहे. ग्रामपंचायत पडताळणीनंतर येथे नमुना १० पावती उपलब्ध होईल.
+                            </div>
+                        ` : (rec.houseTotal > 0 ? `
+                            <div class="qr-panel">
+                                <div class="qr-box" id="qrHouseBox">${houseUpiUrl ? '' : '<span style="font-size:13px; color:#64748b; text-align:center;">ग्रामनिधी UPI ID सेट करा</span>'}</div>
+                                <div style="flex:1; min-width:190px;">
+                                    <div style="font-size:15px; font-weight:700; color:#be123c;">${escapeHtml(hAcc.accName || 'ग्रामनिधी खाते')}</div>
+                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(hAcc.upiId || 'अद्याप नोंद नाही')}</strong> | रक्कम लॉक: <strong>₹ ${toMarathiDigits(rec.houseTotal)}</strong></div>
+                                    ${houseUpiUrl ? `<a href="${escapeHtml(houseUpiUrl)}" class="btn btn-primary" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(rec.houseTotal)} भरा</a>` : ''}
+                                </div>
+                            </div>
+                            <div style="margin-top:12px; border-top:1px dashed var(--border-color); padding-top:10px;">
+                                <div class="form-group"><label style="font-size:14.5px;">पेमेंट केल्यानंतर १२-अंकी UTR / Ref क्रमांक टाका <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="inpUtrHouse" placeholder="उदा. 434512345678"></div>
+                                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+                                    <input type="hidden" id="inpProofHouse" value="">
+                                    <label class="btn-upload-doc"><span>📤 पेमेंट स्क्रीनशॉट जोडा (ऐच्छिक)</span><input type="file" accept="image/*,.pdf" style="display:none;" onchange="uploadTaxProof(this, 'inpProofHouse', 'proofHouseLbl')"></label>
+                                    <span id="proofHouseLbl" style="font-size:13.5px; color:var(--text-muted);"></span>
+                                </div>
+                                <button type="button" class="btn btn-green" style="width:100%;" onclick="submitCitizenTaxPayment('house')">✓ घरपट्टी पेमेंट पडताळणीसाठी पाठवा</button>
+                            </div>
+                        ` : '<div style="padding:12px; background:var(--bg-subtle); border-radius:10px; text-align:center;">घरपट्टी शिल्लक ₹ ०</div>'))}
+                    </div>
+
+                    <div class="tax-fund-card tax-fund-water">
+                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px;">
+                            <h3 style="color:#0f766e; font-size:21px;">विभाग ब: पाणीपट्टी कर (पाणीपुरवठा खाते)</h3>
+                            <span class="badge ${rec.waterTotal<=0?'badge-na':(rec.waterStatus==='भरणा पूर्ण'?'badge-paid':(rec.waterStatus==='पडताळणी सुरू'?'badge-verify':'badge-pending'))}">${rec.waterTotal<=0?'लागू नाही':escapeHtml(rec.waterStatus || 'प्रलंबित')}</span>
+                        </div>
+                        <table class="bill-table">
+                            <thead><tr><th>कराचे नांव</th><th>थकबाकी</th><th>चालूबाकी</th><th>एकूण</th></tr></thead>
+                            <tbody>
+                                <tr><td>सामान्य पाणीपट्टी</td><td>${toMarathiDigits(rec.waterGenArrears)}</td><td>${toMarathiDigits(rec.waterGenCurrent)}</td><td>${toMarathiDigits(rec.waterGenArrears + rec.waterGenCurrent)}</td></tr>
+                                <tr><td>खास पाणीपट्टी</td><td>${toMarathiDigits(rec.waterSpecArrears)}</td><td>${toMarathiDigits(rec.waterSpecCurrent)}</td><td>${toMarathiDigits(rec.waterSpecArrears + rec.waterSpecCurrent)}</td></tr>
+                                ${rec.waterUnits ? `<tr><td>एकूण युनिट</td><td>-</td><td>${toMarathiDigits(rec.waterUnits)}</td><td>${toMarathiDigits(rec.waterUnits)}</td></tr>` : ''}
+                                ${rec.waterNoticeFee ? `<tr><td>नोटीस फी</td><td>-</td><td>${toMarathiDigits(rec.waterNoticeFee)}</td><td>${toMarathiDigits(rec.waterNoticeFee)}</td></tr>` : ''}
+                                ${rec.warrantFee ? `<tr><td>वारंट फी</td><td>-</td><td>${toMarathiDigits(rec.warrantFee)}</td><td>${toMarathiDigits(rec.warrantFee)}</td></tr>` : ''}
+                            </tbody>
+                            <tfoot><tr><td>एकूण पाणीपट्टी</td><td>₹ ${toMarathiDigits(rec.waterArrearsTotal)}</td><td>₹ ${toMarathiDigits(rec.waterCurrentTotal)}</td><td style="color:#0f766e;">₹ ${toMarathiDigits(rec.waterTotal)}</td></tr></tfoot>
+                        </table>
+                        ${rec.waterTotal <= 0 ? `
+                            <div style="padding:14px; background:var(--bg-subtle); border-radius:10px; text-align:center; color:var(--text-muted);">या मालमत्तेसाठी पाणीपट्टी लागू नाही / शिल्लक ₹ ० आहे.</div>
+                        ` : (rec.waterStatus === 'भरणा पूर्ण' ? `
+                            <div style="background:#f0fdf4; border:1.5px solid #22c55e; border-radius:12px; padding:12px; text-align:center;">
+                                <div style="color:#15803d; font-size:17px; margin-bottom:8px;">✓ पाणीपट्टी कर भरणा पूर्ण (नमुना १० पावती क्र. ${escapeHtml(rec.waterReceiptNo)})</div>
+                                <button type="button" class="btn btn-green" onclick="openNamuna10Receipt('water')">🧾 नमुना नं. १० पाणीपट्टी पावती पहा / डाउनलोड करा</button>
+                            </div>
+                        ` : (rec.waterStatus === 'पडताळणी सुरू' ? `
+                            <div style="background:#eff6ff; border:1.5px solid #3b82f6; border-radius:12px; padding:12px; color:#1e40af;">
+                                तुमचा पाणीपट्टी UTR क्रमांक (<strong>${escapeHtml(rec.waterUtr || '-')}</strong>) नोंदवला गेला आहे. ग्रामपंचायत पडताळणीनंतर येथे नमुना १० पावती उपलब्ध होईल.
+                            </div>
+                        ` : `
+                            <div class="qr-panel">
+                                <div class="qr-box" id="qrWaterBox">${waterUpiUrl ? '' : '<span style="font-size:13px; color:#64748b; text-align:center;">पाणीपुरवठा UPI ID सेट करा</span>'}</div>
+                                <div style="flex:1; min-width:190px;">
+                                    <div style="font-size:15px; font-weight:700; color:#0f766e;">${escapeHtml(wAcc.accName || 'पाणीपुरवठा खाते')}</div>
+                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(wAcc.upiId || 'अद्याप नोंद नाही')}</strong> | रक्कम लॉक: <strong>₹ ${toMarathiDigits(rec.waterTotal)}</strong></div>
+                                    ${waterUpiUrl ? `<a href="${escapeHtml(waterUpiUrl)}" class="btn btn-blue" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(rec.waterTotal)} भरा</a>` : ''}
+                                </div>
+                            </div>
+                            <div style="margin-top:12px; border-top:1px dashed var(--border-color); padding-top:10px;">
+                                <div class="form-group"><label style="font-size:14.5px;">पेमेंट केल्यानंतर १२-अंकी UTR / Ref क्रमांक टाका <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="inpUtrWater" placeholder="उदा. 434512345679"></div>
+                                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
+                                    <input type="hidden" id="inpProofWater" value="">
+                                    <label class="btn-upload-doc"><span>📤 पेमेंट स्क्रीनशॉट जोडा (ऐच्छिक)</span><input type="file" accept="image/*,.pdf" style="display:none;" onchange="uploadTaxProof(this, 'inpProofWater', 'proofWaterLbl')"></label>
+                                    <span id="proofWaterLbl" style="font-size:13.5px; color:var(--text-muted);"></span>
+                                </div>
+                                <button type="button" class="btn btn-green" style="width:100%;" onclick="submitCitizenTaxPayment('water')">✓ पाणीपट्टी पेमेंट पडताळणीसाठी पाठवा</button>
+                            </div>
+                        `))}
+                    </div>
+                </div>
+            `;
+
+            setTimeout(() => {
+                if (typeof QRCode !== 'undefined') {
+                    const qh = document.getElementById('qrHouseBox');
+                    if (qh && houseUpiUrl) { qh.innerHTML = ''; new QRCode(qh, { text: houseUpiUrl, width: 146, height: 146 }); }
+                    const qw = document.getElementById('qrWaterBox');
+                    if (qw && waterUpiUrl) { qw.innerHTML = ''; new QRCode(qw, { text: waterUpiUrl, width: 146, height: 146 }); }
+                }
+            }, 80);
+            host.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        async function uploadTaxProof(fileInput, hiddenId, lblId) {
+            const file = fileInput && fileInput.files && fileInput.files[0];
+            if (!file) return;
+            const lbl = document.getElementById(lblId);
+            if (lbl) lbl.textContent = 'अपलोड होत आहे...';
+            try {
+                const fd = new FormData();
+                fd.append('file', file);
+                fd.append('upload_preset', CLOUDINARY_PRESET);
+                const rType = file.type.startsWith('image/') ? 'image' : 'auto';
+                const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD}/${rType}/upload`, { method: 'POST', body: fd });
+                const data = await res.json();
+                if (data && data.secure_url) {
+                    const hid = document.getElementById(hiddenId);
+                    if (hid) hid.value = data.secure_url;
+                    if (lbl) lbl.textContent = '✓ ' + file.name;
+                    return;
+                }
+            } catch (e) {}
+            if (lbl) lbl.textContent = 'अपलोड अयशस्वी';
+        }
+
+        async function submitCitizenTaxPayment(fundType) {
+            if (!activeTaxRecord) return;
+            const utr = (document.getElementById(fundType === 'house' ? 'inpUtrHouse' : 'inpUtrWater')?.value || '').trim();
+            const proofUrl = (document.getElementById(fundType === 'house' ? 'inpProofHouse' : 'inpProofWater')?.value || '').trim();
+            if (!utr || utr.length < 6) { showToast('कृपया वैध UTR / ट्रान्झॅक्शन क्रमांक टाका.', true); return; }
+
+            const payObj = {
+                id: 'PAY_' + Date.now(),
+                fundType,
+                propertyNo: activeTaxRecord.propertyNo,
+                name: activeTaxRecord.name,
+                mobile: activeTaxRecord.mobile,
+                amount: fundType === 'house' ? activeTaxRecord.houseTotal : activeTaxRecord.waterTotal,
+                utr,
+                proofUrl,
+                status: 'पडताळणी सुरू',
+                submittedAt: new Date().toLocaleString('mr-IN')
+            };
+            if (!Array.isArray(taxSystemState.payments)) taxSystemState.payments = [];
+            taxSystemState.payments.unshift(payObj);
+
+            const recIdx = (taxSystemState.records || []).findIndex(r => r && String(r.propertyNo) === String(activeTaxRecord.propertyNo));
+            if (recIdx !== -1) {
+                if (fundType === 'house') {
+                    taxSystemState.records[recIdx].houseStatus = 'पडताळणी सुरू';
+                    taxSystemState.records[recIdx].houseUtr = utr;
+                } else {
+                    taxSystemState.records[recIdx].waterStatus = 'पडताळणी सुरू';
+                    taxSystemState.records[recIdx].waterUtr = utr;
+                }
+                activeTaxRecord = computeRecordTotals(taxSystemState.records[recIdx]);
+            }
+            await saveTaxSystemState();
+            renderCitizenBillCards(activeTaxRecord);
+            showToast('तुमचा UTR क्रमांक यशस्वीरित्या नोंदवला गेला आहे! ग्रामपंचायत पडताळणीनंतर नमुना १० पावती उपलब्ध होईल.', false);
+        }
+
+        function fmtCell(v) {
+            const n = parseNum(v);
+            return n > 0 ? toMarathiDigits(n) : '-';
+        }
+
+        function openNamuna10Receipt(fundType) {
+            if (!activeTaxRecord) return;
+            const r = activeTaxRecord;
+            const c = taxSystemState.config || {};
+            const gp = escapeHtml(c.gpName || 'पिंपळगाव निपाणी');
+            const tal = escapeHtml(c.taluka || 'अकोले');
+            const dist = escapeHtml(c.district || 'अहिल्यानगर');
+            const fy = escapeHtml(r.fyYear || c.fyYear || '२०२६ - २०२७');
+            const isHouse = fundType === 'house';
+            const recNo = escapeHtml(isHouse ? (r.houseReceiptNo || '-') : (r.waterReceiptNo || '-'));
+            const bookNo = escapeHtml(isHouse ? (r.houseBookNo || '-') : (r.waterBookNo || '-'));
+            const paidDt = escapeHtml(isHouse ? (r.housePaidDate || new Date().toLocaleDateString('mr-IN')) : (r.waterPaidDate || new Date().toLocaleDateString('mr-IN')));
+            const utr = escapeHtml(isHouse ? (r.houseUtr || '') : (r.waterUtr || ''));
+            const grandAmt = isHouse ? r.houseTotal : r.waterTotal;
+            const words = numberToMarathiWords(grandAmt);
+            activeReceiptMeta.filename = `Namuna10_${isHouse ? 'Gharpatti' : 'Panipatti'}_${r.propertyNo}`;
+
+            const rowsHtml = isHouse ? `
+                <tr><td>घरपट्टी</td><td class="num">${fmtCell(r.houseArrears)}</td><td class="num">${fmtCell(r.houseCurrent)}</td><td class="num">${fmtCell(r.houseArrears + r.houseCurrent)}</td></tr>
+                <tr><td>दिवाबत्ती कर</td><td class="num">${fmtCell(r.lightArrears)}</td><td class="num">${fmtCell(r.lightCurrent)}</td><td class="num">${fmtCell(r.lightArrears + r.lightCurrent)}</td></tr>
+                <tr><td>आरोग्य कर</td><td class="num">${fmtCell(r.healthArrears)}</td><td class="num">${fmtCell(r.healthCurrent)}</td><td class="num">${fmtCell(r.healthArrears + r.healthCurrent)}</td></tr>
+                <tr><td>जागा भाडे</td><td class="num">-</td><td class="num">${fmtCell(r.plotRent)}</td><td class="num">${fmtCell(r.plotRent)}</td></tr>
+                <tr><td>नोटीस फी</td><td class="num">-</td><td class="num">${fmtCell(r.houseNoticeFee)}</td><td class="num">${fmtCell(r.houseNoticeFee)}</td></tr>
+                <tr><td>५% दंड / सुट</td><td class="num">-</td><td class="num">${fmtCell(r.penaltyOrRebate)}</td><td class="num">${fmtCell(r.penaltyOrRebate)}</td></tr>
+                <tr class="n10-total-row"><td style="text-align:center;">एकूण -</td><td class="num">${fmtCell(r.houseArrearsTotal)}</td><td class="num">${fmtCell(r.houseCurrentTotal)}</td><td class="num">${toMarathiDigits(r.houseTotal)}/-</td></tr>
+            ` : `
+                <tr><td>सामान्य पाणीपट्टी</td><td class="num">${fmtCell(r.waterGenArrears)}</td><td class="num">${fmtCell(r.waterGenCurrent)}</td><td class="num">${fmtCell(r.waterGenArrears + r.waterGenCurrent)}</td></tr>
+                <tr><td>खास पाणीपट्टी</td><td class="num">${fmtCell(r.waterSpecArrears)}</td><td class="num">${fmtCell(r.waterSpecCurrent)}</td><td class="num">${fmtCell(r.waterSpecArrears + r.waterSpecCurrent)}</td></tr>
+                <tr><td>एकूण युनिट</td><td class="num">-</td><td class="num">${fmtCell(r.waterUnits)}</td><td class="num">${fmtCell(r.waterUnits)}</td></tr>
+                <tr><td>नोटीस फी</td><td class="num">-</td><td class="num">${fmtCell(r.waterNoticeFee)}</td><td class="num">${fmtCell(r.waterNoticeFee)}</td></tr>
+                <tr><td>वारंट फी</td><td class="num">-</td><td class="num">${fmtCell(r.warrantFee)}</td><td class="num">${fmtCell(r.warrantFee)}</td></tr>
+                <tr class="n10-total-row"><td style="text-align:center;">एकूण -</td><td class="num">${fmtCell(r.waterArrearsTotal)}</td><td class="num">${fmtCell(r.waterCurrentTotal)}</td><td class="num">${toMarathiDigits(r.waterTotal)}/-</td></tr>
+            `;
+
+            document.getElementById('namuna10PrintArea').innerHTML = `
+                <div class="namuna10-paper ${isHouse ? 'namuna10-house' : 'namuna10-water'}">
+                    <div class="n10-top-rule">
+                        <span>[ नियम ३२ (५) पहा ]</span>
+                        <span>नमुना नं. १०</span>
+                    </div>
+                    <div class="n10-title">${isHouse ? 'घरपट्टी कर व फी बाबत पावती' : 'पाणीपट्टी कर व फी बाबत पावती'}</div>
+                    <div class="n10-subline">ग्रामपंचायत <span class="n10-val">${gp}</span> ता. <span class="n10-val">${tal}</span> जि. <span class="n10-val">${dist}</span></div>
+                    <div class="n10-meta-row">
+                        <span>पावती नं. <span class="n10-val">${recNo}</span></span>
+                        <span class="n10-book-pill">पुस्तक नं. ${bookNo}</span>
+                        <span>दिनांक <span class="n10-val">${paidDt}</span></span>
+                    </div>
+                    <div class="n10-fill-line">श्री./श्रीमती. <span class="n10-val" style="min-width:260px;">${escapeHtml(r.name)}</span> यांजकडून</div>
+                    <div class="n10-fill-line">सन <span class="n10-val">${fy}</span> या वर्षाच्या घर नंबर - <span class="n10-val">${toMarathiDigits(r.propertyNo)}</span></div>
+                    <div class="n10-fill-line">बिल क्र. <span class="n10-val">${escapeHtml(r.billNo || '-')}</span> बद्दल पुढील करांची रक्कम मिळाली.</div>
+
+                    <table class="n10-table">
+                        <thead>
+                            <tr>
+                                <th rowspan="2" style="width:36%;">कराचे नांव</th>
+                                <th colspan="3">वसूल केलेल्या रकमा</th>
+                            </tr>
+                            <tr>
+                                <th>थकबाकी रुपये</th>
+                                <th>चालूबाकी रुपये</th>
+                                <th>एकूण रुपये</th>
+                            </tr>
+                        </thead>
+                        <tbody>${rowsHtml}</tbody>
+                    </table>
+
+                    <div class="n10-fill-line">अक्षरी रुपये <span class="n10-val" style="min-width:260px;">${escapeHtml(words)} रु. मात्र</span> ऑनलाईन / रोख मिळाले.</div>
+                    <div class="n10-signs">
+                        <span>वसुली कारकून</span>
+                        <span>सचिव</span>
+                    </div>
+                    <div class="n10-footer">ग्रामपंचायत <span class="n10-val">${gp}</span> ता. <span class="n10-val">${tal}</span> जि. <span class="n10-val">${dist}</span></div>
+                    <div class="n10-online-note">डिजिटल नमुना नं. १० पावती | ऑनलाईन UTR क्र.: ${utr || '-'} | अधिकृत पोर्टल: gpnipani.online</div>
+                </div>
+            `;
+            document.getElementById('namuna10Modal').classList.add('active');
+        }
+
+        function closeNamuna10Modal() {
+            const m = document.getElementById('namuna10Modal');
+            if (m) m.classList.remove('active');
+        }
+
+        async function downloadNamuna10As(fmt) {
+            const target = document.querySelector('#namuna10PrintArea .namuna10-paper');
+            if (!target || typeof html2canvas === 'undefined') { showToast('पावती डाउनलोड लायब्ररी लोड होत आहे.', true); return; }
+            try {
+                const canvas = await html2canvas(target, { scale: 2, useCORS: true });
+                if (fmt === 'jpg') {
+                    const a = document.createElement('a');
+                    a.href = canvas.toDataURL('image/jpeg', 0.95);
+                    a.download = activeReceiptMeta.filename + '.jpg';
+                    a.click();
+                } else if (window.jspdf && window.jspdf.jsPDF) {
+                    const { jsPDF } = window.jspdf;
+                    const pdf = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a5' });
+                    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                    const pw = pdf.internal.pageSize.getWidth() - 12;
+                    const ph = (canvas.height * pw) / canvas.width;
+                    pdf.addImage(imgData, 'JPEG', 6, 6, pw, ph);
+                    pdf.save(activeReceiptMeta.filename + '.pdf');
+                }
+            } catch (e) {
+                showToast('पावती डाउनलोड करताना त्रुटी आली.', true);
+            }
+        }
+
+        function toMarathiDigitsV26(val) { return toMarathiDigits(val); }
         async function runPortalVisitorCounterV26() {
             const el = document.getElementById('portalVisitorCountVal');
             if (!el) return;
-            const dbUrl = ((typeof appState !== 'undefined' && appState && appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl)
-                || (typeof FB_DB_URL !== 'undefined' ? FB_DB_URL : '')
-                || 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app').trim().replace(/\/$/, '');
-
-            let localCount = 0;
             try {
-                const v = Number(localStorage.getItem('gp_last_visitor_count_v1') || '0');
-                if (!isNaN(v) && v > 0) localCount = Math.floor(v);
+                const res = await fetch(FB_DB_URL + '/grampanchayatPortalMeta/visitorCount.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const raw = await res.json();
+                    if (typeof raw === 'number' && raw > 0) el.textContent = toMarathiDigits(Math.floor(raw));
+                }
             } catch (e) {}
-            if (localCount > 0) {
-                el.textContent = toMarathiDigitsV26(localCount);
-            }
-
-            let sessionDone = false;
-            try { sessionDone = sessionStorage.getItem('gp_visitor_done_v1') === '1'; } catch (e) {}
-
-            if (dbUrl) {
-                const countUrl = `${dbUrl}/grampanchayatPortalMeta/visitorCount.json`;
-                try {
-                    let serverCount = 0;
-                    const getRes = await fetch(countUrl, { cache: 'no-store' });
-                    if (getRes.ok) {
-                        const raw = await getRes.json();
-                        if (typeof raw === 'number' && !isNaN(raw) && raw >= 0) {
-                            serverCount = Math.floor(raw);
-                        } else if (raw && typeof raw.count === 'number' && !isNaN(raw.count) && raw.count >= 0) {
-                            serverCount = Math.floor(raw.count);
-                        }
-                    }
-
-                    if (sessionDone) {
-                        const showVal = serverCount > 0 ? serverCount : (localCount > 0 ? localCount : 1);
-                        try { localStorage.setItem('gp_last_visitor_count_v1', String(showVal)); } catch (e) {}
-                        el.textContent = toMarathiDigitsV26(showVal);
-                        return;
-                    }
-
-                    // Atomic server-side increment (no custom CORS headers)
-                    let finalVal = serverCount + 1;
-                    let savedOk = false;
-                    try {
-                        const incRes = await fetch(countUrl, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ '.sv': { increment: 1 } })
-                        });
-                        if (incRes.ok) {
-                            const incData = await incRes.json();
-                            if (typeof incData === 'number' && !isNaN(incData) && incData > 0) {
-                                finalVal = Math.floor(incData);
-                                savedOk = true;
-                            }
-                        }
-                    } catch (e) {}
-
-                    if (!savedOk) {
-                        const putRes = await fetch(countUrl, {
-                            method: 'PUT',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify(serverCount + 1)
-                        });
-                        if (putRes.ok) {
-                            const putData = await putRes.json();
-                            finalVal = (typeof putData === 'number' && !isNaN(putData) && putData > 0)
-                                ? Math.floor(putData)
-                                : (serverCount + 1);
-                            savedOk = true;
-                        }
-                    }
-
-                    if (savedOk) {
-                        try {
-                            sessionStorage.setItem('gp_visitor_done_v1', '1');
-                            localStorage.setItem('gp_last_visitor_count_v1', String(finalVal));
-                        } catch (e) {}
-                        el.textContent = toMarathiDigitsV26(finalVal);
-                        return;
-                    }
-
-                    const fallbackServer = serverCount > 0 ? serverCount : (localCount > 0 ? localCount : 1);
-                    el.textContent = toMarathiDigitsV26(fallbackServer);
-                    return;
-                } catch (e) {}
-            }
-
-            const offlineVal = sessionDone ? (localCount > 0 ? localCount : 1) : ((localCount > 0 ? localCount : 0) + 1);
-            try {
-                sessionStorage.setItem('gp_visitor_done_v1', '1');
-                localStorage.setItem('gp_last_visitor_count_v1', String(offlineVal));
-            } catch (e) {}
-            el.textContent = toMarathiDigitsV26(offlineVal);
         }
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', () => runPortalVisitorCounterV26());
-        } else {
+        function updateFooterLastUpdated() {
+            const el = document.getElementById('portalLastUpdatedVal');
+            if (el) el.textContent = new Date().toLocaleDateString('mr-IN', { day:'2-digit', month:'long', year:'numeric' });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applySavedTheme();
+            refreshTaxCaptcha();
+            updateFooterLastUpdated();
             runPortalVisitorCounterV26();
-        }
+            loadTaxSystemState();
+        });
     </script>
 </body>
 </html>
