@@ -3413,6 +3413,7 @@
                 digContainer.innerHTML = digList.map(d => renderScrollProfileCard({ name: d.name, phone: '', photo: d.photo, color: d.color || '#1e3a8a', subNote: '' }, d.role)).join('');
             }
             initAutoScrollStrips();
+            if (typeof applyVisibility === 'function') applyVisibility();
 
             document.getElementById('worksContainer').innerHTML = appState.works.map(w => `
                 <div class="card-item" style="overflow:hidden; display:flex; flex-direction:column;">
@@ -9399,7 +9400,9 @@
         // Initialize on load
         const savedTheme = localStorage.getItem('gp_theme_v5') || 'light';
         applyTheme(savedTheme);
+        if (typeof applyVisibility === 'function') applyVisibility();
         renderPublicPortalWithShimmer();
+        setTimeout(function() { if (typeof applyVisibility === 'function') applyVisibility(); }, 600);
         setTimeout(maybeShowUrgentPopupOnHome, 650);
         loadFromFirebaseIfConfigured();
 
