@@ -4818,7 +4818,36 @@
             showToast('शासकीय योजना काढली गेली.');
         }
 
+        function syncTaxHomeBtnSwitchUI() {
+            const isOn = Boolean(appState && appState.taxPortalHomeEnabled === true);
+            const sw = document.getElementById('swTaxHomeEnabled');
+            if (sw) sw.classList.toggle('on', isOn);
+            const desc = document.getElementById('taxHomeBtnStatusDesc');
+            if (desc) {
+                desc.textContent = isOn
+                    ? 'सध्या चालू आहे — मुख्य पृष्ठावरील "कर भरा" बटणावर क्लिक केल्यास थेट कर भरणा पान (tax-payment.html) उघडेल.'
+                    : 'सध्या बंद आहे — क्लिक केल्यास "लवकरच ही सुविधा सुरू करण्यात येईल" असा संदेश दिसेल.';
+            }
+        }
+
+        function toggleTaxPortalHomeBtn() {
+            if (currentRole !== 'developer') {
+                showToast('हा अधिकार फक्त मास्टर ॲडमिनसाठी राखीव आहे.');
+                return;
+            }
+            appState.taxPortalHomeEnabled = !(appState.taxPortalHomeEnabled === true);
+            syncTaxHomeBtnSwitchUI();
+            saveStateToStorage();
+            showToast(appState.taxPortalHomeEnabled
+                ? 'मुख्य पृष्ठावरील ऑनलाइन कर भरणा सेवा चालू (ON) केली आहे!'
+                : 'मुख्य पृष्ठावरील ऑनलाइन कर भरणा सेवा बंद (OFF) केली आहे.');
+        }
+
         function openTaxComingSoonModal() {
+            if (appState && appState.taxPortalHomeEnabled === true) {
+                window.location.href = 'tax-payment.html';
+                return;
+            }
             document.getElementById('taxComingSoonModal').classList.add('active');
         }
 
