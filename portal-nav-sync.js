@@ -19,7 +19,7 @@
         const vis = portalData.visibility || {};
         nav.querySelectorAll('[data-nav-sec]').forEach(el => {
             const k = el.getAttribute('data-nav-sec');
-            if (k === 'bannermaker' || k === 'taxcollector') {
+            if (k === 'bannermaker' || k === 'taxcollector' || k === 'verify' || k === 'adminlogin') {
                 el.style.display = (vis.bannermaker === true) ? '' : 'none';
             } else if (k === 'tax' && (vis.tax === false || portalData.taxPortalHomeEnabled === false)) {
                 el.style.display = 'none';

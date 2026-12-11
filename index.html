@@ -1932,8 +1932,8 @@
                     <a href="#sec-about"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> गावाविषयी <svg class="icon nav-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg></a>
                     <ul class="nav-dropdown">
                         <li><a href="#sec-about"><svg class="icon" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> गावाचा इतिहास व परिचय</a></li>
-                        <li><a href="#sec-stats"><svg class="icon" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg> लोकसंख्या व आकडेवारी</a></li>
-                        <li><a href="#sec-works"><svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> गावातील विकासकामे</a></li>
+                        <li data-nav-sec="stats"><a href="#sec-stats"><svg class="icon" viewBox="0 0 24 24"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg> लोकसंख्या व आकडेवारी</a></li>
+                        <li data-nav-sec="works"><a href="#sec-works"><svg class="icon" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg> गावातील विकासकामे</a></li>
                     </ul>
                 </li>
                 <li class="has-dropdown" data-nav-sec="members">
@@ -1966,7 +1966,7 @@
                     </ul>
                 </li>
                 <li data-nav-sec="tax"><a href="tax-payment.html"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> घरपट्टी व पाणीपट्टी</a></li>
-                <li data-nav-sec="verify"><a href="verify.html"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg> पावती / दाखला पडताळणी</a></li>
+                <li data-nav-sec="verify" style="display:none;"><a href="verify.html"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg> पावती / दाखला पडताळणी</a></li>
                 <li data-nav-sec="taxcollector" style="display:none;"><a href="tax-collector.html"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="14" x2="13" y2="14"/></svg> वसुली कर्मचारी पोर्टल</a></li>
                 <li data-nav-sec="budget"><a href="budget.html"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> अंदाजपत्रक व निधी</a></li>
                 <li data-nav-sec="directory"><a href="directory.html"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg> गावातील संस्था</a></li>
@@ -2840,8 +2840,9 @@
                 dignitaries: true,
                 sampleforms: true,
                 schemes: true,
-                verify: true,
-                taxcollector: false
+                verify: false,
+                taxcollector: false,
+                adminlogin: false
             },
             policyPages: {
                 privacy: {
@@ -3724,10 +3725,11 @@
                 customsections: 'sec-custom',
                 bannermaker: 'sec-bannermaker',
                 verify: 'sec-verify',
-                taxcollector: 'sec-taxcollector'
+                taxcollector: 'sec-taxcollector',
+                adminlogin: 'sec-adminlogin'
             };
             Object.keys(map).forEach(key => {
-                const isVis = (key === 'bannermaker' || key === 'taxcollector')
+                const isVis = (key === 'bannermaker' || key === 'taxcollector' || key === 'verify' || key === 'adminlogin')
                     ? (appState.visibility[key] === true)
                     : (key === 'tax' ? isTaxServiceGloballyEnabled() : (appState.visibility[key] !== false));
                 const el = document.getElementById(map[key]);
@@ -9592,8 +9594,9 @@
                 villageofficials: 'गावातील इतर शासकीय कर्मचारी',
                 committees: 'महत्त्वाच्या ग्रामपंचायत समित्या (स्वतंत्र पान)',
                 tax: 'घरपट्टी व पाणीपट्टी ऑनलाइन भरणा (QR)',
-                verify: 'अधिकृत पावती व दाखला पडताळणी (Verify QR)',
+                verify: 'अधिकृत पावती व दाखला पडताळणी (मेनूत दाखवा — पर्यायी)',
                 taxcollector: 'वसुली कर्मचारी पोर्टल (मेनूत दाखवा — पर्यायी)',
+                adminlogin: 'प्रशासन लॉगिन (उप-पानांच्या मेनूत दाखवा — पर्यायी)',
                 budget: 'ग्रामपंचायत अंदाजपत्रक व निधी तपशील',
                 directory: 'गावातील महत्त्वाच्या संस्था व सुविधा',
                 gallery: 'फोटो व व्हिडिओ गॅलरी',
@@ -9610,7 +9613,7 @@
             `;
 
             document.getElementById('visibilityTogglesList').innerHTML = bulkBar + Object.keys(labels).map(key => {
-                const isOn = (key === 'bannermaker' || key === 'taxcollector') ? (appState.visibility[key] === true) : (key === 'tax' ? isTaxServiceGloballyEnabled() : (appState.visibility[key] !== false));
+                const isOn = (key === 'bannermaker' || key === 'taxcollector' || key === 'verify' || key === 'adminlogin') ? (appState.visibility[key] === true) : (key === 'tax' ? isTaxServiceGloballyEnabled() : (appState.visibility[key] !== false));
                 return `
                     <div style="background:var(--bg-subtle);padding:14px 16px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border-color);">
                         <span style="font-size:18px;">${labels[key]}</span>
@@ -9624,7 +9627,7 @@
 
         function setAllSectionsVis(showState) {
             Object.keys(appState.visibility).forEach(k => { appState.visibility[k] = showState; });
-            ['ticker', 'hero', 'stats', 'about', 'services', 'members', 'works', 'notices', 'sampleforms', 'schemes', 'aaplesarkar', 'panchayatsamiti', 'villageofficials', 'committees', 'dignitaries', 'tax', 'verify', 'taxcollector', 'budget', 'directory', 'gallery', 'customsections', 'bannermaker'].forEach(k => { appState.visibility[k] = showState; });
+            ['ticker', 'hero', 'stats', 'about', 'services', 'members', 'works', 'notices', 'sampleforms', 'schemes', 'aaplesarkar', 'panchayatsamiti', 'villageofficials', 'committees', 'dignitaries', 'tax', 'verify', 'taxcollector', 'adminlogin', 'budget', 'directory', 'gallery', 'customsections', 'bannermaker'].forEach(k => { appState.visibility[k] = showState; });
             appState.taxPortalHomeEnabled = showState;
             syncTaxHomeBtnSwitchUI();
             saveStateToStorage();
@@ -9640,7 +9643,7 @@
                 syncTaxHomeBtnSwitchUI();
                 if (typeof syncCitizenDashboardConfigUI === 'function') syncCitizenDashboardConfigUI();
             } else {
-                appState.visibility[key] = (key === 'bannermaker' || key === 'taxcollector') ? !(appState.visibility[key] === true) : !(appState.visibility[key] !== false);
+                appState.visibility[key] = (key === 'bannermaker' || key === 'taxcollector' || key === 'verify' || key === 'adminlogin') ? !(appState.visibility[key] === true) : !(appState.visibility[key] !== false);
             }
             saveStateToStorage();
             renderVisibilityToggles();

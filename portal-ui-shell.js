@@ -112,7 +112,8 @@
 
     function isSubpageItemVisible(key, vis, portalData) {
         if (!key) return true;
-        if (key === 'bannermaker' || key === 'taxcollector') {
+        // Opt-in items: strictly hidden unless explicitly enabled via Admin Panel Tab 23 toggle
+        if (key === 'bannermaker' || key === 'taxcollector' || key === 'verify' || key === 'adminlogin') {
             return vis[key] === true;
         }
         if (key === 'tax') {
@@ -128,13 +129,15 @@
         if (!listEl) return;
         const hasValidVis = Boolean(portalData && portalData.visibility && typeof portalData.visibility === 'object');
         if (!hasValidVis) {
-            listEl.innerHTML = '<a href="index.html" class="gp-min-menu-item">मुख्य पृष्ठ</a><div style="padding:8px 12px;font-size:14px;color:var(--text-muted,#64748b);">मेनू लोड होत आहे...</div>';
+            listEl.innerHTML = '<a href="index.html" class="gp-min-menu-item">मुख्य पृष्ठ</a><div style="padding:6px 10px;font-size:13.5px;color:var(--text-muted,#64748b);">मेनू लोड होत आहे...</div>';
             return;
         }
         const vis = portalData.visibility;
         const items = [
             { label: 'मुख्य पृष्ठ', href: 'index.html', key: null },
-            { label: 'गावाविषयी व विकासकामे', href: 'index.html#sec-about', key: 'about' },
+            { label: 'गावाचा परिचय', href: 'index.html#sec-about', key: 'about' },
+            { label: 'गावाची आकडेवारी', href: 'index.html#sec-stats', key: 'stats' },
+            { label: 'विकासकामे', href: 'index.html#sec-works', key: 'works' },
             { label: 'प्रशासन व सदस्य मंडळ', href: 'index.html#sec-members', key: 'members' },
             { label: 'नागरिक सेवा', href: 'index.html#sec-services', key: 'services' },
             { label: 'ग्रामसभा व ठराव', href: 'index.html#sec-notices', key: 'notices' },
@@ -170,8 +173,9 @@
                 htmlParts.push(`<a href="custom-section.html?id=${encodeURIComponent(cid)}" class="gp-min-menu-item${isCsAct ? ' active' : ''}">${escHtml(cs.title)}</a>`);
             });
         }
-        if (pageName !== 'admin.html' && pageName !== 'master-login.html') {
-            htmlParts.push('<div style="border-top:1px solid var(--border-color,#e2e8f0); margin:6px 0;"></div>');
+        // Admin Login link strictly controlled by Tab 23 toggle `adminlogin` (hidden by default)
+        if (pageName !== 'admin.html' && pageName !== 'master-login.html' && isSubpageItemVisible('adminlogin', vis, portalData)) {
+            htmlParts.push('<div style="border-top:1px solid var(--border-color,#e2e8f0); margin:5px 0;"></div>');
             htmlParts.push('<a href="admin.html" class="gp-min-menu-item">🔐 प्रशासन लॉगिन</a>');
         }
         listEl.innerHTML = htmlParts.join('');
@@ -215,7 +219,7 @@
             ".gp-shim-hero { height: 110px; width: 100%; margin-bottom: 18px; border-radius: 14px; }",
             ".gp-shim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }",
 
-            /* Website-Matched Subpage Header (Big Logo + Big GP Name + Right Home/Font/Theme/Menu) */
+            /* Website-Matched Subpage Header (Big Logo + Full-Fit GP Name + Slim Right-Aligned Controls & Slim Right Dropdown) */
             ".gp-min-header {",
             "  position: sticky; top: 0; z-index: 9500;",
             "  background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a);",
@@ -228,27 +232,37 @@
             "  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);",
             "}",
             ".gp-min-header-inner { position: relative;",
-            "  max-width: 1280px; margin: 0 auto; padding: 11px 18px;",
-            "  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;",
+            "  max-width: 1280px; margin: 0 auto; padding: 10px 16px;",
+            "  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: nowrap;",
             "}",
-            ".gp-min-brand { display: inline-flex; align-items: center; gap: 13px; text-decoration: none; }",
+            ".gp-min-brand { display: flex; align-items: center; gap: 12px; text-decoration: none; flex: 1 1 auto; min-width: 0; }",
+            ".gp-min-brand-text { min-width: 0; flex: 1 1 auto; }",
             ".gp-min-emblem {",
-            "  width: 52px; height: 52px; border-radius: 13px;",
+            "  width: 58px; height: 58px; border-radius: 14px;",
             "  background: linear-gradient(135deg, #ea580c, #c2410c); color: #ffffff;",
             "  display: flex; align-items: center; justify-content: center; flex-shrink: 0;",
             "  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32);",
             "}",
-            ".gp-min-title { font-size: 27px; font-weight: 700; line-height: 1.1; color: #c2410c; letter-spacing: 0.2px; }",
+            ".gp-min-title {",
+            "  font-size: clamp(23px, 3vw, 32px); font-weight: 700; line-height: 1.08;",
+            "  color: #c2410c; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;",
+            "}",
             "[data-theme='dark'] .gp-min-title { color: #fb923c; }",
-            ".gp-min-sub { font-size: 14.5px; color: var(--text-muted, #475569); line-height: 1.2; margin-top: 2px; }",
+            ".gp-min-sub {",
+            "  font-size: clamp(13px, 1.5vw, 15.5px); color: var(--text-muted, #475569); line-height: 1.2;",
+            "  margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;",
+            "}",
             "[data-theme='dark'] .gp-min-sub { color: #cbd5e1; }",
-            ".gp-min-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: static; }",
-            ".gp-hdr-svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }",
+            ".gp-min-controls {",
+            "  display: flex; align-items: center; justify-content: flex-end; gap: 5px;",
+            "  flex-shrink: 0; margin-left: auto; position: static;",
+            "}",
+            ".gp-hdr-svg { width: 16px; height: 16px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }",
             ".gp-min-icon-btn {",
             "  background: var(--bg-subtle, #f1f5f9); color: var(--secondary, #1e3a8a);",
-            "  border: 1.5px solid var(--border-color, #cbd5e1); border-radius: 10px;",
-            "  padding: 7px 12px; font-size: 15px; font-weight: 700; cursor: pointer;",
-            "  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;",
+            "  border: 1.5px solid var(--border-color, #cbd5e1); border-radius: 8px;",
+            "  padding: 5px 9px; font-size: 13.5px; font-weight: 700; cursor: pointer;",
+            "  display: inline-flex; align-items: center; justify-content: center; gap: 4px; text-decoration: none;",
             "  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;",
             "}",
             ".gp-min-icon-btn:hover { background: var(--primary, #ea580c); color: #ffffff; border-color: var(--primary, #ea580c); }",
@@ -258,27 +272,28 @@
             ".gp-min-menu-btn:hover { background: var(--primary-dark, #c2410c); border-color: var(--primary-dark, #c2410c); }",
             "[data-theme='dark'] .gp-min-menu-btn { background: #ea580c; color: #ffffff; border-color: #ea580c; }",
             ".gp-min-fgroup {",
-            "  display: inline-flex; align-items: center; gap: 2px; padding: 3px 5px;",
-            "  border-radius: 10px; background: var(--bg-subtle, #f1f5f9); border: 1.5px solid var(--border-color, #cbd5e1);",
+            "  display: inline-flex; align-items: center; gap: 1px; padding: 2px 3px;",
+            "  border-radius: 8px; background: var(--bg-subtle, #f1f5f9); border: 1.5px solid var(--border-color, #cbd5e1);",
             "}",
             "[data-theme='dark'] .gp-min-fgroup { background: #1e293b; border-color: #334155; }",
             ".gp-min-fbtn {",
-            "  background: transparent; color: var(--secondary, #1e3a8a); border: none; border-radius: 7px;",
-            "  padding: 3px 8px; font-size: 14px; font-weight: 700; cursor: pointer;",
+            "  background: transparent; color: var(--secondary, #1e3a8a); border: none; border-radius: 6px;",
+            "  padding: 2px 6px; font-size: 13px; font-weight: 700; cursor: pointer;",
             "}",
             "[data-theme='dark'] .gp-min-fbtn { color: #e2e8f0; }",
             ".gp-min-fbtn:hover, .gp-min-fbtn.active { background: var(--primary, #ea580c); color: #ffffff; }",
-            /* Subpage Menu Dropdown */
+            /* Slim Right-Aligned Subpage Menu Dropdown */
             "#gpMinMenuDropdown {",
-            "  display: none; position: absolute; right: 16px; top: calc(100% + 4px); width: 280px; max-width: calc(100vw - 24px); max-height: 76vh; overflow-y: auto;",
-            "  background: var(--bg-card, #ffffff); border: 1.5px solid var(--border-color, #cbd5e1); border-radius: 14px;",
-            "  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22); padding: 8px; z-index: 9600;",
+            "  display: none; position: absolute; right: 12px; left: auto; top: calc(100% + 4px);",
+            "  width: 225px; max-width: calc(100vw - 24px); max-height: 76vh; overflow-y: auto;",
+            "  background: var(--bg-card, #ffffff); border: 1.5px solid var(--border-color, #cbd5e1); border-radius: 12px;",
+            "  box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22); padding: 6px; z-index: 9600;",
             "}",
             "#gpMinMenuDropdown.open { display: block; }",
             "[data-theme='dark'] #gpMinMenuDropdown { background: #111827; border-color: #334155; box-shadow: 0 18px 44px rgba(0,0,0,0.6); }",
             ".gp-min-menu-item {",
-            "  display: block; padding: 9px 12px; border-radius: 9px; text-decoration: none;",
-            "  color: var(--text-main, #0f172a); font-size: 16px; font-weight: 700; margin-bottom: 2px;",
+            "  display: block; padding: 7px 11px; border-radius: 8px; text-decoration: none;",
+            "  color: var(--text-main, #0f172a); font-size: 15px; font-weight: 700; margin-bottom: 2px;",
             "}",
             ".gp-min-menu-item:hover { background: var(--bg-subtle, #f1f5f9); color: var(--primary, #ea580c); }",
             ".gp-min-menu-item.active { background: var(--primary, #ea580c); color: #ffffff; }",
@@ -364,14 +379,19 @@
             "[data-theme='dark'] .namuna10-paper table th { background: #f1f5f9 !important; color: #0f172a !important; border-color: #334155 !important; }",
             "[data-theme='dark'] .namuna10-paper table td { background: #ffffff !important; color: #0f172a !important; border-color: #334155 !important; }",
 
-            "@media (max-width: 640px) {",
-            "  .gp-min-emblem { width: 42px; height: 42px; }",
-            "  .gp-min-title { font-size: 20px; }",
-            "  .gp-min-sub { font-size: 12.5px; }",
-            "  .gp-min-header-inner { padding: 9px 12px; }",
+            "@media (max-width: 720px) {",
+            "  .gp-min-header-inner { flex-wrap: wrap; padding: 8px 12px; gap: 6px; }",
+            "  .gp-min-brand { width: 100%; gap: 11px; }",
+            "  .gp-min-emblem { width: 52px; height: 52px; border-radius: 12px; }",
+            "  .gp-min-emblem svg { width: 29px !important; height: 29px !important; }",
+            "  .gp-min-title { font-size: clamp(23px, 6.7vw, 29px); letter-spacing: 0.1px; }",
+            "  .gp-min-sub { font-size: clamp(12.5px, 3.6vw, 14.5px); }",
+            "  .gp-min-controls { width: 100%; justify-content: flex-end; gap: 5px; }",
             "  .gp-hdr-lbl { display: none; }",
-            "  .gp-min-icon-btn { padding: 7px 9px; }",
-            "  #gpMinMenuDropdown { left: 10px; right: 10px; width: auto; max-width: none; }",
+            "  .gp-min-icon-btn { padding: 5px 8px; border-radius: 8px; }",
+            "  .gp-min-fbtn { padding: 2px 6px; font-size: 12.5px; }",
+            "  #gpMinMenuDropdown { right: 10px; left: auto; width: 210px; max-width: 72vw; padding: 5px; }",
+            "  .gp-min-menu-item { padding: 6px 10px; font-size: 14.5px; }",
             "}",
             "@media print { .gp-min-header, .gp-min-footer, #gpPageShimmerOverlay { display: none !important; } }"
         ].join("\n");
@@ -430,9 +450,9 @@
                 + '<div class="gp-min-header-inner">'
                 + '  <a href="index.html" class="gp-min-brand">'
                 + '    <div class="gp-min-emblem">'
-                + '      <svg style="width:30px;height:30px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M3 21h18M6 21V10M10 21V10M14 21V10M18 21V10M12 3 2 8h20L12 3z"/></svg>'
+                + '      <svg style="width:33px;height:33px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M3 21h18M6 21V10M10 21V10M14 21V10M18 21V10M12 3 2 8h20L12 3z"/></svg>'
                 + '    </div>'
-                + '    <div>'
+                + '    <div class="gp-min-brand-text">'
                 + '      <div class="gp-min-title">ग्रामपंचायत पिंपळगाव निपाणी</div>'
                 + '      <div class="gp-min-sub">ता. अकोले, जि. अहिल्यानगर (महाराष्ट्र) - ४२२६०५</div>'
                 + '    </div>'
