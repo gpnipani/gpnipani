@@ -100,11 +100,7 @@
                     <button type="button" class="btn btn-primary" onclick="runManualVerification()" style="width:100%;">🔍 वैधता तपासा</button>
                 </div>
             </div>
-            <div class="scope-pills">
-                <span class="scope-pill">✓ नमुना क्र. १० डिजिटल कर पावती (सक्रिय)</span>
-                <span class="scope-pill">✓ नमुना क्र. ८ व इतर डिजिटल दाखले (तयार रचना)</span>
-                <span class="scope-pill">✓ बनावटगिरी व रद्द नोंद तपासणी</span>
-            </div>
+
         </div>
 
         <div id="verifyResultArea"></div>
@@ -155,11 +151,10 @@
         }
 
         function renderLoading(msg) {
-            document.getElementById('verifyResultArea').innerHTML = `
-                <div class="card" style="text-align:center; padding:28px;">
-                    <div style="font-size:20px; color:var(--secondary);">⏳ ${escapeHtml(msg || 'ग्रामपंचायत अभिलेखांशी पडताळणी सुरू आहे...')}</div>
-                </div>
-            `;
+            const sk = (typeof window.buildPortalSkeletonHtml === 'function')
+                ? window.buildPortalSkeletonHtml(4)
+                : `<div class="card" style="text-align:center; padding:28px;"><div style="font-size:20px; color:var(--secondary);">⏳ ${escapeHtml(msg || 'पडताळणी सुरू आहे...')}</div></div>`;
+            document.getElementById('verifyResultArea').innerHTML = sk;
         }
 
         function renderStatusCard(kind, icon, title, subtitle, rows, extraNote) {
@@ -453,5 +448,6 @@
             }
         });
     </script>
+    <script src="portal-ui-shell.js"></script>
 </body>
 </html>

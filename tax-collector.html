@@ -942,7 +942,7 @@
             } catch (e) {}
         }
 
-        function renderBankTransferBox(accObj, amount, fundTitle, accentColor, hasUpi) {
+        function renderBankTransferBox(accObj, amount, fundTitle, accentColor, hasUpi, isIfscFallback) {
             if (!accObj) return '';
             const accNo = String(accObj.accNo || '').trim();
             const ifsc  = String(accObj.ifsc || '').trim().toUpperCase();
@@ -955,6 +955,7 @@
                     <div class="bank-transfer-title" style="color:${accentColor};">
                         <span>🏦 ${hasUpi ? 'किंवा ' : ''}थेट बँक खाते ट्रान्सफर (PhonePe / GPay / Paytm → To Bank)</span>
                     </div>
+                    ${isIfscFallback ? '<div style="font-size:13.5px; color:#b45309; background:#fffbeb; border:1px solid #fde68a; border-radius:8px; padding:7px 10px; margin-bottom:10px; line-height:1.45;"><strong>टीप:</strong> काही UPI ॲप्सवर बँक-QR ला मर्यादा आल्यास खालील खाते क्र. व IFSC कॉपी करून <strong>To Bank</strong> ने भरा.</div>' : ''}
                     ${bank ? `<div class="bank-row"><div><div class="bank-row-lbl">बँकेचे नाव</div><div class="bank-row-val">${escapeHtml(bank)}</div></div></div>` : ''}
                     <div class="bank-row">
                         <div><div class="bank-row-lbl">खातेदाराचे नाव</div><div class="bank-row-val allow-select">${escapeHtml(name)}</div></div>
@@ -1103,9 +1104,9 @@
                                 ${houseUpiUrl ? `
                                 <div class="qr-panel" style="justify-content:center; text-align:center;">
                                     <div class="qr-box" id="colQrHouse"></div>
-                                    <div style="font-size:14px; color:var(--text-muted);">नागरिकाला हा एकत्रित QR स्कॅन करण्यास सांगा (₹ ${toMarathiDigits(hSelSum.houseTotal)})</div>${hUpiInfo.isIfscFallback ? '<div style="font-size:12.5px; color:#b45309; margin-top:4px;">बँक खाते+IFSC वरून तयार केलेला QR (मर्यादा आल्यास खालील To Bank तपशील वापरा)</div>' : ''}
+                                    <div style="font-size:14px; color:var(--text-muted);">नागरिकाला हा एकत्रित QR स्कॅन करण्यास सांगा (₹ ${toMarathiDigits(hSelSum.houseTotal)})</div>
                                 </div>` : ''}
-                                ${renderBankTransferBox(hAcc, hSelSum.houseTotal, 'ग्रामनिधी खाते', '#be123c', Boolean(houseUpiUrl))}
+                                ${renderBankTransferBox(hAcc, hSelSum.houseTotal, 'ग्रामनिधी खाते', '#be123c', Boolean(houseUpiUrl), Boolean(hUpiInfo.isIfscFallback))}
                                 ${!houseUpiUrl && !hAcc.accNo && !hAcc.ifsc ? '<div style="padding:10px; background:var(--bg-subtle); border-radius:8px; text-align:center; font-size:14px; color:var(--text-muted);">ग्रामनिधी UPI किंवा बँक खाते सेट नाही.</div>' : ''}
                                 <div class="form-group" style="margin-top:8px;"><label style="font-size:14.5px;">यशस्वी पेमेंटचा UTR क्रमांक <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="colUtr_house" placeholder="१२ अंकी UTR नंबर"></div>
                             </div>
@@ -1139,9 +1140,9 @@
                                 ${waterUpiUrl ? `
                                 <div class="qr-panel" style="justify-content:center; text-align:center;">
                                     <div class="qr-box" id="colQrWater"></div>
-                                    <div style="font-size:14px; color:var(--text-muted);">नागरिकाला हा एकत्रित QR स्कॅन करण्यास सांगा (₹ ${toMarathiDigits(wSelSum.waterTotal)})</div>${wUpiInfo.isIfscFallback ? '<div style="font-size:12.5px; color:#b45309; margin-top:4px;">बँक खाते+IFSC वरून तयार केलेला QR (मर्यादा आल्यास खालील To Bank तपशील वापरा)</div>' : ''}
+                                    <div style="font-size:14px; color:var(--text-muted);">नागरिकाला हा एकत्रित QR स्कॅन करण्यास सांगा (₹ ${toMarathiDigits(wSelSum.waterTotal)})</div>
                                 </div>` : ''}
-                                ${renderBankTransferBox(wAcc, wSelSum.waterTotal, 'पाणीपुरवठा खाते', '#0f766e', Boolean(waterUpiUrl))}
+                                ${renderBankTransferBox(wAcc, wSelSum.waterTotal, 'पाणीपुरवठा खाते', '#0f766e', Boolean(waterUpiUrl), Boolean(wUpiInfo.isIfscFallback))}
                                 ${!waterUpiUrl && !wAcc.accNo && !wAcc.ifsc ? '<div style="padding:10px; background:var(--bg-subtle); border-radius:8px; text-align:center; font-size:14px; color:var(--text-muted);">पाणीपुरवठा UPI किंवा बँक खाते सेट नाही.</div>' : ''}
                                 <div class="form-group" style="margin-top:8px;"><label style="font-size:14.5px;">यशस्वी पेमेंटचा UTR क्रमांक <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="colUtr_water" placeholder="१२ अंकी UTR नंबर"></div>
                             </div>
@@ -1518,5 +1519,6 @@
             } catch (e) {}
         });
     </script>
+    <script src="portal-ui-shell.js"></script>
 </body>
 </html>
