@@ -81,11 +81,15 @@
                 const remote = await res.json();
                 if (remote && typeof remote === 'object') {
                     applySubpageNavVisibility(remote);
+                    if (typeof window.applyPortalShellFooterConfig === 'function') {
+                        window.applyPortalShellFooterConfig(remote);
+                    }
                     try {
                         const merged = Object.assign({}, cached || {}, {
                             visibility: remote.visibility || {},
                             taxPortalHomeEnabled: remote.taxPortalHomeEnabled,
-                            customSections: remote.customSections || []
+                            customSections: remote.customSections || [],
+                            footerConfig: remote.footerConfig || (cached && cached.footerConfig) || {}
                         });
                         localStorage.setItem('gp_portal_v6', JSON.stringify(merged));
                     } catch (e) {}

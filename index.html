@@ -2155,11 +2155,11 @@
                 <a href="javascript:void(0)" onclick="openPolicyModal('grievance')" style="color: #fde047; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;">संपर्क व तक्रार मार्गदर्शन</a>
             </div>
             <div class="gov-footer-meta-bar" id="govFooterMetaBar">
-                <span class="gov-meta-pill">
+                <span class="gov-meta-pill" data-visitor-meta="1">
                     <svg class="icon" style="width:16px;height:16px;color:#fde047;" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
                     <span>एकूण भेटी (Total Visitors): <strong id="portalVisitorCountVal">...</strong></span>
                 </span>
-                <span style="color:#64748b;">|</span>
+                <span data-visitor-meta="1" style="color:#64748b;">|</span>
                 <span class="gov-meta-pill">
                     <svg class="icon" style="width:16px;height:16px;color:#fde047;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     <span>शेवटचे अद्ययावत (Last Updated): <strong id="portalLastUpdatedVal">अद्ययावत होत आहे...</strong></span>
@@ -2778,6 +2778,7 @@
             ],
             customSections: [],
             footerConfig: {
+                showVisitorCount: true,
                 officeTitle: 'ग्रामपंचायत कार्यालय',
                 officeTiming: 'कार्यालयीन वेळ: सकाळी ९:४५ ते सायं. ५:३०',
                 govLinksTitle: 'महत्त्वाचे शासकीय दुवे',
@@ -4033,6 +4034,11 @@
             const linksEl = document.getElementById('ftPublicGovLinksList');
             if (linksEl && Array.isArray(fc.govLinks)) {
                 linksEl.innerHTML = fc.govLinks.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join('');
+            }
+            const showVis = (fc.showVisitorCount !== false);
+            document.querySelectorAll('[data-visitor-meta="1"]').forEach(el => { el.style.display = showVis ? '' : 'none'; });
+            if (typeof window.applyPortalShellFooterConfig === 'function') {
+                window.applyPortalShellFooterConfig(appState);
             }
         }
 

@@ -1,9 +1,10 @@
-/* Gram Panchayat Portal — Uniform Minimal Subpage Header/Footer, Working Font Zoom, Emoji Fallback & Skeleton Shimmer */
+/* Gram Panchayat Portal — Website-Matched Subpage Header (Big Logo + Home/Theme/Menu), Exact Dark Footer, Dark Mode Contrast Fixes, Font Zoom & Shimmer */
 (function () {
     'use strict';
 
     const FONT_KEY = 'gp_font_scale_v1';
     const THEME_KEY = 'gp_theme_v5';
+    const PORTAL_CACHE_KEY = 'gp_portal_v6';
 
     function getCurrentPageName() {
         try {
@@ -13,6 +14,12 @@
         } catch (e) {
             return '';
         }
+    }
+
+    function escHtml(s) {
+        return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
     const pageName = getCurrentPageName();
@@ -45,17 +52,27 @@
         applyFontScaleNow(1);
     };
 
-    // 2. Unified Theme Toggle helper for minimal header
+    // 2. Unified Theme Toggle helper
     function getSavedTheme() {
         try { return localStorage.getItem(THEME_KEY) || 'light'; } catch (e) { return 'light'; }
+    }
+
+    function applyInitialThemeSafe() {
+        const th = getSavedTheme();
+        if (!document.documentElement.getAttribute('data-theme')) {
+            document.documentElement.setAttribute('data-theme', th);
+        }
     }
 
     function syncMinimalThemeBtn() {
         const th = document.documentElement.getAttribute('data-theme') || getSavedTheme();
         const btn = document.getElementById('gpMinThemeBtn');
         if (btn) {
-            btn.innerHTML = th === 'dark' ? '☀ लाईट' : '🌙 डार्क';
-            btn.setAttribute('title', th === 'dark' ? 'लाईट मोड चालू करा' : 'डार्क मोड चालू करा');
+            const isDark = (th === 'dark');
+            btn.innerHTML = isDark
+                ? '<svg class="gp-hdr-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><span class="gp-hdr-lbl">लाईट</span>'
+                : '<svg class="gp-hdr-svg" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><span class="gp-hdr-lbl">डार्क</span>';
+            btn.setAttribute('title', isDark ? 'लाईट मोड चालू करा' : 'डार्क मोड चालू करा');
         }
     }
 
@@ -71,7 +88,75 @@
         syncMinimalThemeBtn();
     };
 
-    // 3. Inject global CSS: Emoji font fallback + Skeleton Shimmer + Uniform Minimal Header/Footer
+    // 3. Apply Footer Config (Visitor Count Show/Hide + Copyright/Designer/Phone) across ALL pages
+    window.applyPortalShellFooterConfig = function (portalData) {
+        const fc = (portalData && portalData.footerConfig && typeof portalData.footerConfig === 'object')
+            ? portalData.footerConfig : {};
+        const showVis = (fc.showVisitorCount !== false);
+        document.querySelectorAll('[data-visitor-meta="1"]').forEach(el => {
+            el.style.display = showVis ? '' : 'none';
+        });
+        const cpEl = document.getElementById('gpMinCopyrightText');
+        if (cpEl && fc.copyrightText) cpEl.textContent = fc.copyrightText;
+        const dcEl = document.getElementById('gpMinDesignerCredit');
+        if (dcEl && fc.designerCredit) dcEl.textContent = fc.designerCredit;
+        const phLink = document.getElementById('gpMinDesignerPhoneLink');
+        const phTxt = document.getElementById('gpMinDesignerPhoneText');
+        if (fc.designerPhone) {
+            const digits = String(fc.designerPhone).replace(/\D/g, '');
+            if (phLink && digits) phLink.href = 'tel:+91' + digits.slice(-10);
+            if (phTxt) phTxt.textContent = 'संपर्क करा: ' + fc.designerPhone;
+        }
+        buildSubpageMenuLinks(portalData);
+    };
+
+    function buildSubpageMenuLinks(portalData) {
+        const listEl = document.getElementById('gpMinMenuList');
+        if (!listEl) return;
+        const vis = (portalData && portalData.visibility) ? portalData.visibility : {};
+        const items = [
+            { label: 'मुख्य पृष्ठ', href: 'index.html', key: null },
+            { label: 'घरपट्टी व पाणीपट्टी', href: 'tax-payment.html', key: 'tax' },
+            { label: 'पावती / दाखला पडताळणी', href: 'verify.html', key: null },
+            { label: 'आपले सरकार सेवा', href: 'aaple-sarkar.html', key: 'aaplesarkar' },
+            { label: 'शासकीय योजना', href: 'schemes.html', key: 'schemes' },
+            { label: 'नमुना अर्ज', href: 'sample-forms.html', key: 'sampleforms' },
+            { label: 'अंदाजपत्रक व निधी', href: 'budget.html', key: 'budget' },
+            { label: 'महत्त्वाच्या समित्या', href: 'committees.html', key: 'committees' },
+            { label: 'शासकीय कर्मचारी', href: 'village-officials.html', key: 'villageofficials' },
+            { label: 'पंचायत समिती विभाग', href: 'panchayat-samiti.html', key: 'panchayatsamiti' },
+            { label: 'गावातील संस्था व सुविधा', href: 'directory.html', key: 'directory' },
+            { label: 'फोटो व व्हिडिओ गॅलरी', href: 'gallery.html', key: 'gallery' },
+            { label: 'बॅनर स्टुडिओ', href: 'banner-maker.html', key: 'bannermaker' },
+            { label: 'प्रशासन लॉगिन', href: 'admin.html', key: null }
+        ];
+        const htmlParts = [];
+        items.forEach(it => {
+            if (it.key === 'bannermaker' && vis.bannermaker !== true) return;
+            if (it.key === 'tax' && (vis.tax === false || (portalData && portalData.taxPortalHomeEnabled === false))) return;
+            if (it.key && it.key !== 'bannermaker' && vis[it.key] === false) return;
+            const isAct = (pageName === it.href.toLowerCase());
+            htmlParts.push(`<a href="${it.href}" class="gp-min-menu-item${isAct ? ' active' : ''}">${escHtml(it.label)}</a>`);
+        });
+        const csList = (portalData && Array.isArray(portalData.customSections)) ? portalData.customSections : [];
+        if (vis.customsections !== false && csList.length) {
+            csList.forEach((cs, idx) => {
+                if (!cs || cs.visible === false || cs.showInMenu === false || !cs.title) return;
+                const cid = cs.id || ('cs_' + idx);
+                htmlParts.push(`<a href="custom-section.html?id=${encodeURIComponent(cid)}" class="gp-min-menu-item">${escHtml(cs.title)}</a>`);
+            });
+        }
+        listEl.innerHTML = htmlParts.join('');
+    }
+
+    window.togglePortalMinMenu = function (forceState) {
+        const panel = document.getElementById('gpMinMenuDropdown');
+        if (!panel) return;
+        const willOpen = (typeof forceState === 'boolean') ? forceState : !panel.classList.contains('open');
+        panel.classList.toggle('open', willOpen);
+    };
+
+    // 4. Inject Global CSS (Website-matched Header, Exact Dark Footer, Dark Mode Contrast Fixes, Emoji Fallback & Shimmer)
     function injectShellStyles() {
         if (document.getElementById('gpUiShellStyle')) return;
         const st = document.createElement('style');
@@ -85,14 +170,11 @@
             "@keyframes gpShimmerWave { 0% { background-position: -700px 0; } 100% { background-position: 700px 0; } }",
             ".gp-skeleton-line, .skeleton-box {",
             "  background: linear-gradient(90deg, var(--gp-shim-base) 25%, var(--gp-shim-hi) 50%, var(--gp-shim-base) 75%);",
-            "  background-size: 1400px 100%;",
-            "  animation: gpShimmerWave 1.35s infinite linear;",
-            "  border-radius: 8px;",
+            "  background-size: 1400px 100%; animation: gpShimmerWave 1.35s infinite linear; border-radius: 8px;",
             "}",
             ".gp-skeleton-card {",
             "  background: var(--bg-card, #ffffff); border: 1.5px solid var(--border-color, #e2e8f0);",
-            "  border-radius: 14px; padding: 18px; margin-bottom: 14px;",
-            "  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);",
+            "  border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);",
             "}",
             "#gpPageShimmerOverlay {",
             "  position: fixed; inset: 0; z-index: 99980; background: var(--bg-body, #f8fafc);",
@@ -101,58 +183,109 @@
             "}",
             "#gpPageShimmerOverlay.gp-shim-hidden { opacity: 0; visibility: hidden; pointer-events: none; }",
             ".gp-shim-wrap { width: 100%; max-width: 980px; }",
-            ".gp-shim-bar { height: 54px; width: 100%; margin-bottom: 18px; border-radius: 12px; }",
+            ".gp-shim-bar { height: 64px; width: 100%; margin-bottom: 18px; border-radius: 12px; }",
             ".gp-shim-hero { height: 110px; width: 100%; margin-bottom: 18px; border-radius: 14px; }",
             ".gp-shim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }",
+
+            /* Website-Matched Subpage Header (Big Logo + Big GP Name + Right Home/Font/Theme/Menu) */
             ".gp-min-header {",
             "  position: sticky; top: 0; z-index: 9500;",
-            "  background: var(--secondary, #1e3a8a); color: #ffffff;",
-            "  border-bottom: 3px solid var(--primary, #ea580c);",
-            "  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);",
+            "  background: var(--bg-card, #ffffff); color: var(--text-main, #0f172a);",
+            "  border-top: 4px solid var(--secondary, #1e3a8a);",
+            "  border-bottom: 2.5px solid var(--primary, #ea580c);",
+            "  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.09);",
+            "}",
+            "[data-theme='dark'] .gp-min-header {",
+            "  background: #0f172a; color: #f8fafc; border-top-color: #3b82f6; border-bottom-color: #f97316;",
+            "  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);",
             "}",
             ".gp-min-header-inner {",
-            "  max-width: 1260px; margin: 0 auto; padding: 9px 16px;",
-            "  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;",
+            "  max-width: 1280px; margin: 0 auto; padding: 11px 18px;",
+            "  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;",
             "}",
-            ".gp-min-brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #ffffff; }",
+            ".gp-min-brand { display: inline-flex; align-items: center; gap: 13px; text-decoration: none; }",
             ".gp-min-emblem {",
-            "  width: 38px; height: 38px; border-radius: 10px; background: var(--primary, #ea580c);",
-            "  display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: #fff;",
+            "  width: 52px; height: 52px; border-radius: 13px;",
+            "  background: linear-gradient(135deg, #ea580c, #c2410c); color: #ffffff;",
+            "  display: flex; align-items: center; justify-content: center; flex-shrink: 0;",
+            "  box-shadow: 0 4px 12px rgba(234, 88, 12, 0.32);",
             "}",
-            ".gp-min-title { font-size: 20px; font-weight: 700; line-height: 1.15; color: #ffffff; }",
-            ".gp-min-sub { font-size: 13px; color: #dbeafe; line-height: 1.15; }",
-            ".gp-min-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }",
-            ".gp-min-home-btn {",
-            "  background: rgba(255,255,255,0.14); color: #fde047; border: 1px solid rgba(253,224,71,0.45);",
-            "  border-radius: 9px; padding: 5px 12px; font-size: 14.5px; font-weight: 700; text-decoration: none;",
-            "  display: inline-flex; align-items: center; gap: 5px;",
+            ".gp-min-title { font-size: 27px; font-weight: 700; line-height: 1.1; color: #c2410c; letter-spacing: 0.2px; }",
+            "[data-theme='dark'] .gp-min-title { color: #fb923c; }",
+            ".gp-min-sub { font-size: 14.5px; color: var(--text-muted, #475569); line-height: 1.2; margin-top: 2px; }",
+            "[data-theme='dark'] .gp-min-sub { color: #cbd5e1; }",
+            ".gp-min-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }",
+            ".gp-hdr-svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }",
+            ".gp-min-icon-btn {",
+            "  background: var(--bg-subtle, #f1f5f9); color: var(--secondary, #1e3a8a);",
+            "  border: 1.5px solid var(--border-color, #cbd5e1); border-radius: 10px;",
+            "  padding: 7px 12px; font-size: 15px; font-weight: 700; cursor: pointer;",
+            "  display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none;",
+            "  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;",
             "}",
-            ".gp-min-home-btn:hover { background: #fde047; color: #0f172a; }",
+            ".gp-min-icon-btn:hover { background: var(--primary, #ea580c); color: #ffffff; border-color: var(--primary, #ea580c); }",
+            "[data-theme='dark'] .gp-min-icon-btn { background: #1e293b; color: #f8fafc; border-color: #334155; }",
+            "[data-theme='dark'] .gp-min-icon-btn:hover { background: #f97316; color: #ffffff; border-color: #f97316; }",
+            ".gp-min-menu-btn { background: var(--primary, #ea580c); color: #ffffff; border-color: var(--primary, #ea580c); }",
+            ".gp-min-menu-btn:hover { background: var(--primary-dark, #c2410c); border-color: var(--primary-dark, #c2410c); }",
+            "[data-theme='dark'] .gp-min-menu-btn { background: #ea580c; color: #ffffff; border-color: #ea580c; }",
             ".gp-min-fgroup {",
-            "  display: inline-flex; align-items: center; gap: 3px; padding: 2px 5px;",
-            "  border-radius: 9px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28);",
+            "  display: inline-flex; align-items: center; gap: 2px; padding: 3px 5px;",
+            "  border-radius: 10px; background: var(--bg-subtle, #f1f5f9); border: 1.5px solid var(--border-color, #cbd5e1);",
             "}",
+            "[data-theme='dark'] .gp-min-fgroup { background: #1e293b; border-color: #334155; }",
             ".gp-min-fbtn {",
-            "  background: transparent; color: #ffffff; border: none; border-radius: 6px;",
-            "  padding: 2px 7px; font-size: 13.5px; font-weight: 700; cursor: pointer;",
+            "  background: transparent; color: var(--secondary, #1e3a8a); border: none; border-radius: 7px;",
+            "  padding: 3px 8px; font-size: 14px; font-weight: 700; cursor: pointer;",
             "}",
-            ".gp-min-fbtn:hover, .gp-min-fbtn.active { background: #fde047; color: #0f172a; }",
-            ".gp-min-theme-btn {",
-            "  background: rgba(255,255,255,0.14); color: #ffffff; border: 1px solid rgba(255,255,255,0.28);",
-            "  border-radius: 9px; padding: 5px 11px; font-size: 14px; font-weight: 700; cursor: pointer;",
+            "[data-theme='dark'] .gp-min-fbtn { color: #e2e8f0; }",
+            ".gp-min-fbtn:hover, .gp-min-fbtn.active { background: var(--primary, #ea580c); color: #ffffff; }",
+            /* Subpage Menu Dropdown */
+            "#gpMinMenuDropdown {",
+            "  display: none; position: absolute; right: 0; top: calc(100% + 10px); width: 270px; max-height: 76vh; overflow-y: auto;",
+            "  background: var(--bg-card, #ffffff); border: 1.5px solid var(--border-color, #cbd5e1); border-radius: 14px;",
+            "  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22); padding: 8px; z-index: 9600;",
             "}",
-            ".gp-min-theme-btn:hover { background: var(--primary, #ea580c); border-color: var(--primary, #ea580c); }",
+            "#gpMinMenuDropdown.open { display: block; }",
+            "[data-theme='dark'] #gpMinMenuDropdown { background: #111827; border-color: #334155; box-shadow: 0 18px 44px rgba(0,0,0,0.6); }",
+            ".gp-min-menu-item {",
+            "  display: block; padding: 9px 12px; border-radius: 9px; text-decoration: none;",
+            "  color: var(--text-main, #0f172a); font-size: 16px; font-weight: 700; margin-bottom: 2px;",
+            "}",
+            ".gp-min-menu-item:hover { background: var(--bg-subtle, #f1f5f9); color: var(--primary, #ea580c); }",
+            ".gp-min-menu-item.active { background: var(--primary, #ea580c); color: #ffffff; }",
+            "[data-theme='dark'] .gp-min-menu-item { color: #f1f5f9; }",
+            "[data-theme='dark'] .gp-min-menu-item:hover { background: #1e293b; color: #fb923c; }",
+            "[data-theme='dark'] .gp-min-menu-item.active { background: #ea580c; color: #ffffff; }",
+
+            /* Exact Dark Footer matching screenshot on all 16 subpages */
             ".gp-min-footer {",
-            "  background: var(--secondary, #1e3a8a); color: #e2e8f0; text-align: center;",
-            "  padding: 18px 14px; margin-top: 30px; border-top: 3px solid var(--primary, #ea580c);",
-            "  font-size: 15px;",
+            "  background: #0f172a; color: #e2e8f0; text-align: center;",
+            "  padding: 22px 16px 20px; margin-top: 34px; border-top: 2px solid #1e293b;",
             "}",
-            ".gp-min-footer a { color: #fde047; text-decoration: none; }",
-            ".gp-min-footer-meta {",
-            "  display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;",
-            "  background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);",
-            "  border-radius: 999px; padding: 4px 14px; margin-bottom: 10px; font-size: 14px;",
+            ".gp-min-footer-inner { max-width: 1120px; margin: 0 auto; }",
+            ".gp-min-footer-bar {",
+            "  display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;",
+            "  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.14);",
+            "  border-radius: 12px; padding: 12px 18px; font-size: 16px; color: #f1f5f9;",
             "}",
+            ".gp-min-meta-item { display: inline-flex; align-items: center; gap: 7px; }",
+            ".gp-min-meta-val { color: #facc15; font-weight: 700; }",
+            ".gp-min-footer-hr { border: none; border-top: 1px solid rgba(255, 255, 255, 0.12); margin: 16px 0 14px; }",
+            ".gp-min-footer-bottom {",
+            "  display: flex; align-items: center; justify-content: center; gap: 10px 14px; flex-wrap: wrap;",
+            "  font-size: 15.5px; color: #e2e8f0;",
+            "}",
+            ".gp-min-footer-site { display: inline-flex; align-items: center; gap: 6px; color: #facc15; text-decoration: none; }",
+            ".gp-min-footer-site:hover { text-decoration: underline; }",
+            ".gp-min-footer-phone {",
+            "  display: inline-flex; align-items: center; gap: 6px; color: #facc15; text-decoration: none;",
+            "  background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.18);",
+            "  border-radius: 999px; padding: 5px 14px; font-size: 15px; font-weight: 700;",
+            "}",
+            ".gp-min-footer-phone:hover { background: rgba(250, 204, 21, 0.16); border-color: #facc15; }",
+
+            /* Hide bulky legacy subpage headers/navbars & legacy footers on non-home pages */
             "body.gp-subpage-uniform .gp-top-bar,",
             "body.gp-subpage-uniform .gp-brand-header,",
             "body.gp-subpage-uniform .gp-action-navbar,",
@@ -162,10 +295,54 @@
             "body.gp-subpage-uniform #publicPortalView > nav,",
             "body.gp-subpage-uniform #publicPortalView > footer,",
             "body.gp-subpage-uniform > footer:not(.gp-min-footer) { display: none !important; }",
-            "@media (max-width: 600px) {",
-            "  .gp-min-title { font-size: 17px; }",
-            "  .gp-min-sub { font-size: 12px; }",
-            "  .gp-min-header-inner { padding: 8px 10px; }",
+
+            /* Comprehensive Dark Mode Contrast Fixes across all pages (keep .namuna10-paper white for printing) */
+            "[data-theme='dark'] body { background: #0b1120 !important; color: #f8fafc !important; }",
+            "[data-theme='dark'] .info-card,",
+            "[data-theme='dark'] .card,",
+            "[data-theme='dark'] .tax-fund-card,",
+            "[data-theme='dark'] .modal-box {",
+            "  background: #111827 !important; color: #f8fafc !important; border-color: #334155 !important;",
+            "}",
+            "[data-theme='dark'] #citizenBillResultHost .info-card {",
+            "  background: linear-gradient(135deg, #111827, #1e293b) !important; border-color: #3b82f6 !important; color: #f8fafc !important;",
+            "}",
+            "[data-theme='dark'] .bank-transfer-box,",
+            "[data-theme='dark'] .qr-panel,",
+            "[data-theme='dark'] .legal-foot-note {",
+            "  background: #1e293b !important; border-color: #334155 !important; color: #e2e8f0 !important;",
+            "}",
+            "[data-theme='dark'] .bank-row {",
+            "  background: #0f172a !important; border-color: #334155 !important; color: #f8fafc !important;",
+            "}",
+            "[data-theme='dark'] .bank-row-val { color: #f8fafc !important; }",
+            "[data-theme='dark'] .bank-row-lbl, [data-theme='dark'] .bank-help-note { color: #cbd5e1 !important; }",
+            "[data-theme='dark'] .form-control, [data-theme='dark'] input, [data-theme='dark'] select, [data-theme='dark'] textarea {",
+            "  background: #1e293b !important; color: #f8fafc !important; border-color: #475569 !important;",
+            "}",
+            "[data-theme='dark'] input::placeholder, [data-theme='dark'] textarea::placeholder { color: #94a3b8 !important; }",
+            "[data-theme='dark'] table th { background: #1e293b !important; color: #93c5fd !important; border-color: #334155 !important; }",
+            "[data-theme='dark'] table td { color: #f1f5f9 !important; border-color: #334155 !important; }",
+            "[data-theme='dark'] .tax-fund-house h3, [data-theme='dark'] .mtax-fund-house h4 { color: #fb7185 !important; }",
+            "[data-theme='dark'] .tax-fund-water h3, [data-theme='dark'] .mtax-fund-water h4 { color: #2dd4bf !important; }",
+            "[data-theme='dark'] .status-valid { background: #052e16 !important; color: #bbf7d0 !important; border-color: #22c55e !important; }",
+            "[data-theme='dark'] .status-revoked, [data-theme='dark'] .status-notfound { background: #450a0a !important; color: #fecaca !important; border-color: #ef4444 !important; }",
+            "[data-theme='dark'] .status-pending { background: #451a03 !important; color: #fde68a !important; border-color: #f59e0b !important; }",
+            "[data-theme='dark'] .btn-secondary, [data-theme='dark'] .btn-copy-mini { background: #1e293b !important; color: #e2e8f0 !important; border-color: #475569 !important; }",
+            "[data-theme='dark'] .btn-secondary:hover, [data-theme='dark'] .btn-copy-mini:hover { background: #334155 !important; color: #ffffff !important; }",
+            /* Always keep printable Namuna 10 receipt paper crisp white with dark ink */
+            "[data-theme='dark'] .namuna10-paper, [data-theme='dark'] .namuna10-paper * { color: #0f172a !important; }",
+            "[data-theme='dark'] .namuna10-paper { background: #ffffff !important; border-color: #334155 !important; }",
+            "[data-theme='dark'] .namuna10-paper table th { background: #f1f5f9 !important; color: #0f172a !important; border-color: #334155 !important; }",
+            "[data-theme='dark'] .namuna10-paper table td { background: #ffffff !important; color: #0f172a !important; border-color: #334155 !important; }",
+
+            "@media (max-width: 640px) {",
+            "  .gp-min-emblem { width: 42px; height: 42px; }",
+            "  .gp-min-title { font-size: 20px; }",
+            "  .gp-min-sub { font-size: 12.5px; }",
+            "  .gp-min-header-inner { padding: 9px 12px; }",
+            "  .gp-hdr-lbl { display: none; }",
+            "  .gp-min-icon-btn { padding: 7px 9px; }",
             "}",
             "@media print { .gp-min-header, .gp-min-footer, #gpPageShimmerOverlay { display: none !important; } }"
         ].join("\n");
@@ -215,6 +392,7 @@
         if (isHomePage || !document.body) return;
         document.body.classList.add('gp-subpage-uniform');
 
+        // 1. Website-Matched Header (Big Emblem + Big GP Name + Right Home Icon, Font A-/A/A+, Theme Toggle & Menu)
         if (!document.getElementById('gpUniformMinHeader')) {
             const hdr = document.createElement('header');
             hdr.id = 'gpUniformMinHeader';
@@ -223,7 +401,7 @@
                 + '<div class="gp-min-header-inner">'
                 + '  <a href="index.html" class="gp-min-brand">'
                 + '    <div class="gp-min-emblem">'
-                + '      <svg style="width:22px;height:22px;stroke:currentColor;stroke-width:2.2;fill:none;" viewBox="0 0 24 24"><path d="M3 21h18M6 21V10M10 21V10M14 21V10M18 21V10M12 3 2 8h20L12 3z"/></svg>'
+                + '      <svg style="width:30px;height:30px;stroke:currentColor;stroke-width:2.1;fill:none;stroke-linecap:round;stroke-linejoin:round;" viewBox="0 0 24 24"><path d="M3 21h18M6 21V10M10 21V10M14 21V10M18 21V10M12 3 2 8h20L12 3z"/></svg>'
                 + '    </div>'
                 + '    <div>'
                 + '      <div class="gp-min-title">ग्रामपंचायत पिंपळगाव निपाणी</div>'
@@ -231,23 +409,40 @@
                 + '    </div>'
                 + '  </a>'
                 + '  <div class="gp-min-controls">'
-                + '    <a href="index.html" class="gp-min-home-btn">← मुख्यपृष्ठ</a>'
+                + '    <a href="index.html" class="gp-min-icon-btn" title="मुख्यपृष्ठावर जा" aria-label="मुख्यपृष्ठ">'
+                + '      <svg class="gp-hdr-svg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>'
+                + '      <span class="gp-hdr-lbl">मुख्यपृष्ठ</span>'
+                + '    </a>'
                 + '    <span class="gp-min-fgroup" role="group" aria-label="अक्षरांचा आकार बदला">'
                 + '      <button type="button" class="gp-min-fbtn" data-fscale="dec" onclick="adjustPortalFontScale(-0.08)" title="अक्षरे लहान करा">A-</button>'
                 + '      <button type="button" class="gp-min-fbtn" data-fscale="reset" onclick="resetPortalFontScale()" title="मूळ आकार">A</button>'
                 + '      <button type="button" class="gp-min-fbtn" data-fscale="inc" onclick="adjustPortalFontScale(0.08)" title="अक्षरे मोठी करा">A+</button>'
                 + '    </span>'
-                + '    <button type="button" id="gpMinThemeBtn" class="gp-min-theme-btn" onclick="togglePortalMinTheme()">🌙 डार्क</button>'
+                + '    <button type="button" id="gpMinThemeBtn" class="gp-min-icon-btn" onclick="togglePortalMinTheme()" title="डार्क / लाईट मोड"></button>'
+                + '    <button type="button" id="gpMinMenuBtn" class="gp-min-icon-btn gp-min-menu-btn" onclick="togglePortalMinMenu()" title="मेनू उघडा" aria-label="मेनू">'
+                + '      <svg class="gp-hdr-svg" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>'
+                + '      <span class="gp-hdr-lbl">मेनू</span>'
+                + '    </button>'
+                + '    <div id="gpMinMenuDropdown" role="menu"><div id="gpMinMenuList"></div></div>'
                 + '  </div>'
                 + '</div>';
             document.body.insertBefore(hdr, document.body.firstChild);
+
+            document.addEventListener('click', function (ev) {
+                const panel = document.getElementById('gpMinMenuDropdown');
+                const btn = document.getElementById('gpMinMenuBtn');
+                if (panel && panel.classList.contains('open') && !panel.contains(ev.target) && (!btn || !btn.contains(ev.target))) {
+                    panel.classList.remove('open');
+                }
+            });
         }
 
+        // 2. Exact Screenshot-Style Dark Footer on all 16 subpages
         if (!document.getElementById('gpUniformMinFooter')) {
             const oldVis = document.getElementById('portalVisitorCountVal');
             const oldUpd = document.getElementById('portalLastUpdatedVal');
             const visTxt = oldVis ? oldVis.textContent : '...';
-            const updTxt = oldUpd ? oldUpd.textContent : 'अद्ययावत होत आहे...';
+            const updTxt = oldUpd ? oldUpd.textContent : new Date().toLocaleDateString('mr-IN', { day: '2-digit', month: 'long', year: 'numeric' });
             if (oldVis) oldVis.removeAttribute('id');
             if (oldUpd) oldUpd.removeAttribute('id');
 
@@ -255,13 +450,33 @@
             ftr.id = 'gpUniformMinFooter';
             ftr.className = 'gp-min-footer';
             ftr.innerHTML = ''
-                + '<div class="gp-min-footer-meta">'
-                + '  <span>एकूण भेटी (Visitors): <strong id="portalVisitorCountVal">' + visTxt + '</strong></span>'
-                + '  <span style="opacity:0.5;">|</span>'
-                + '  <span>शेवटचे अद्ययावत: <strong id="portalLastUpdatedVal">' + updTxt + '</strong></span>'
-                + '</div>'
-                + '<div>मु. पो. पिंपळगाव निपाणी, ता. अकोले, जि. अहिल्यानगर (महाराष्ट्र) - ४२२६०५</div>'
-                + '<div style="margin-top:5px;">© २०२६ ग्रामपंचायत पिंपळगाव निपाणी | <a href="https://gpnipani.online">https://gpnipani.online</a></div>';
+                + '<div class="gp-min-footer-inner">'
+                + '  <div class="gp-min-footer-bar">'
+                + '    <span class="gp-min-meta-item" data-visitor-meta="1">'
+                + '      <svg style="width:17px;height:17px;stroke:#facc15;stroke-width:2.1;fill:none;" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>'
+                + '      <span>एकूण भेटी (Total Visitors): <strong id="portalVisitorCountVal" class="gp-min-meta-val">' + escHtml(visTxt) + '</strong></span>'
+                + '    </span>'
+                + '    <span data-visitor-meta="1" style="color:#64748b;">|</span>'
+                + '    <span class="gp-min-meta-item">'
+                + '      <svg style="width:17px;height:17px;stroke:#facc15;stroke-width:2.1;fill:none;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+                + '      <span>शेवटचे अद्ययावत (Last Updated): <strong id="portalLastUpdatedVal" class="gp-min-meta-val">' + escHtml(updTxt) + '</strong></span>'
+                + '    </span>'
+                + '  </div>'
+                + '  <hr class="gp-min-footer-hr">'
+                + '  <div class="gp-min-footer-bottom">'
+                + '    <span id="gpMinCopyrightText">© २०२६ ग्रामपंचायत पिंपळगाव निपाणी</span>'
+                + '    <span style="color:#64748b;">|</span>'
+                + '    <a href="https://gpnipani.online" class="gp-min-footer-site">'
+                + '      <svg style="width:16px;height:16px;stroke:#facc15;stroke-width:2.1;fill:none;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+                + '      <span>https://gpnipani.online</span>'
+                + '    </a>'
+                + '    <span id="gpMinDesignerCredit">Website Design &amp; Managed by Anil Bhaurao Tormal</span>'
+                + '    <a id="gpMinDesignerPhoneLink" href="tel:+919975571585" class="gp-min-footer-phone">'
+                + '      <svg style="width:15px;height:15px;stroke:#facc15;stroke-width:2.1;fill:none;" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>'
+                + '      <span id="gpMinDesignerPhoneText">संपर्क करा: 9975571585</span>'
+                + '    </a>'
+                + '  </div>'
+                + '</div>';
             document.body.appendChild(ftr);
         }
 
@@ -269,9 +484,15 @@
     }
 
     function initUiShell() {
+        applyInitialThemeSafe();
         injectShellStyles();
         showInitialShimmer();
         mountUniformSubpageHeaderAndFooter();
+
+        let cachedPortal = null;
+        try { cachedPortal = JSON.parse(localStorage.getItem(PORTAL_CACHE_KEY) || 'null'); } catch (e) {}
+        window.applyPortalShellFooterConfig(cachedPortal || {});
+
         let savedScale = 1;
         try { savedScale = Number(localStorage.getItem(FONT_KEY) || '1') || 1; } catch (e) {}
         applyFontScaleNow(savedScale);
