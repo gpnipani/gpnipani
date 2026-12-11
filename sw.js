@@ -1,9 +1,10 @@
-const CACHE_NAME = 'gpnipani-pwa-v149';
+const CACHE_NAME = 'gpnipani-pwa-v150';
 const CORE_ASSETS = [
   './',
   './index.html',
   './portal-nav-sync.js',
   './portal-security-ui.js',
+  './portal-cookie-consent.js',
   './manifest.json',
   './icon-192.png'
 ];
