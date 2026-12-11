@@ -237,7 +237,7 @@
         .bill-table thead th { background: var(--bg-subtle); color: var(--secondary); }
         .bill-table tfoot td { background: var(--bg-subtle); font-weight: 700; font-size: 16.5px; border-top: 2px solid var(--text-muted); }
         .qr-panel { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; background: var(--bg-subtle); border: 1.5px dashed var(--border-color); border-radius: 14px; padding: 14px; margin-top: 10px; }
-        .qr-box { width: 164px; height: 164px; background: #fff; padding: 8px; border-radius: 12px; border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .qr-box { width: 218px; height: 218px; background: #ffffff; padding: 14px; border-radius: 12px; border: 2px solid var(--border-color); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
         .btn-upload-doc { display: inline-flex; align-items: center; gap: 7px; cursor: pointer; padding: 8px 14px; border-radius: 10px; font-size: 15px; font-weight: 700; background: linear-gradient(135deg, #eff6ff, #dbeafe); color: #1d4ed8; border: 1.5px dashed #2563eb; }
         [data-theme="dark"] .btn-upload-doc { background: rgba(37,99,235,0.22); color: #93c5fd; border-color: #60a5fa; }
         .tabs-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px; }
@@ -993,7 +993,13 @@
 
         function buildUpiLink(upiId, payeeName, amount, note) {
             if (!upiId) return '';
-            return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName || 'Gram Panchayat')}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
+            const rawPn = String(payeeName || '').trim();
+            const isWater = /water/i.test(String(note || '')) || /पाणी/.test(rawPn);
+            const asciiPn = /^[\x20-\x7E]+$/.test(rawPn) && rawPn.length > 0
+                ? rawPn.slice(0, 24)
+                : (isWater ? 'GP Panipurvatha' : 'GP Gramnidhi');
+            const cleanNote = String(note || 'GP Tax').replace(/[^\x20-\x7E]/g, '').trim().slice(0, 32) || 'GP Tax';
+            return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(asciiPn)}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(cleanNote)}`;
         }
 
         function toggleColPropSel(fund, propNo, checked) {
@@ -1149,9 +1155,9 @@
             setTimeout(() => {
                 if (typeof QRCode !== 'undefined') {
                     const qh = document.getElementById('colQrHouse');
-                    if (qh && houseUpiUrl) { qh.innerHTML = ''; new QRCode(qh, { text: houseUpiUrl, width: 146, height: 146 }); }
+                    if (qh && houseUpiUrl) { qh.innerHTML = ''; new QRCode(qh, { text: houseUpiUrl, width: 190, height: 190, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
                     const qw = document.getElementById('colQrWater');
-                    if (qw && waterUpiUrl) { qw.innerHTML = ''; new QRCode(qw, { text: waterUpiUrl, width: 146, height: 146 }); }
+                    if (qw && waterUpiUrl) { qw.innerHTML = ''; new QRCode(qw, { text: waterUpiUrl, width: 190, height: 190, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); }
                 }
             }, 80);
         }
