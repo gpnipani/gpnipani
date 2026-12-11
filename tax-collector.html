@@ -301,6 +301,16 @@
         .btn-copy-mini { background: var(--bg-subtle); color: var(--secondary); border: 1px solid var(--border-color); border-radius: 6px; padding: 3px 9px; font-size: 13px; font-family: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
         .btn-copy-mini:hover { background: var(--secondary); color: #fff; }
         .bank-help-note { font-size: 13.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
+    
+        /* Audit-Safe Legal Disclaimer & QR Verification Strip inside Namuna 10 Receipt */
+        .n10-audit-wrap { margin-top: 10px; padding-top: 10px; border-top: 1.5px dashed #94a3b8; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; text-align: left; }
+        .n10-audit-text { flex: 1 1 260px; font-size: 12px; line-height: 1.48; color: #334155; }
+        .n10-audit-text .n10-vcode-pill { display: inline-block; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; border-radius: 6px; padding: 2px 8px; font-size: 12.5px; font-weight: 700; margin-bottom: 5px; letter-spacing: 0.3px; }
+        .n10-audit-text p { margin: 3px 0; }
+        .n10-qr-verify-box { width: 98px; flex: 0 0 98px; text-align: center; background: #ffffff; border: 1.5px solid #cbd5e1; border-radius: 8px; padding: 5px; }
+        .n10-qr-verify-inner { width: 84px; height: 84px; margin: 0 auto; display: flex; align-items: center; justify-content: center; }
+        .n10-qr-verify-inner img, .n10-qr-verify-inner canvas { width: 84px !important; height: 84px !important; }
+        .n10-qr-verify-lbl { font-size: 10.5px; color: #1e3a8a; font-weight: 700; margin-top: 3px; line-height: 1.2; }
     </style>
     <script src="portal-nav-sync.js" defer></script>
     <script src="portal-security-ui.js" defer></script>
@@ -1288,6 +1298,32 @@
 
         function fmtCell(v) { const n = parseNum(v); return n > 0 ? toMarathiDigits(n) : '-'; }
 
+        function toAsciiDigitsVerify(v) {
+            const m = { '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9' };
+            return String(v === undefined || v === null ? '' : v).replace(/[०-९]/g, ch => m[ch] || ch);
+        }
+        function computeReceiptVerifyCode(fundType, recNo, propNo, grandAmt, paidDt) {
+            const f = fundType === 'water' ? 'W' : 'H';
+            const cleanRec = toAsciiDigitsVerify(recNo).replace(/[^0-9A-Za-z]/g, '').toUpperCase() || '0';
+            const cleanProp = toAsciiDigitsVerify(propNo).replace(/\s+/g, '');
+            const cleanAmt = Math.round(Number(grandAmt) || 0);
+            const cleanDt = toAsciiDigitsVerify(paidDt).replace(/\s+/g, '');
+            const seed = `GPN|${f}|${cleanRec}|${cleanProp}|${cleanAmt}|${cleanDt}`;
+            let h = 2166136261;
+            for (let i = 0; i < seed.length; i++) {
+                h ^= seed.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            const chk = ((h >>> 0) % 1679616).toString(36).toUpperCase().padStart(4, '0');
+            return `GPN-${f}-${cleanRec}-${chk}`;
+        }
+        function buildReceiptVerifyUrl(fundType, recNo, verifyCode) {
+            const origin = (window.location && /^https?:\/\//i.test(window.location.origin) && window.location.origin.indexOf('localhost') === -1)
+                ? window.location.origin
+                : 'https://gpnipani.online';
+            const cleanRec = toAsciiDigitsVerify(recNo).replace(/[^0-9A-Za-z]/g, '');
+            return `${origin}/verify.html?type=receipt&fund=${encodeURIComponent(fundType)}&rec=${encodeURIComponent(cleanRec)}&v=${encodeURIComponent(verifyCode)}`;
+        }
         function openNamuna10Receipt(fundType, customRec) {
             const r = customRec || activeRec;
             if (!r) return;
@@ -1305,6 +1341,10 @@
             const colBy = escapeHtml(isHouse ? (r.houseCollectedBy || (activeCollector ? activeCollector.name : '')) : (r.waterCollectedBy || (activeCollector ? activeCollector.name : '')));
             const grandAmt = isHouse ? r.houseTotal : r.waterTotal;
             const words = numberToMarathiWords(grandAmt);
+            const rawRecNo = isHouse ? (r.houseReceiptNo || '') : (r.waterReceiptNo || '');
+            const rawPaidDt = isHouse ? (r.housePaidDate || new Date().toLocaleDateString('mr-IN')) : (r.waterPaidDate || new Date().toLocaleDateString('mr-IN'));
+            const verifyCode = computeReceiptVerifyCode(fundType, rawRecNo, r.propertyNo, grandAmt, rawPaidDt);
+            const verifyUrl  = buildReceiptVerifyUrl(fundType, rawRecNo, verifyCode);
             activeReceiptMeta.filename = `Namuna10_${isHouse ? 'Gharpatti' : 'Panipatti'}_${r.propertyNo}_${recNo}`;
 
             const rowsHtml = isHouse ? `
@@ -1347,9 +1387,28 @@
                     <div class="n10-fill-line">अक्षरी रुपये <span class="n10-val" style="min-width:250px;">${escapeHtml(words)} रु. मात्र</span> ${payMode} मिळाले.</div>
                     <div class="n10-signs"><span>वसुली कारकून (${colBy})</span><span>सचिव</span></div>
                     <div class="n10-footer">ग्रामपंचायत <span class="n10-val">${gp}</span> ता. <span class="n10-val">${tal}</span> जि. <span class="n10-val">${dist}</span></div>
-                    <div class="n10-online-note">डिजिटल नमुना नं. १० पावती | माध्यम: ${payMode}${utr ? ' | UTR: ' + utr : ''} | अधिकृत पोर्टल: gpnipani.online</div>
+                    <div class="n10-audit-wrap">
+                        <div class="n10-audit-text">
+                            <div class="n10-vcode-pill">पडताळणी क्र.: ${escapeHtml(verifyCode)}</div>
+                            <p><strong>माध्यम:</strong> ${payMode}${utr ? ' | <strong>UTR:</strong> ' + utr : ''} | <strong>वसुली कर्मचारी:</strong> ${colBy} | <strong>जमा दि.:</strong> ${paidDt}</p>
+                            <p>सदर पावती संगणकीकृत डिजिटल पावती असून, ग्रामपंचायतीच्या अधिकृत ${isHouse ? 'ग्रामनिधी' : 'पाणीपुरवठा'} बँक खात्यात रक्कम प्रत्यक्ष जमा झाल्याच्या खात्रीस (UTR पडताळणीस) अधीन राहून अंतिम व वैध राहील.</p>
+                            <p>ही संगणकीकृत प्रत असल्याने यावर प्रत्यक्ष स्वाक्षरीची आवश्यकता नाही. आवश्यक असल्यास नागरिकांनी या डिजिटल पावतीच्या आधारे ग्रामपंचायत कार्यालयातून प्रमाणित मूळ पावती प्राप्त करून घ्यावी.</p>
+                        </div>
+                        <div class="n10-qr-verify-box">
+                            <div class="n10-qr-verify-inner" id="n10VerifyQrBox"></div>
+                            <div class="n10-qr-verify-lbl">वैधता तपासण्यासाठी स्कॅन करा</div>
+                        </div>
+                    </div>
+                    <div class="n10-online-note">अधिकृत डिजिटल नमुना नं. १० पावती | पडताळणी: gpnipani.online/verify.html</div>
                 </div>
             `;
+            setTimeout(() => {
+                const qEl = document.getElementById('n10VerifyQrBox');
+                if (qEl && typeof QRCode !== 'undefined') {
+                    qEl.innerHTML = '';
+                    new QRCode(qEl, { text: verifyUrl, width: 84, height: 84, correctLevel: QRCode.CorrectLevel.M });
+                }
+            }, 60);
 
             // Wire direct WhatsApp send link to citizen's mobile
             const mob10 = toAsciiDigits(r.mobile || '').replace(/\D/g, '').slice(-10);
@@ -1362,6 +1421,8 @@
                 `माध्यम: *${payMode}*${utr ? ' | UTR: ' + utr : ''}`,
                 `वसुली कर्मचारी: ${colBy}`,
                 '',
+                `पडताळणी क्र.: *${verifyCode}*`,
+                `पावती वैधता पडताळणी लिंक: ${verifyUrl}`,
                 'तुमची PDF/JPG पावती डाउनलोड करण्यासाठी पोर्टल: https://gpnipani.online/tax-payment.html'
             ].join('\n');
             const waBtn = document.getElementById('btnSendReceiptWa');

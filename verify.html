@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="mr" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>अधिकृत पावती व दाखला पडताळणी | ग्रामपंचायत पिंपळगाव निपाणी</title>
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Khand:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ea580c; --primary-dark: #c2410c; --secondary: #1e3a8a;
+            --bg-body: #f8fafc; --bg-card: #ffffff; --bg-subtle: #f1f5f9;
+            --text-main: #0f172a; --text-muted: #475569; --border-color: #e2e8f0;
+            --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06); --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+        }
+        [data-theme="dark"] {
+            --primary: #fb923c; --primary-dark: #f97316; --secondary: #93c5fd;
+            --bg-body: #0b1120; --bg-card: #111827; --bg-subtle: #1e293b;
+            --text-main: #f8fafc; --text-muted: #cbd5e1; --border-color: #334155;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Khand', sans-serif; font-weight: 700; }
+        body { background: var(--bg-body); color: var(--text-main); line-height: 1.55; font-size: 18px; min-height: 100vh; display: flex; flex-direction: column; }
+        .top-bar { background: var(--secondary); color: #fff; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .top-bar a { color: #fde047; text-decoration: none; font-size: 16px; }
+        .hero-strip { background: linear-gradient(135deg, var(--secondary), var(--primary-dark)); color: #fff; text-align: center; padding: 28px 16px; }
+        .hero-strip h1 { font-size: 30px; margin-bottom: 6px; }
+        .hero-strip p { font-size: 17px; opacity: 0.94; max-width: 760px; margin: 0 auto; }
+        .container { max-width: 820px; width: 100%; margin: 22px auto 34px; padding: 0 16px; flex: 1; }
+        .card { background: var(--bg-card); border: 1.5px solid var(--border-color); border-radius: 16px; padding: 20px; box-shadow: var(--shadow-md); margin-bottom: 18px; }
+        .card h2 { font-size: 22px; color: var(--secondary); margin-bottom: 10px; }
+        .search-row { display: grid; grid-template-columns: 1fr 180px auto; gap: 10px; align-items: end; }
+        @media (max-width: 680px) { .search-row { grid-template-columns: 1fr; } }
+        .form-label { display: block; font-size: 15px; color: var(--text-muted); margin-bottom: 4px; }
+        .form-control { width: 100%; padding: 10px 12px; border: 1.5px solid var(--border-color); border-radius: 10px; background: var(--bg-subtle); color: var(--text-main); font-size: 16.5px; font-family: inherit; }
+        .btn { border: none; border-radius: 10px; padding: 10px 18px; font-size: 16.5px; font-family: inherit; cursor: pointer; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { filter: brightness(0.94); }
+        .btn-secondary { background: var(--bg-subtle); color: var(--secondary); border: 1.5px solid var(--border-color); }
+        .status-banner { border-radius: 14px; padding: 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+        .status-valid { background: #f0fdf4; border: 2px solid #16a34a; color: #14532d; }
+        .status-revoked { background: #fef2f2; border: 2px solid #dc2626; color: #7f1d1d; }
+        .status-pending { background: #fffbeb; border: 2px solid #d97706; color: #78350f; }
+        .status-notfound { background: #fef2f2; border: 2px solid #ef4444; color: #7f1d1d; }
+        .status-icon { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; flex: 0 0 52px; color: #fff; }
+        .status-valid .status-icon { background: #16a34a; }
+        .status-revoked .status-icon, .status-notfound .status-icon { background: #dc2626; }
+        .status-pending .status-icon { background: #d97706; }
+        .status-title { font-size: 23px; line-height: 1.25; }
+        .status-sub { font-size: 15px; opacity: 0.9; margin-top: 2px; }
+        .detail-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+        .detail-table th, .detail-table td { border: 1px solid var(--border-color); padding: 9px 12px; text-align: left; font-size: 16px; }
+        .detail-table th { width: 38%; background: var(--bg-subtle); color: var(--secondary); }
+        .detail-table td { color: var(--text-main); word-break: break-word; }
+        .scope-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .scope-pill { background: var(--bg-subtle); border: 1px solid var(--border-color); color: var(--secondary); border-radius: 999px; padding: 4px 12px; font-size: 14px; }
+        .legal-foot-note { margin-top: 14px; padding: 12px; background: var(--bg-subtle); border-left: 4px solid var(--primary); border-radius: 8px; font-size: 14.5px; color: var(--text-muted); line-height: 1.5; }
+        footer { background: var(--secondary); color: #e2e8f0; text-align: center; padding: 18px 14px; font-size: 15px; }
+        footer a { color: #fde047; text-decoration: none; }
+        @media print { .top-bar, .no-print, footer { display: none !important; } .card { box-shadow: none; border: 1px solid #94a3b8; } }
+    </style>
+    <script src="portal-nav-sync.js" defer></script>
+    <script src="portal-security-ui.js" defer></script>
+    <script src="portal-cookie-consent.js" defer></script>
+</head>
+<body>
+    <div class="top-bar">
+        <div>🏛 ग्रामपंचायत पिंपळगाव निपाणी — अधिकृत ऑनलाइन पडताळणी केंद्र</div>
+        <div style="display:flex; gap:14px; align-items:center;">
+            <a href="index.html">← मुख्यपृष्ठ</a>
+            <a href="tax-payment.html">कर भरणा पोर्टल</a>
+        </div>
+    </div>
+
+    <header class="hero-strip">
+        <h1>अधिकृत डिजिटल पावती व दाखला पडताळणी</h1>
+        <p>QR कोड स्कॅन करून किंवा युनिक पडताळणी क्रमांक / पावती क्रमांक टाकून ग्रामपंचायत अभिलेखांशी थेट वैधता तपासा.</p>
+    </header>
+
+    <main class="container">
+        <div class="card no-print">
+            <h2>दस्तऐवज वैधता तपासा (Verify Receipt / Certificate)</h2>
+            <div class="search-row">
+                <div>
+                    <label class="form-label" for="inpVerifyQuery">पडताळणी क्रमांक / पावती क्र. / दाखला क्र.</label>
+                    <input type="text" id="inpVerifyQuery" class="form-control" placeholder="उदा. GPN-H-1001-XXXX किंवा 1001 किंवा दाखला क्र." onkeydown="if(event.key==='Enter') runManualVerification();">
+                </div>
+                <div>
+                    <label class="form-label" for="selVerifyType">प्रकार निवडा</label>
+                    <select id="selVerifyType" class="form-control">
+                        <option value="auto">स्वयंचलित (सर्व)</option>
+                        <option value="house">घरपट्टी पावती (ग्रामनिधी)</option>
+                        <option value="water">पाणीपट्टी पावती (पाणीपुरवठा)</option>
+                        <option value="cert">डिजिटल दाखला / प्रमाणपत्र</option>
+                    </select>
+                </div>
+                <div>
+                    <button type="button" class="btn btn-primary" onclick="runManualVerification()" style="width:100%;">🔍 वैधता तपासा</button>
+                </div>
+            </div>
+            <div class="scope-pills">
+                <span class="scope-pill">✓ नमुना क्र. १० डिजिटल कर पावती (सक्रिय)</span>
+                <span class="scope-pill">✓ नमुना क्र. ८ व इतर डिजिटल दाखले (तयार रचना)</span>
+                <span class="scope-pill">✓ बनावटगिरी व रद्द नोंद तपासणी</span>
+            </div>
+        </div>
+
+        <div id="verifyResultArea"></div>
+    </main>
+
+    <footer>
+        <div>मु. पो. पिंपळगाव निपाणी, ता. अकोले, जि. अहिल्यानगर (महाराष्ट्र) - ४२२६०५</div>
+        <div style="margin-top:6px;">© २०२६ ग्रामपंचायत पिंपळगाव निपाणी | <a href="https://gpnipani.online">https://gpnipani.online</a></div>
+    </footer>
+
+    <script>
+        const FB_DB_URL = 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app';
+        const TAX_NODE_URL = FB_DB_URL + '/grampanchayatTaxSystem';
+        const CERT_NODE_URL = FB_DB_URL + '/grampanchayatCertificates';
+
+        function escapeHtml(s) {
+            return String(s === undefined || s === null ? '' : s)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        }
+        function toAsciiDigits(v) {
+            const m = { '०':'0','१':'1','२':'2','३':'3','४':'4','५':'5','६':'6','७':'7','८':'8','९':'9' };
+            return String(v === undefined || v === null ? '' : v).replace(/[०-९]/g, ch => m[ch] || ch);
+        }
+        function toMarathiDigits(v) {
+            const d = ['०','१','२','३','४','५','६','७','८','९'];
+            return String(v === undefined || v === null ? '' : v).replace(/[0-9]/g, ch => d[Number(ch)]);
+        }
+        function maskAadhaarSafe(v) {
+            const digits = toAsciiDigits(v).replace(/\D/g, '');
+            if (digits.length < 4) return '-';
+            return 'XXXX-XXXX-' + digits.slice(-4);
+        }
+        function computeReceiptVerifyCode(fundType, recNo, propNo, grandAmt, paidDt) {
+            const f = fundType === 'water' ? 'W' : 'H';
+            const cleanRec = toAsciiDigits(recNo).replace(/[^0-9A-Za-z]/g, '').toUpperCase() || '0';
+            const cleanProp = toAsciiDigits(propNo).replace(/\s+/g, '');
+            const cleanAmt = Math.round(Number(grandAmt) || 0);
+            const cleanDt = toAsciiDigits(paidDt).replace(/\s+/g, '');
+            const seed = `GPN|${f}|${cleanRec}|${cleanProp}|${cleanAmt}|${cleanDt}`;
+            let h = 2166136261;
+            for (let i = 0; i < seed.length; i++) {
+                h ^= seed.charCodeAt(i);
+                h = Math.imul(h, 16777619);
+            }
+            const chk = ((h >>> 0) % 1679616).toString(36).toUpperCase().padStart(4, '0');
+            return `GPN-${f}-${cleanRec}-${chk}`;
+        }
+
+        function renderLoading(msg) {
+            document.getElementById('verifyResultArea').innerHTML = `
+                <div class="card" style="text-align:center; padding:28px;">
+                    <div style="font-size:20px; color:var(--secondary);">⏳ ${escapeHtml(msg || 'ग्रामपंचायत अभिलेखांशी पडताळणी सुरू आहे...')}</div>
+                </div>
+            `;
+        }
+
+        function renderStatusCard(kind, icon, title, subtitle, rows, extraNote) {
+            const cls = kind === 'valid' ? 'status-valid'
+                : kind === 'revoked' ? 'status-revoked'
+                : kind === 'pending' ? 'status-pending' : 'status-notfound';
+            const rowsHtml = (rows || []).map(rw => `<tr><th>${escapeHtml(rw[0])}</th><td>${escapeHtml(rw[1])}</td></tr>`).join('');
+            document.getElementById('verifyResultArea').innerHTML = `
+                <div class="card">
+                    <div class="status-banner ${cls}">
+                        <div class="status-icon">${icon}</div>
+                        <div>
+                            <div class="status-title">${escapeHtml(title)}</div>
+                            <div class="status-sub">${escapeHtml(subtitle)}</div>
+                        </div>
+                    </div>
+                    ${rowsHtml ? `<table class="detail-table"><tbody>${rowsHtml}</tbody></table>` : ''}
+                    ${extraNote ? `<div class="legal-foot-note">${extraNote}</div>` : ''}
+                    <div class="no-print" style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary" onclick="window.print()">🖨 पडताळणी प्रत प्रिंट करा</button>
+                        <a href="index.html" class="btn btn-secondary">🏛 मुख्यपृष्ठावर जा</a>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function fetchTaxDataForVerify() {
+            try {
+                const res = await fetch(TAX_NODE_URL + '.json', { cache: 'no-store' });
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data && typeof data === 'object') return data;
+                }
+            } catch (e) {}
+            try {
+                const raw = localStorage.getItem('gp_tax_system_v50');
+                if (raw) return JSON.parse(raw);
+            } catch (e) {}
+            return null;
+        }
+
+        async function fetchCertificateRecord(certId) {
+            const clean = String(certId || '').trim().replace(/[^0-9A-Za-z_-]/g, '');
+            if (!clean) return null;
+            const urls = [
+                `${CERT_NODE_URL}/records/${encodeURIComponent(clean)}.json`,
+                `${CERT_NODE_URL}/${encodeURIComponent(clean)}.json`
+            ];
+            for (const u of urls) {
+                try {
+                    const res = await fetch(u, { cache: 'no-store' });
+                    if (res.ok) {
+                        const data = await res.json();
+                        if (data && typeof data === 'object' && (data.certNo || data.id || data.name || data.beneficiaryName)) {
+                            return data;
+                        }
+                    }
+                } catch (e) {}
+            }
+            return null;
+        }
+
+        function findReceiptInTaxData(taxData, targetRecNo, fundHint) {
+            if (!taxData) return null;
+            const normTarget = toAsciiDigits(targetRecNo).replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+            if (!normTarget) return null;
+
+            const records = Array.isArray(taxData.records) ? taxData.records : Object.values(taxData.records || {});
+            const payments = Array.isArray(taxData.payments) ? taxData.payments : Object.values(taxData.payments || {});
+            const fundsToCheck = (fundHint === 'house' || fundHint === 'water') ? [fundHint] : ['house', 'water'];
+
+            // 1. Check active paid records (supports single & combined multi-property receipts)
+            for (const fund of fundsToCheck) {
+                const isH = fund === 'house';
+                const matched = records.filter(r => {
+                    if (!r) return false;
+                    const rNo = toAsciiDigits(isH ? r.houseReceiptNo : r.waterReceiptNo).replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+                    return rNo && rNo === normTarget;
+                });
+                if (matched.length > 0) {
+                    const first = matched[0];
+                    const propList = matched.map(x => String(x.propertyNo || '')).filter(Boolean).join(', ');
+                    const totalAmt = matched.reduce((s, x) => s + (Number(isH ? x.houseTotal : x.waterTotal) || 0), 0);
+                    const recNoVal = isH ? first.houseReceiptNo : first.waterReceiptNo;
+                    const bookNoVal = isH ? (first.houseBookNo || '-') : (first.waterBookNo || '-');
+                    const paidDtVal = isH ? (first.housePaidDate || '-') : (first.waterPaidDate || '-');
+                    const utrVal = isH ? (first.houseUtr || '') : (first.waterUtr || '');
+                    const modeVal = isH ? (first.housePayMode || 'ऑनलाईन (UPI)') : (first.waterPayMode || 'ऑनलाईन (UPI)');
+                    const colByVal = isH ? (first.houseCollectedBy || '-') : (first.waterCollectedBy || '-');
+                    const statusVal = isH ? (first.houseStatus || '') : (first.waterStatus || '');
+                    const expectedCode = computeReceiptVerifyCode(fund, recNoVal, propList, totalAmt, paidDtVal);
+                    return {
+                        source: 'records',
+                        fund: fund,
+                        status: statusVal,
+                        receiptNo: recNoVal,
+                        bookNo: bookNoVal,
+                        name: first.name || '-',
+                        propertyNo: propList,
+                        fyYear: first.fyYear || (taxData.config && taxData.config.fyYear) || '२०२६ - २०२७',
+                        amount: totalAmt,
+                        paidDate: paidDtVal,
+                        utr: utrVal,
+                        payMode: modeVal,
+                        collectedBy: colByVal,
+                        expectedCode: expectedCode,
+                        config: taxData.config || {}
+                    };
+                }
+            }
+
+            // 2. Check payments log (to detect cancelled/revoked or pending receipts)
+            const matchedPay = payments.find(p => {
+                if (!p) return false;
+                const pRec = toAsciiDigits(p.receiptNo || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+                const fundOk = (fundHint === 'house' || fundHint === 'water') ? (p.fundType === fundHint) : true;
+                return pRec && pRec === normTarget && fundOk;
+            });
+            if (matchedPay) {
+                return {
+                    source: 'payments',
+                    fund: matchedPay.fundType || 'house',
+                    status: matchedPay.status || 'प्रलंबित',
+                    receiptNo: matchedPay.receiptNo || targetRecNo,
+                    bookNo: matchedPay.bookNo || '-',
+                    name: matchedPay.name || '-',
+                    propertyNo: matchedPay.propertyNo || '-',
+                    fyYear: (taxData.config && taxData.config.fyYear) || '२०२६ - २०२७',
+                    amount: Number(matchedPay.amount) || 0,
+                    paidDate: matchedPay.paidDate || matchedPay.date || '-',
+                    utr: matchedPay.utr || '',
+                    payMode: matchedPay.payMode || 'ऑनलाईन (UPI)',
+                    collectedBy: matchedPay.collectedBy || '-',
+                    cancelReason: matchedPay.cancelReason || '',
+                    expectedCode: '',
+                    config: taxData.config || {}
+                };
+            }
+            return null;
+        }
+
+        function displayCertificateResult(cert) {
+            const st = String(cert.status || 'approved').toLowerCase();
+            const isRevoked = st === 'revoked' || st === 'cancelled' || st === 'रद्द';
+            const rows = [
+                ['दाखल्याचा प्रकार', cert.certTypeMarathi || cert.certType || 'ग्रामपंचायत डिजिटल दाखला'],
+                ['नोंदणी / दाखला क्रमांक', cert.certNo || cert.id || '-'],
+                ['लाभार्थीचे नाव', cert.beneficiaryName || cert.name || '-'],
+                ['घटना / नोंदणी दिनांक', cert.eventDate || cert.regDate || '-'],
+                ['जारी दिनांक (Issue Date)', cert.issueDate || '-'],
+                ['आधार क्र. (मास्क केलेला)', cert.aadhaar ? maskAadhaarSafe(cert.aadhaar) : 'लागू नाही'],
+                ['ग्रामपंचायत', cert.gpName || 'ग्रामपंचायत पिंपळगाव निपाणी, ता. अकोले, जि. अहिल्यानगर'],
+                ['निर्गमित अधिकारी', cert.approvedBy || 'ग्रामसेवक / ग्रामविकास अधिकारी']
+            ];
+            if (isRevoked) {
+                rows.push(['रद्द केल्याचे कारण', cert.revokeReason || 'प्रशासकीय कारणास्तव रद्द']);
+                renderStatusCard('revoked', '✕', 'हे प्रमाणपत्र रद्द केलेले आहे (REVOKED)', 'ग्रामपंचायतीकडून हा दाखला रद्द करण्यात आला आहे — हा दाखला ग्राह्य धरू नये.', rows, '');
+            } else {
+                renderStatusCard('valid', '✓', 'अधिकृत व वैध प्रमाणपत्र (VALID)', 'ही नोंद ग्रामपंचायतीच्या मूळ अभिलेखानुसार अधिकृत व वैध आहे.', rows,
+                    'सदर पडताळणी थेट ग्रामपंचायत डिजिटल अभिलेखांवरून करण्यात आली आहे.');
+            }
+        }
+
+        async function executeVerification(params) {
+            const rawQuery = String(params.query || '').trim();
+            let type = String(params.type || 'auto').toLowerCase();
+            let fund = String(params.fund || '').toLowerCase();
+            let recNo = String(params.rec || '').trim();
+            let suppliedCode = String(params.v || '').trim().toUpperCase();
+
+            // Parse GPN-H-1001-XXXX or GPN-W-2001-XXXX directly if entered in search box
+            const mRecCode = rawQuery.toUpperCase().match(/^GPN-([HW])-([0-9A-Z]+)-([0-9A-Z]{4})$/);
+            if (mRecCode) {
+                type = 'receipt';
+                fund = mRecCode[1] === 'W' ? 'water' : 'house';
+                recNo = mRecCode[2];
+                suppliedCode = rawQuery.toUpperCase();
+            } else if (!recNo && rawQuery) {
+                if (type === 'house' || type === 'water') {
+                    fund = type;
+                    type = 'receipt';
+                    recNo = rawQuery;
+                } else if (type === 'auto') {
+                    // Check if looks like a certificate ID (e.g., GPN-N8-, GPN-CERT-, GPN-BIRTH-, GPN-DEATH-, GPN-MAR-)
+                    if (/^GPN-(?!H-|W-)/i.test(rawQuery)) {
+                        type = 'cert';
+                    } else {
+                        recNo = rawQuery;
+                    }
+                }
+            }
+
+            if (!recNo && !rawQuery) {
+                renderStatusCard('notfound', '!', 'कृपया पडताळणी क्रमांक टाका', 'पावतीवरील QR कोड स्कॅन करा किंवा पडताळणी क्रमांक / पावती क्रमांक टाकून शोधा.', [], '');
+                return;
+            }
+
+            renderLoading('ग्रामपंचायत अभिलेखांशी पडताळणी सुरू आहे...');
+
+            // 1. If Certificate mode (or auto fallback to certificate)
+            if (type === 'cert') {
+                const cert = await fetchCertificateRecord(rawQuery || params.id);
+                if (cert) {
+                    displayCertificateResult(cert);
+                    return;
+                }
+                renderStatusCard('notfound', '✕', 'दाखला / प्रमाणपत्र आढळले नाही', 'या क्रमांकाचा कोणताही मंजूर दाखला ग्रामपंचायत डिजिटल अभिलेखांमध्ये उपलब्ध नाही.', [],
+                    'कृपया दाखला क्रमांक तपासा किंवा ग्रामपंचायत कार्यालयाशी संपर्क साधा.');
+                return;
+            }
+
+            // 2. Receipt verification
+            const taxData = await fetchTaxDataForVerify();
+            const found = findReceiptInTaxData(taxData, recNo, fund);
+
+            if (!found) {
+                // In auto mode, also check certificates before declaring not found
+                if (type === 'auto') {
+                    const cert = await fetchCertificateRecord(rawQuery);
+                    if (cert) {
+                        displayCertificateResult(cert);
+                        return;
+                    }
+                }
+                renderStatusCard('notfound', '✕', 'नोंद आढळली नाही (INVALID / NOT FOUND)', 'या क्रमांकाची कोणतीही अधिकृत पावती किंवा दाखला ग्रामपंचायत अभिलेखांमध्ये आढळला नाही.', [
+                    ['तपासलेला क्रमांक', suppliedCode || recNo || rawQuery]
+                ], 'संभाव्य बनावट प्रत किंवा चुकीचा क्रमांक असू शकतो. कृपया ग्रामपंचायत कार्यालयाशी संपर्क साधा.');
+                return;
+            }
+
+            const gpName = (found.config && found.config.gpName) || 'पिंपळगाव निपाणी';
+            const taluka = (found.config && found.config.taluka) || 'अकोले';
+            const district = (found.config && found.config.district) || 'अहिल्यानगर';
+            const fundLabel = found.fund === 'water' ? 'पाणीपट्टी कर (पाणीपुरवठा खाते)' : 'घरपट्टी कर (ग्रामनिधी खाते)';
+
+            const rows = [
+                ['दस्तऐवज प्रकार', 'नमुना क्र. १० — डिजिटल कर पावती'],
+                ['खाते प्रकार', fundLabel],
+                ['युनिक पडताळणी क्रमांक', found.expectedCode || suppliedCode || '-'],
+                ['पावती क्रमांक / पुस्तक क्र.', `${toMarathiDigits(found.receiptNo)} (पुस्तक क्र.: ${found.bookNo})`],
+                ['करदात्याचे नाव', found.name],
+                ['मालमत्ता / घर क्रमांक', toMarathiDigits(found.propertyNo)],
+                ['आर्थिक वर्ष', found.fyYear],
+                ['एकूण वसूल रक्कम', `₹ ${toMarathiDigits(found.amount)}/-`],
+                ['जमा दिनांक', found.paidDate],
+                ['पेमेंट माध्यम व UTR', `${found.payMode}${found.utr ? ' | UTR: ' + found.utr : ''}`],
+                ['वसुली / मंजुरी अधिकारी', found.collectedBy],
+                ['ग्रामपंचायत', `ग्रामपंचायत ${gpName}, ता. ${taluka}, जि. ${district}`]
+            ];
+
+            if (found.status === 'रद्द' || String(found.status).toLowerCase() === 'cancelled') {
+                rows.push(['रद्द केल्याचे कारण', found.cancelReason || 'प्रशासकीय कारणास्तव रद्द']);
+                renderStatusCard('revoked', '✕', 'ही पावती रद्द करण्यात आलेली आहे (REVOKED)', 'ग्रामपंचायतीकडून ही पावती रद्द करण्यात आली आहे — ही पावती वैध नाही.', rows, '');
+                return;
+            }
+
+            if (found.status === 'पडताळणी सुरू') {
+                renderStatusCard('pending', '⏳', 'बँक पडताळणी सुरू आहे (PENDING)', 'नागरिकाने पेमेंट नोंदवले आहे; ग्रामपंचायतीकडून बँक खात्री (UTR Verification) अद्याप प्रलंबित आहे.', rows, '');
+                return;
+            }
+
+            // Tamper check when QR code carries a checksum code (v=)
+            if (suppliedCode && found.expectedCode && suppliedCode !== found.expectedCode) {
+                renderStatusCard('revoked', '⚠', 'तांत्रिक तफावत आढळली (CHECKSUM MISMATCH)', 'QR कोडमधील पडताळणी क्रमांक व ग्रामपंचायतीच्या मूळ नोंदीत तफावत आहे. कृपया खालील अधिकृत मूळ तपशील तपासा.', rows,
+                    '<strong>इशारा:</strong> कागदी/डिजिटल प्रतीवर फेरफार केला असल्यास वर दाखवलेली ग्रामपंचायतीची मूळ नोंदच अंतिम मानली जाईल.');
+                return;
+            }
+
+            renderStatusCard('valid', '✓', 'अधिकृत व वैध डिजिटल पावती (VALID)', 'ही नमुना क्र. १० कर पावती ग्रामपंचायतीच्या डिजिटल अभिलेखांनुसार वैध आहे.', rows,
+                'सदर पावती संगणकीकृत डिजिटल पावती असून, ग्रामपंचायतीच्या अधिकृत बँक खात्यात रक्कम प्रत्यक्ष जमा झाल्याच्या खात्रीस (UTR पडताळणीस) अधीन राहून अंतिम व वैध राहील.');
+        }
+
+        function runManualVerification() {
+            const q = (document.getElementById('inpVerifyQuery')?.value || '').trim();
+            const sel = (document.getElementById('selVerifyType')?.value || 'auto');
+            executeVerification({ query: q, type: sel });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const sp = new URLSearchParams(window.location.search);
+            const qType = sp.get('type') || 'auto';
+            const qFund = sp.get('fund') || '';
+            const qRec  = sp.get('rec') || '';
+            const qV    = sp.get('v') || '';
+            const qId   = sp.get('id') || '';
+
+            if (qRec || qV || qId) {
+                const inp = document.getElementById('inpVerifyQuery');
+                if (inp) inp.value = qV || qId || qRec;
+                executeVerification({ type: qType, fund: qFund, rec: qRec, v: qV, id: qId, query: qId || qV || qRec });
+            }
+        });
+    </script>
+</body>
+</html>
