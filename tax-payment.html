@@ -275,6 +275,16 @@
             #namuna10PrintArea, #namuna10PrintArea * { visibility: visible; }
             #namuna10PrintArea { position: fixed; left: 0; top: 0; width: 100%; }
         }
+    
+        /* Direct Bank Transfer + 1-Click Copy Box */
+        .bank-transfer-box { margin-top: 10px; background: var(--bg-subtle); border: 1.5px solid var(--border-color); border-radius: 12px; padding: 12px; }
+        .bank-transfer-title { font-size: 15.5px; font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+        .bank-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 8px; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+        .bank-row-lbl { font-size: 13.5px; color: var(--text-muted); }
+        .bank-row-val { font-size: 15px; font-weight: 700; color: var(--text-main); word-break: break-all; }
+        .btn-copy-mini { background: var(--bg-subtle); color: var(--secondary); border: 1px solid var(--border-color); border-radius: 6px; padding: 3px 9px; font-size: 13px; font-family: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+        .btn-copy-mini:hover { background: var(--secondary); color: #fff; }
+        .bank-help-note { font-size: 13.5px; color: var(--text-muted); margin-top: 6px; line-height: 1.45; }
     </style>
     <script src="portal-nav-sync.js" defer></script>
     <script src="portal-security-ui.js" defer></script>
@@ -668,6 +678,82 @@
             renderCitizenBillCards();
         }
 
+        function copyBankField(val, label) {
+            const text = String(val || '').trim();
+            if (!text) return;
+            const done = () => showToast(`${label} कॉपी झाले: ${text}`, false);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopyText(text, done));
+            } else {
+                fallbackCopyText(text, done);
+            }
+        }
+
+        function fallbackCopyText(text, cb) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.className = 'allow-select';
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                if (cb) cb();
+            } catch (e) {}
+        }
+
+        function renderBankTransferBox(accObj, amount, fundTitle, accentColor, hasUpi) {
+            if (!accObj) return '';
+            const accNo = String(accObj.accNo || '').trim();
+            const ifsc  = String(accObj.ifsc || '').trim().toUpperCase();
+            const bank  = String(accObj.bankName || '').trim();
+            const name  = String(accObj.accName || fundTitle).trim();
+            if (!accNo && !ifsc) return '';
+            const safeJs = s => String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+            return `
+                <div class="bank-transfer-box" style="border-left:4px solid ${accentColor};">
+                    <div class="bank-transfer-title" style="color:${accentColor};">
+                        <span>🏦 ${hasUpi ? 'किंवा ' : ''}थेट बँक खाते ट्रान्सफर (PhonePe / GPay / Paytm → To Bank)</span>
+                    </div>
+                    ${bank ? `<div class="bank-row"><div><div class="bank-row-lbl">बँकेचे नाव</div><div class="bank-row-val">${escapeHtml(bank)}</div></div></div>` : ''}
+                    <div class="bank-row">
+                        <div><div class="bank-row-lbl">खातेदाराचे नाव</div><div class="bank-row-val allow-select">${escapeHtml(name)}</div></div>
+                        <button type="button" class="btn-copy-mini" onclick="copyBankField('${safeJs(name)}', 'खातेदाराचे नाव')">📋 कॉपी</button>
+                    </div>
+                    ${accNo ? `
+                    <div class="bank-row">
+                        <div><div class="bank-row-lbl">बँक खाते क्रमांक (Account No.)</div><div class="bank-row-val allow-select">${escapeHtml(accNo)}</div></div>
+                        <button type="button" class="btn-copy-mini" onclick="copyBankField('${safeJs(accNo)}', 'खाते क्रमांक')">📋 कॉपी</button>
+                    </div>` : ''}
+                    ${ifsc ? `
+                    <div class="bank-row">
+                        <div><div class="bank-row-lbl">IFSC कोड</div><div class="bank-row-val allow-select">${escapeHtml(ifsc)}</div></div>
+                        <button type="button" class="btn-copy-mini" onclick="copyBankField('${safeJs(ifsc)}', 'IFSC कोड')">📋 कॉपी</button>
+                    </div>` : ''}
+                    <div class="bank-row">
+                        <div><div class="bank-row-lbl">अचूक भरायची रक्कम</div><div class="bank-row-val" style="color:${accentColor};">₹ ${toMarathiDigits(amount)}</div></div>
+                        <button type="button" class="btn-copy-mini" onclick="copyBankField('${Number(amount).toFixed(0)}', 'रक्कम')">📋 कॉपी</button>
+                    </div>
+                    <div class="bank-help-note">PhonePe / Google Pay / Paytm मध्ये <strong>To Bank / UPI ID</strong> पर्याय निवडा, वरील खाते क्र. व IFSC टाकून अचूक रक्कम पाठवा आणि मिळालेला <strong>१२-अंकी UTR क्रमांक</strong> खाली नोंदवा.</div>
+                </div>
+            `;
+        }
+
+        function resolveEffectiveUpiInfo(accObj) {
+            if (!accObj) return { vpa: '', isIfscFallback: false };
+            const direct = String(accObj.upiId || '').trim();
+            if (direct) return { vpa: direct, isIfscFallback: false };
+            const accNo = String(accObj.accNo || '').replace(/[^a-zA-Z0-9]/g, '').trim();
+            const ifsc  = String(accObj.ifsc || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().trim();
+            if (accNo && ifsc && ifsc.length >= 8) {
+                return { vpa: `${accNo}@${ifsc}.ifsc.npci`, isIfscFallback: true };
+            }
+            return { vpa: '', isIfscFallback: false };
+        }
+
         function buildUpiLink(upiId, payeeName, amount, note) {
             if (!upiId) return '';
             return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName || 'Gram Panchayat')}&am=${Number(amount).toFixed(2)}&cu=INR&tn=${encodeURIComponent(note)}`;
@@ -722,8 +808,9 @@
             const hSelRecs = hPending.filter(r => selectedHouseProps.has(String(r.propertyNo)));
             const hSelSum  = hSelRecs.length ? sumRecordsForReceipt(hSelRecs) : null;
             const hSelPropsStr = hSelRecs.map(r => r.propertyNo).join(',');
-            const houseUpiUrl = (hSelSum && hSelSum.houseTotal > 0 && hAcc.upiId)
-                ? buildUpiLink(hAcc.upiId, hAcc.accName, hSelSum.houseTotal, `Prop ${hSelPropsStr} House Tax`)
+            const hUpiInfo = resolveEffectiveUpiInfo(hAcc);
+            const houseUpiUrl = (hSelSum && hSelSum.houseTotal > 0 && hUpiInfo.vpa)
+                ? buildUpiLink(hUpiInfo.vpa, hAcc.accName, hSelSum.houseTotal, `Prop ${hSelPropsStr} House Tax`)
                 : '';
 
             // Partition Water Tax properties
@@ -734,8 +821,9 @@
             const wSelRecs = wPending.filter(r => selectedWaterProps.has(String(r.propertyNo)));
             const wSelSum  = wSelRecs.length ? sumRecordsForReceipt(wSelRecs) : null;
             const wSelPropsStr = wSelRecs.map(r => r.propertyNo).join(',');
-            const waterUpiUrl = (wSelSum && wSelSum.waterTotal > 0 && wAcc.upiId)
-                ? buildUpiLink(wAcc.upiId, wAcc.accName, wSelSum.waterTotal, `Prop ${wSelPropsStr} Water Tax`)
+            const wUpiInfo = resolveEffectiveUpiInfo(wAcc);
+            const waterUpiUrl = (wSelSum && wSelSum.waterTotal > 0 && wUpiInfo.vpa)
+                ? buildUpiLink(wUpiInfo.vpa, wAcc.accName, wSelSum.waterTotal, `Prop ${wSelPropsStr} Water Tax`)
                 : '';
 
             // Group paid receipts by receiptNo so combined receipts show as ONE button
@@ -818,15 +906,17 @@
                         ` : ''}
 
                         ${hPending.length ? (hSelSum && hSelSum.houseTotal > 0 ? `
+                            ${houseUpiUrl ? `
                             <div class="qr-panel">
-                                <div class="qr-box" id="qrHouseBox">${houseUpiUrl ? '' : '<span style="font-size:13px; color:#64748b; text-align:center;">ग्रामनिधी UPI ID सेट करा</span>'}</div>
+                                <div class="qr-box" id="qrHouseBox"></div>
                                 <div style="flex:1; min-width:190px;">
                                     <div style="font-size:15px; font-weight:700; color:#be123c;">${escapeHtml(hAcc.accName || 'ग्रामनिधी खाते')}</div>
-                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(hAcc.upiId || 'अद्याप नोंद नाही')}</strong> | एकत्रित रक्कम: <strong>₹ ${toMarathiDigits(hSelSum.houseTotal)}</strong></div>
-                                    ${houseUpiUrl ? `<a href="${escapeHtml(houseUpiUrl)}" class="btn btn-primary" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(hSelSum.houseTotal)} भरा</a>` : ''}
-                                    ${houseUpiUrl ? `<button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrHouseBox', 'Gramnidhi_QR_${escapeHtml(hSelPropsStr)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>` : ''}
+                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:6px;">${hUpiInfo.isIfscFallback ? 'बँक UPI (स्वयंचलित)' : 'UPI'}: <strong style="word-break:break-all;">${escapeHtml(hUpiInfo.vpa)}</strong> | एकत्रित रक्कम: <strong>₹ ${toMarathiDigits(hSelSum.houseTotal)}</strong></div>${hUpiInfo.isIfscFallback ? '<div style="font-size:13px; color:#b45309; margin-bottom:8px;">टीप: काही UPI ॲप्सवर बँक-QR ला मर्यादा आल्यास खालील खाते क्र. व IFSC कॉपी करून To Bank ने भरा.</div>' : ''}
+                                    <a href="${escapeHtml(houseUpiUrl)}" class="btn btn-primary" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(hSelSum.houseTotal)} भरा</a>
+                                    <button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrHouseBox', 'Gramnidhi_QR_${escapeHtml(hSelPropsStr)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>
                                 </div>
-                            </div>
+                            </div>` : (!hAcc.accNo && !hAcc.ifsc ? '<div style="padding:12px; background:var(--bg-subtle); border-radius:10px; text-align:center; color:var(--text-muted); font-size:14.5px;">ग्रामनिधी खात्याचा UPI ID किंवा बँक खाते + IFSC अद्याप मास्टर ॲडमिनमधून सेट केलेला नाही.</div>' : '')}
+                            ${renderBankTransferBox(hAcc, hSelSum.houseTotal, 'ग्रामनिधी खाते', '#be123c', Boolean(houseUpiUrl))}
                             <div style="margin-top:12px; border-top:1px dashed var(--border-color); padding-top:10px;">
                                 <div class="form-group"><label style="font-size:14.5px;">पेमेंट केल्यानंतर १२-अंकी UTR / Ref क्रमांक टाका <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="inpUtrHouse" placeholder="उदा. 434512345678"></div>
                                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">
@@ -885,15 +975,17 @@
                         ` : ''}
 
                         ${!wApplicable.length ? '<div style="padding:14px; background:var(--bg-subtle); border-radius:10px; text-align:center; color:var(--text-muted);">या मालमत्तेसाठी पाणीपट्टी लागू नाही / शिल्लक ₹ ० आहे.</div>' : (wPending.length ? (wSelSum && wSelSum.waterTotal > 0 ? `
+                            ${waterUpiUrl ? `
                             <div class="qr-panel">
-                                <div class="qr-box" id="qrWaterBox">${waterUpiUrl ? '' : '<span style="font-size:13px; color:#64748b; text-align:center;">पाणीपुरवठा UPI ID सेट करा</span>'}</div>
+                                <div class="qr-box" id="qrWaterBox"></div>
                                 <div style="flex:1; min-width:190px;">
                                     <div style="font-size:15px; font-weight:700; color:#0f766e;">${escapeHtml(wAcc.accName || 'पाणीपुरवठा खाते')}</div>
-                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:8px;">UPI: <strong>${escapeHtml(wAcc.upiId || 'अद्याप नोंद नाही')}</strong> | एकत्रित रक्कम: <strong>₹ ${toMarathiDigits(wSelSum.waterTotal)}</strong></div>
-                                    ${waterUpiUrl ? `<a href="${escapeHtml(waterUpiUrl)}" class="btn btn-blue" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(wSelSum.waterTotal)} भरा</a>` : ''}
-                                    ${waterUpiUrl ? `<button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrWaterBox', 'Panipurvatha_QR_${escapeHtml(wSelPropsStr)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>` : ''}
+                                    <div style="font-size:14.5px; color:var(--text-muted); margin-bottom:6px;">${wUpiInfo.isIfscFallback ? 'बँक UPI (स्वयंचलित)' : 'UPI'}: <strong style="word-break:break-all;">${escapeHtml(wUpiInfo.vpa)}</strong> | एकत्रित रक्कम: <strong>₹ ${toMarathiDigits(wSelSum.waterTotal)}</strong></div>${wUpiInfo.isIfscFallback ? '<div style="font-size:13px; color:#b45309; margin-bottom:8px;">टीप: काही UPI ॲप्सवर बँक-QR ला मर्यादा आल्यास खालील खाते क्र. व IFSC कॉपी करून To Bank ने भरा.</div>' : ''}
+                                    <a href="${escapeHtml(waterUpiUrl)}" class="btn btn-blue" style="width:100%; margin-bottom:8px; font-size:15.5px;">📱 PhonePe / GPay ने ₹ ${toMarathiDigits(wSelSum.waterTotal)} भरा</a>
+                                    <button type="button" class="btn btn-secondary" style="width:100%; font-size:14.5px; padding:6px 10px;" onclick="downloadDynamicQrPng('qrWaterBox', 'Panipurvatha_QR_${escapeHtml(wSelPropsStr)}')">⬇ QR कोड सेव्ह करा (गॅलरी स्कॅनसाठी)</button>
                                 </div>
-                            </div>
+                            </div>` : (!wAcc.accNo && !wAcc.ifsc ? '<div style="padding:12px; background:var(--bg-subtle); border-radius:10px; text-align:center; color:var(--text-muted); font-size:14.5px;">पाणीपुरवठा खात्याचा UPI ID किंवा बँक खाते + IFSC अद्याप मास्टर ॲडमिनमधून सेट केलेला नाही.</div>' : '')}
+                            ${renderBankTransferBox(wAcc, wSelSum.waterTotal, 'पाणीपुरवठा खाते', '#0f766e', Boolean(waterUpiUrl))}
                             <div style="margin-top:12px; border-top:1px dashed var(--border-color); padding-top:10px;">
                                 <div class="form-group"><label style="font-size:14.5px;">पेमेंट केल्यानंतर १२-अंकी UTR / Ref क्रमांक टाका <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="inpUtrWater" placeholder="उदा. 434512345679"></div>
                                 <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:10px;">

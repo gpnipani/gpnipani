@@ -3215,16 +3215,22 @@
                                     <h4 style="color:#be123c; margin-bottom:10px; font-size:19px;">खाते १: ग्रामनिधी खाते (फक्त घरपट्टी कर)</h4>
                                     <div class="form-group"><label>खातेदाराचे नाव</label><input type="text" class="form-control" id="cfgHouseAccName" placeholder="उदा. ग्रामनिधी खाते, ग्रामपंचायत पिंपळगाव निपाणी"></div>
                                     <div class="form-group"><label>बँकेचे नाव</label><input type="text" class="form-control" id="cfgHouseBank" placeholder="उदा. स्टेट बँक ऑफ इंडिया / जिल्हा मध्यवर्ती बँक"></div>
-                                    <div class="form-group"><label>खाते क्रमांक / IFSC</label><input type="text" class="form-control" id="cfgHouseAccNo" placeholder="खाते क्र. व IFSC"></div>
-                                    <div class="form-group"><label>अधिकृत UPI ID (ग्रामनिधी) <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="cfgHouseUpi" placeholder="उदा. gramnidhi.gpnipani@sbi"></div>
+                                    <div class="grid-2" style="gap:10px;">
+                                        <div class="form-group"><label>बँक खाते क्रमांक (Account No.)</label><input type="text" class="form-control" id="cfgHouseAccNo" placeholder="उदा. 12345678901"></div>
+                                        <div class="form-group"><label>IFSC कोड</label><input type="text" class="form-control" id="cfgHouseIfsc" placeholder="उदा. SBIN0001234" oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'')"></div>
+                                    </div>
+                                    <div class="form-group"><label>अधिकृत UPI ID (ग्रामनिधी — ऐच्छिक)</label><input type="text" class="form-control" id="cfgHouseUpi" placeholder="उदा. gramnidhi.gpnipani@sbi (नसल्यास रिकामा ठेवा)"></div>
                                     <div class="form-group"><label>WhatsApp संपर्क क्रमांक</label><input type="text" inputmode="numeric" maxlength="10" class="form-control" id="cfgHouseWa" placeholder="१० अंकी नंबर"></div>
                                 </div>
                                 <div class="mtax-fund-card mtax-fund-water">
                                     <h4 style="color:#0f766e; margin-bottom:10px; font-size:19px;">खाते २: पाणीपुरवठा खाते (फक्त पाणीपट्टी कर)</h4>
                                     <div class="form-group"><label>खातेदाराचे नाव</label><input type="text" class="form-control" id="cfgWaterAccName" placeholder="उदा. पाणीपुरवठा निधी, ग्रामपंचायत पिंपळगाव निपाणी"></div>
                                     <div class="form-group"><label>बँकेचे नाव</label><input type="text" class="form-control" id="cfgWaterBank" placeholder="उदा. जिल्हा मध्यवर्ती सहकारी बँक"></div>
-                                    <div class="form-group"><label>खाते क्रमांक / IFSC</label><input type="text" class="form-control" id="cfgWaterAccNo" placeholder="खाते क्र. व IFSC"></div>
-                                    <div class="form-group"><label>अधिकृत UPI ID (पाणीपुरवठा) <span style="color:#dc2626;">*</span></label><input type="text" class="form-control" id="cfgWaterUpi" placeholder="उदा. panipurvatha.gpnipani@sbi"></div>
+                                    <div class="grid-2" style="gap:10px;">
+                                        <div class="form-group"><label>बँक खाते क्रमांक (Account No.)</label><input type="text" class="form-control" id="cfgWaterAccNo" placeholder="उदा. 98765432109"></div>
+                                        <div class="form-group"><label>IFSC कोड</label><input type="text" class="form-control" id="cfgWaterIfsc" placeholder="उदा. MAHB0001234" oninput="this.value=this.value.toUpperCase().replace(/\s+/g,'')"></div>
+                                    </div>
+                                    <div class="form-group"><label>अधिकृत UPI ID (पाणीपुरवठा — ऐच्छिक)</label><input type="text" class="form-control" id="cfgWaterUpi" placeholder="उदा. panipurvatha.gpnipani@sbi (नसल्यास रिकामा ठेवा)"></div>
                                     <div class="form-group"><label>WhatsApp संपर्क क्रमांक</label><input type="text" inputmode="numeric" maxlength="10" class="form-control" id="cfgWaterWa" placeholder="१० अंकी नंबर"></div>
                                 </div>
                             </div>
@@ -6056,8 +6062,8 @@
             config: {
                 gpName: 'पिंपळगाव निपाणी', taluka: 'अकोले', district: 'अहिल्यानगर', fyYear: '२०२६ - २०२७',
                 onlineBookNo: 'ONL-01', nextHouseReceiptNo: 1001, nextWaterReceiptNo: 2001,
-                houseAccount: { accName: 'ग्रामनिधी खाते, ग्रामपंचायत पिंपळगाव निपाणी', bankName: '', accNo: '', upiId: '', whatsapp: '' },
-                waterAccount: { accName: 'पाणीपुरवठा निधी, ग्रामपंचायत पिंपळगाव निपाणी', bankName: '', accNo: '', upiId: '', whatsapp: '' }
+                houseAccount: { accName: 'ग्रामनिधी खाते, ग्रामपंचायत पिंपळगाव निपाणी', bankName: '', accNo: '', ifsc: '', upiId: '', whatsapp: '' },
+                waterAccount: { accName: 'पाणीपुरवठा निधी, ग्रामपंचायत पिंपळगाव निपाणी', bankName: '', accNo: '', ifsc: '', upiId: '', whatsapp: '' }
             },
             records: [],
             payments: [],
@@ -6190,8 +6196,8 @@
             const h = c.houseAccount || {};
             const w = c.waterAccount || {};
             const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
-            setV('cfgHouseAccName', h.accName); setV('cfgHouseBank', h.bankName); setV('cfgHouseAccNo', h.accNo); setV('cfgHouseUpi', h.upiId); setV('cfgHouseWa', h.whatsapp);
-            setV('cfgWaterAccName', w.accName); setV('cfgWaterBank', w.bankName); setV('cfgWaterAccNo', w.accNo); setV('cfgWaterUpi', w.upiId); setV('cfgWaterWa', w.whatsapp);
+            setV('cfgHouseAccName', h.accName); setV('cfgHouseBank', h.bankName); setV('cfgHouseAccNo', h.accNo); setV('cfgHouseIfsc', h.ifsc); setV('cfgHouseUpi', h.upiId); setV('cfgHouseWa', h.whatsapp);
+            setV('cfgWaterAccName', w.accName); setV('cfgWaterBank', w.bankName); setV('cfgWaterAccNo', w.accNo); setV('cfgWaterIfsc', w.ifsc); setV('cfgWaterUpi', w.upiId); setV('cfgWaterWa', w.whatsapp);
             setV('cfgTaxFy', c.fyYear || '२०२६ - २०२७');
             setV('cfgTaxGpName', c.gpName || 'पिंपळगाव निपाणी');
             setV('cfgTaxTalDist', `ता. ${c.taluka || 'अकोले'}, जि. ${c.district || 'अहिल्यानगर'}`);
@@ -6215,8 +6221,8 @@
                 recordsLocked: Boolean(masterTaxSysState.config && masterTaxSysState.config.recordsLocked === true),
                 nextHouseReceiptNo: Math.max(1, parseInt(g('cfgNextHouseRecNo'), 10) || 1001),
                 nextWaterReceiptNo: Math.max(1, parseInt(g('cfgNextWaterRecNo'), 10) || 2001),
-                houseAccount: { accName: g('cfgHouseAccName'), bankName: g('cfgHouseBank'), accNo: g('cfgHouseAccNo'), upiId: g('cfgHouseUpi'), whatsapp: marathiDigitsToAscii(g('cfgHouseWa')).replace(/\D/g,'').slice(-10) },
-                waterAccount: { accName: g('cfgWaterAccName'), bankName: g('cfgWaterBank'), accNo: g('cfgWaterAccNo'), upiId: g('cfgWaterUpi'), whatsapp: marathiDigitsToAscii(g('cfgWaterWa')).replace(/\D/g,'').slice(-10) }
+                houseAccount: { accName: g('cfgHouseAccName'), bankName: g('cfgHouseBank'), accNo: g('cfgHouseAccNo'), ifsc: g('cfgHouseIfsc').toUpperCase(), upiId: g('cfgHouseUpi'), whatsapp: marathiDigitsToAscii(g('cfgHouseWa')).replace(/\D/g,'').slice(-10) },
+                waterAccount: { accName: g('cfgWaterAccName'), bankName: g('cfgWaterBank'), accNo: g('cfgWaterAccNo'), ifsc: g('cfgWaterIfsc').toUpperCase(), upiId: g('cfgWaterUpi'), whatsapp: marathiDigitsToAscii(g('cfgWaterWa')).replace(/\D/g,'').slice(-10) }
             };
             await saveEmbeddedMasterTaxState();
             showToast('ग्रामनिधी, पाणीपुरवठा व स्वयंचलित पावती क्रमांक सेटिंग सेव्ह झाली!');
