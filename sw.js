@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gpnipani-pwa-v155';
+const CACHE_NAME = 'gpnipani-pwa-v156';
 const CORE_ASSETS = [
   './',
   './index.html',

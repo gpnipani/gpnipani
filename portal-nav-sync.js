@@ -19,7 +19,7 @@
         const vis = portalData.visibility || {};
         nav.querySelectorAll('[data-nav-sec]').forEach(el => {
             const k = el.getAttribute('data-nav-sec');
-            if (k === 'bannermaker') {
+            if (k === 'bannermaker' || k === 'taxcollector') {
                 el.style.display = (vis.bannermaker === true) ? '' : 'none';
             } else if (k === 'tax' && (vis.tax === false || portalData.taxPortalHomeEnabled === false)) {
                 el.style.display = 'none';
@@ -93,9 +93,13 @@
                         });
                         localStorage.setItem('gp_portal_v6', JSON.stringify(merged));
                     } catch (e) {}
+                    return;
                 }
             }
         } catch (e) {}
+        if (!cached && typeof window.applyPortalShellFooterConfig === 'function') {
+            window.applyPortalShellFooterConfig({ visibility: {} });
+        }
     }
 
     window.applyPermanentSubpageNavVisibility = applySubpageNavVisibility;

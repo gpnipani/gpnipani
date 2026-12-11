@@ -1985,6 +1985,8 @@
                     </ul>
                 </li>
                 <li data-nav-sec="tax"><a href="tax-payment.html"><svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> घरपट्टी व पाणीपट्टी</a></li>
+                <li data-nav-sec="verify"><a href="verify.html"><svg class="icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg> पावती / दाखला पडताळणी</a></li>
+                <li data-nav-sec="taxcollector" style="display:none;"><a href="tax-collector.html"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="7" y1="9" x2="17" y2="9"/><line x1="7" y1="14" x2="13" y2="14"/></svg> वसुली कर्मचारी पोर्टल</a></li>
                 <li data-nav-sec="budget"><a href="budget.html"><svg class="icon" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> अंदाजपत्रक व निधी</a></li>
                 <li data-nav-sec="directory"><a href="directory.html"><svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg> गावातील संस्था</a></li>
                 <li data-nav-sec="gallery"><a href="gallery.html"><svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg> फोटो गॅलरी</a></li>
@@ -4635,7 +4637,9 @@
                 committees: true,
                 dignitaries: true,
                 sampleforms: true,
-                schemes: true
+                schemes: true,
+                verify: true,
+                taxcollector: false
             },
             policyPages: {
                 privacy: {
@@ -5266,37 +5270,8 @@
             document.getElementById('heroSubtitle').textContent = appState.heroSubtitle;
             document.getElementById('tickerDisplay').textContent = appState.ticker;
 
-            // Show Shimmer Skeletons first
-            document.getElementById('statsContainer').innerHTML = Array(4).fill(`
-                <div class="skeleton-card">
-                    <div class="skeleton-box" style="width:48px;height:48px;margin:0 auto 12px;"></div>
-                    <div class="skeleton-box" style="width:60%;height:26px;margin:0 auto 8px;"></div>
-                    <div class="skeleton-box" style="width:45%;height:16px;margin:0 auto;"></div>
-                </div>
-            `).join('');
-
-            document.getElementById('aboutContainer').innerHTML = `
-                <div class="skeleton-card"><div class="skeleton-box" style="width:45%;height:24px;margin-bottom:14px;"></div><div class="skeleton-box" style="width:100%;height:70px;"></div></div>
-                <div class="skeleton-card"><div class="skeleton-box" style="width:45%;height:24px;margin-bottom:14px;"></div><div class="skeleton-box" style="width:100%;height:70px;"></div></div>
-            `;
-
-            document.getElementById('membersContainer').innerHTML = Array(4).fill(`
-                <div class="skeleton-card" style="text-align:center;">
-                    <div class="skeleton-box" style="width:70px;height:70px;border-radius:50%;margin:0 auto 12px;"></div>
-                    <div class="skeleton-box" style="width:50%;height:18px;margin:0 auto 8px;"></div>
-                    <div class="skeleton-box" style="width:75%;height:22px;margin:0 auto;"></div>
-                </div>
-            `).join('');
-
-            document.getElementById('worksContainer').innerHTML = Array(3).fill(`
-                <div class="skeleton-card"><div class="skeleton-box" style="width:80%;height:22px;margin-bottom:10px;"></div><div class="skeleton-box" style="width:60%;height:18px;"></div></div>
-            `).join('');
-
-            document.getElementById('noticesContainer').innerHTML = Array(2).fill(`
-                <div class="skeleton-card"><div class="skeleton-box" style="width:65%;height:20px;margin-bottom:8px;"></div><div class="skeleton-box" style="width:40%;height:16px;"></div></div>
-            `).join('');
-
-            setTimeout(populateActualPortalContent, 550);
+            // Single unified full-page shimmer is handled by portal-ui-shell.js
+            populateActualPortalContent();
         }
 
         function populateActualPortalContent() {
@@ -5545,12 +5520,14 @@
                 directory: 'sec-directory',
                 gallery: 'sec-gallery',
                 customsections: 'sec-custom',
-                bannermaker: 'sec-bannermaker'
+                bannermaker: 'sec-bannermaker',
+                verify: 'sec-verify',
+                taxcollector: 'sec-taxcollector'
             };
             Object.keys(map).forEach(key => {
-                const isVis = (key === 'bannermaker')
+                const isVis = (key === 'bannermaker' || key === 'taxcollector')
                     ? (appState.visibility[key] === true)
-                    : (appState.visibility[key] !== false);
+                    : (key === 'tax' ? isTaxServiceGloballyEnabled() : (appState.visibility[key] !== false));
                 const el = document.getElementById(map[key]);
                 if (el) el.style.display = isVis ? '' : 'none';
                 document.querySelectorAll(`[data-nav-sec="${key}"]`).forEach(navEl => {
@@ -12323,14 +12300,19 @@
                 members: 'पदाधिकारी व कर्मचारी मंडळ',
                 works: 'गावातील विकासकामे',
                 notices: 'ग्रामसभा नोटीस व ठराव',
+                sampleforms: 'नमुना अर्ज डाउनलोड (Sample Forms)',
+                schemes: 'विविध शासकीय योजना (Schemes)',
                 aaplesarkar: 'आपले सरकार सेवा केंद्र (CSC)',
                 panchayatsamiti: 'पंचायत समिती अकोले विभाग',
                 villageofficials: 'गावातील इतर शासकीय कर्मचारी',
                 committees: 'महत्त्वाच्या ग्रामपंचायत समित्या (स्वतंत्र पान)',
                 tax: 'घरपट्टी व पाणीपट्टी ऑनलाइन भरणा (QR)',
+                verify: 'अधिकृत पावती व दाखला पडताळणी (Verify QR)',
+                taxcollector: 'वसुली कर्मचारी पोर्टल (मेनूत दाखवा — पर्यायी)',
                 budget: 'ग्रामपंचायत अंदाजपत्रक व निधी तपशील',
                 directory: 'गावातील महत्त्वाच्या संस्था व सुविधा',
                 gallery: 'फोटो व व्हिडिओ गॅलरी',
+                dignitaries: 'माननीय मंत्री व पदाधिकारी पट्टी',
                 customsections: 'नवीन सानुकूल विभाग (Custom Sections)',
                 bannermaker: 'डिजिटल बॅनर जनरेशन स्टुडिओ (नागरिकांसाठी मेनूत दाखवा)'
             };
@@ -12343,7 +12325,7 @@
             `;
 
             document.getElementById('visibilityTogglesList').innerHTML = bulkBar + Object.keys(labels).map(key => {
-                const isOn = (key === 'bannermaker') ? (appState.visibility[key] === true) : (key === 'tax' ? isTaxServiceGloballyEnabled() : (appState.visibility[key] !== false));
+                const isOn = (key === 'bannermaker' || key === 'taxcollector') ? (appState.visibility[key] === true) : (key === 'tax' ? isTaxServiceGloballyEnabled() : (appState.visibility[key] !== false));
                 return `
                     <div style="background:var(--bg-subtle);padding:14px 16px;border-radius:10px;display:flex;justify-content:space-between;align-items:center;border:1px solid var(--border-color);">
                         <span style="font-size:18px;">${labels[key]}</span>
@@ -12357,7 +12339,7 @@
 
         function setAllSectionsVis(showState) {
             Object.keys(appState.visibility).forEach(k => { appState.visibility[k] = showState; });
-            ['aaplesarkar', 'panchayatsamiti', 'villageofficials', 'committees', 'tax', 'budget', 'directory', 'gallery', 'customsections'].forEach(k => { appState.visibility[k] = showState; });
+            ['ticker', 'hero', 'stats', 'about', 'services', 'members', 'works', 'notices', 'sampleforms', 'schemes', 'aaplesarkar', 'panchayatsamiti', 'villageofficials', 'committees', 'dignitaries', 'tax', 'verify', 'taxcollector', 'budget', 'directory', 'gallery', 'customsections', 'bannermaker'].forEach(k => { appState.visibility[k] = showState; });
             appState.taxPortalHomeEnabled = showState;
             syncTaxHomeBtnSwitchUI();
             saveStateToStorage();
@@ -12373,7 +12355,7 @@
                 syncTaxHomeBtnSwitchUI();
                 if (typeof syncCitizenDashboardConfigUI === 'function') syncCitizenDashboardConfigUI();
             } else {
-                appState.visibility[key] = (key === 'bannermaker') ? !(appState.visibility[key] === true) : !(appState.visibility[key] !== false);
+                appState.visibility[key] = (key === 'bannermaker' || key === 'taxcollector') ? !(appState.visibility[key] === true) : !(appState.visibility[key] !== false);
             }
             saveStateToStorage();
             renderVisibilityToggles();

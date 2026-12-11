@@ -110,41 +110,69 @@
         buildSubpageMenuLinks(portalData);
     };
 
+    function isSubpageItemVisible(key, vis, portalData) {
+        if (!key) return true;
+        if (key === 'bannermaker' || key === 'taxcollector') {
+            return vis[key] === true;
+        }
+        if (key === 'tax') {
+            if (vis.tax === false) return false;
+            if (portalData && typeof portalData.taxPortalHomeEnabled === 'boolean' && portalData.taxPortalHomeEnabled === false) return false;
+            return true;
+        }
+        return vis[key] !== false;
+    }
+
     function buildSubpageMenuLinks(portalData) {
         const listEl = document.getElementById('gpMinMenuList');
         if (!listEl) return;
-        const vis = (portalData && portalData.visibility) ? portalData.visibility : {};
+        const hasValidVis = Boolean(portalData && portalData.visibility && typeof portalData.visibility === 'object');
+        if (!hasValidVis) {
+            listEl.innerHTML = '<a href="index.html" class="gp-min-menu-item">मुख्य पृष्ठ</a><div style="padding:8px 12px;font-size:14px;color:var(--text-muted,#64748b);">मेनू लोड होत आहे...</div>';
+            return;
+        }
+        const vis = portalData.visibility;
         const items = [
             { label: 'मुख्य पृष्ठ', href: 'index.html', key: null },
-            { label: 'घरपट्टी व पाणीपट्टी', href: 'tax-payment.html', key: 'tax' },
-            { label: 'पावती / दाखला पडताळणी', href: 'verify.html', key: null },
-            { label: 'आपले सरकार सेवा', href: 'aaple-sarkar.html', key: 'aaplesarkar' },
-            { label: 'शासकीय योजना', href: 'schemes.html', key: 'schemes' },
+            { label: 'गावाविषयी व विकासकामे', href: 'index.html#sec-about', key: 'about' },
+            { label: 'प्रशासन व सदस्य मंडळ', href: 'index.html#sec-members', key: 'members' },
+            { label: 'नागरिक सेवा', href: 'index.html#sec-services', key: 'services' },
+            { label: 'ग्रामसभा व ठराव', href: 'index.html#sec-notices', key: 'notices' },
             { label: 'नमुना अर्ज', href: 'sample-forms.html', key: 'sampleforms' },
-            { label: 'अंदाजपत्रक व निधी', href: 'budget.html', key: 'budget' },
-            { label: 'महत्त्वाच्या समित्या', href: 'committees.html', key: 'committees' },
-            { label: 'शासकीय कर्मचारी', href: 'village-officials.html', key: 'villageofficials' },
+            { label: 'शासकीय योजना', href: 'schemes.html', key: 'schemes' },
+            { label: 'आपले सरकार केंद्र', href: 'aaple-sarkar.html', key: 'aaplesarkar' },
             { label: 'पंचायत समिती विभाग', href: 'panchayat-samiti.html', key: 'panchayatsamiti' },
+            { label: 'इतर शासकीय कर्मचारी', href: 'village-officials.html', key: 'villageofficials' },
+            { label: 'महत्त्वाच्या समित्या', href: 'committees.html', key: 'committees' },
+            { label: 'घरपट्टी व पाणीपट्टी', href: 'tax-payment.html', key: 'tax' },
+            { label: 'पावती / दाखला पडताळणी', href: 'verify.html', key: 'verify' },
+            { label: 'वसुली कर्मचारी पोर्टल', href: 'tax-collector.html', key: 'taxcollector' },
+            { label: 'अंदाजपत्रक व निधी', href: 'budget.html', key: 'budget' },
             { label: 'गावातील संस्था व सुविधा', href: 'directory.html', key: 'directory' },
             { label: 'फोटो व व्हिडिओ गॅलरी', href: 'gallery.html', key: 'gallery' },
-            { label: 'बॅनर स्टुडिओ', href: 'banner-maker.html', key: 'bannermaker' },
-            { label: 'प्रशासन लॉगिन', href: 'admin.html', key: null }
+            { label: 'बॅनर तयार करा', href: 'banner-maker.html', key: 'bannermaker' }
         ];
         const htmlParts = [];
         items.forEach(it => {
-            if (it.key === 'bannermaker' && vis.bannermaker !== true) return;
-            if (it.key === 'tax' && (vis.tax === false || (portalData && portalData.taxPortalHomeEnabled === false))) return;
-            if (it.key && it.key !== 'bannermaker' && vis[it.key] === false) return;
-            const isAct = (pageName === it.href.toLowerCase());
+            if (!isSubpageItemVisible(it.key, vis, portalData)) return;
+            const targetFile = it.href.split('#')[0].toLowerCase();
+            const isAct = (it.href.indexOf('#') === -1 && pageName === targetFile);
             htmlParts.push(`<a href="${it.href}" class="gp-min-menu-item${isAct ? ' active' : ''}">${escHtml(it.label)}</a>`);
         });
         const csList = (portalData && Array.isArray(portalData.customSections)) ? portalData.customSections : [];
+        const urlParams = new URLSearchParams(window.location.search || '');
+        const activeCsId = urlParams.get('id') || '';
         if (vis.customsections !== false && csList.length) {
             csList.forEach((cs, idx) => {
                 if (!cs || cs.visible === false || cs.showInMenu === false || !cs.title) return;
                 const cid = cs.id || ('cs_' + idx);
-                htmlParts.push(`<a href="custom-section.html?id=${encodeURIComponent(cid)}" class="gp-min-menu-item">${escHtml(cs.title)}</a>`);
+                const isCsAct = (pageName === 'custom-section.html' && activeCsId === cid);
+                htmlParts.push(`<a href="custom-section.html?id=${encodeURIComponent(cid)}" class="gp-min-menu-item${isCsAct ? ' active' : ''}">${escHtml(cs.title)}</a>`);
             });
+        }
+        if (pageName !== 'admin.html' && pageName !== 'master-login.html') {
+            htmlParts.push('<div style="border-top:1px solid var(--border-color,#e2e8f0); margin:6px 0;"></div>');
+            htmlParts.push('<a href="admin.html" class="gp-min-menu-item">🔐 प्रशासन लॉगिन</a>');
         }
         listEl.innerHTML = htmlParts.join('');
     }
@@ -199,7 +227,7 @@
             "  background: #0f172a; color: #f8fafc; border-top-color: #3b82f6; border-bottom-color: #f97316;",
             "  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);",
             "}",
-            ".gp-min-header-inner {",
+            ".gp-min-header-inner { position: relative;",
             "  max-width: 1280px; margin: 0 auto; padding: 11px 18px;",
             "  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;",
             "}",
@@ -214,7 +242,7 @@
             "[data-theme='dark'] .gp-min-title { color: #fb923c; }",
             ".gp-min-sub { font-size: 14.5px; color: var(--text-muted, #475569); line-height: 1.2; margin-top: 2px; }",
             "[data-theme='dark'] .gp-min-sub { color: #cbd5e1; }",
-            ".gp-min-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: relative; }",
+            ".gp-min-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; position: static; }",
             ".gp-hdr-svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }",
             ".gp-min-icon-btn {",
             "  background: var(--bg-subtle, #f1f5f9); color: var(--secondary, #1e3a8a);",
@@ -242,7 +270,7 @@
             ".gp-min-fbtn:hover, .gp-min-fbtn.active { background: var(--primary, #ea580c); color: #ffffff; }",
             /* Subpage Menu Dropdown */
             "#gpMinMenuDropdown {",
-            "  display: none; position: absolute; right: 0; top: calc(100% + 10px); width: 270px; max-height: 76vh; overflow-y: auto;",
+            "  display: none; position: absolute; right: 16px; top: calc(100% + 4px); width: 280px; max-width: calc(100vw - 24px); max-height: 76vh; overflow-y: auto;",
             "  background: var(--bg-card, #ffffff); border: 1.5px solid var(--border-color, #cbd5e1); border-radius: 14px;",
             "  box-shadow: 0 18px 40px rgba(15, 23, 42, 0.22); padding: 8px; z-index: 9600;",
             "}",
@@ -343,6 +371,7 @@
             "  .gp-min-header-inner { padding: 9px 12px; }",
             "  .gp-hdr-lbl { display: none; }",
             "  .gp-min-icon-btn { padding: 7px 9px; }",
+            "  #gpMinMenuDropdown { left: 10px; right: 10px; width: auto; max-width: none; }",
             "}",
             "@media print { .gp-min-header, .gp-min-footer, #gpPageShimmerOverlay { display: none !important; } }"
         ].join("\n");
@@ -491,7 +520,7 @@
 
         let cachedPortal = null;
         try { cachedPortal = JSON.parse(localStorage.getItem(PORTAL_CACHE_KEY) || 'null'); } catch (e) {}
-        window.applyPortalShellFooterConfig(cachedPortal || {});
+        window.applyPortalShellFooterConfig(cachedPortal);
 
         let savedScale = 1;
         try { savedScale = Number(localStorage.getItem(FONT_KEY) || '1') || 1; } catch (e) {}
