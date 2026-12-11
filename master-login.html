@@ -6155,7 +6155,7 @@
             return ((appState && appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl) || 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app').trim().replace(/\/$/, '');
         }
         function getMasterTaxNodeUrl() {
-            return getMasterTaxBaseDbUrl() + '/grampanchayatTaxSystem';
+            return getMasterTaxBaseDbUrl() + '/grampanchayatPortal/taxSystem';
         }
         async function loadEmbeddedMasterTaxState(showMsg) {
             if (currentRole !== 'developer') return;
@@ -6203,6 +6203,9 @@
                     if (res.ok) return true;
                 } catch (e) {}
             }
+            if (typeof showToast === 'function') {
+                showToast('⚠ सावधान: डेटा फक्त या ब्राउझरमध्ये सेव्ह झाला, Firebase सर्व्हरवर सिंक झाला नाही. कृपया इंटरनेट व Firebase लॉगिन तपासा.');
+            }
             return false;
         }
         async function createAutoTaxBackupSnapshot(reasonLabel) {
@@ -6215,7 +6218,7 @@
                     recordCount: (masterTaxSysState.records || []).length,
                     data: masterTaxSysState
                 };
-                const base = getMasterTaxBaseDbUrl() + '/grampanchayatTaxBackups/' + snapKey + '.json';
+                const base = getMasterTaxBaseDbUrl() + '/grampanchayatPortal/taxBackups/' + snapKey + '.json';
                 let tok = '';
                 try { tok = (typeof getActiveFirebaseIdToken === 'function') ? await getActiveFirebaseIdToken() : (firebaseMasterIdToken || ''); } catch (e) {}
                 const urls = tok ? [base + '?auth=' + encodeURIComponent(tok), base] : [base];
@@ -6468,12 +6471,16 @@
                 masterTaxSysState.records = incoming;
                 masterTaxSysState.payments = [];
             }
-            await saveEmbeddedMasterTaxState();
+            const syncedOk = await saveEmbeddedMasterTaxState();
             const msgEl = document.getElementById('embeddedExcelUploadMsg');
-            if (msgEl) msgEl.textContent = `✓ ${mode === 'merge' ? 'Safe Merge' : 'Archive & Replace'} यशस्वी! एकूण ${mtaxToMar(masterTaxSysState.records.length)} करदाते सक्रिय आहेत (जुना डेटा सुरक्षित जतन केला आहे).`;
+            if (msgEl) {
+                msgEl.textContent = syncedOk
+                    ? `✓ ${mode === 'merge' ? 'Safe Merge' : 'Archive & Replace'} यशस्वी व सर्व्हरवर सिंक झाले! एकूण ${mtaxToMar(masterTaxSysState.records.length)} करदाते सक्रिय आहेत.`
+                    : `⚠ यादी फक्त या ब्राउझरमध्ये सेव्ह झाली, Firebase सर्व्हरवर सिंक होऊ शकली नाही. कृपया पुन्हा लॉगिन करून प्रयत्न करा.`;
+            }
             closeMtaxUploadModal();
             renderEmbeddedRecordsTable();
-            showToast('नमुना क्र. ९ यादी सुरक्षितपणे अपडेट झाली!');
+            if (syncedOk) showToast('नमुना क्र. ९ यादी सुरक्षितपणे Firebase सर्व्हरवर अपडेट झाली!');
         }
         function renderEmbeddedVerifyList(filterFund) {
             const box = document.getElementById('embeddedMasterVerifyList');
@@ -6660,7 +6667,7 @@
             const box = document.getElementById('embeddedTaxSnapshotsList');
             if (!box) return;
             try {
-                const res = await fetch(getMasterTaxBaseDbUrl() + '/grampanchayatTaxBackups.json', { cache: 'no-store' });
+                const res = await fetch(getMasterTaxBaseDbUrl() + '/grampanchayatPortal/taxBackups.json', { cache: 'no-store' });
                 const data = res.ok ? await res.json() : null;
                 if (!data || typeof data !== 'object') {
                     box.innerHTML = '<span style="color:var(--text-muted);">अद्याप कोणताही Auto-Backup स्नॅपशॉट नाही.</span>';
@@ -6682,7 +6689,7 @@
             if (currentRole !== 'developer') return;
             if (!confirm('हा Auto-Backup स्नॅपशॉट रिस्टोअर करायचा का?')) return;
             try {
-                const res = await fetch(getMasterTaxBaseDbUrl() + '/grampanchayatTaxBackups/' + encodeURIComponent(snapKey) + '.json', { cache: 'no-store' });
+                const res = await fetch(getMasterTaxBaseDbUrl() + '/grampanchayatPortal/taxBackups/' + encodeURIComponent(snapKey) + '.json', { cache: 'no-store' });
                 const snap = res.ok ? await res.json() : null;
                 if (snap && snap.data && snap.data.config) {
                     masterTaxSysState = Object.assign(masterTaxSysState, snap.data);
@@ -7586,7 +7593,7 @@
                 try {
                     const _dbU = ((appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl) || '').trim().replace(/\/$/, '');
                     if (_dbU && gEmail) {
-                        const _cRes = await fetch(_dbU + '/grampanchayatTaxSystem/collectors.json', { cache: 'no-store' });
+                        const _cRes = await fetch(_dbU + '/grampanchayatPortal/taxSystem/collectors.json', { cache: 'no-store' });
                         if (_cRes.ok) {
                             const _cRaw = await _cRes.json();
                             const _cArr = Array.isArray(_cRaw) ? _cRaw.filter(Boolean) : (_cRaw && typeof _cRaw === 'object' ? Object.values(_cRaw).filter(Boolean) : []);
@@ -9826,7 +9833,7 @@
                     }
                     if (typeof saveEmbeddedMasterTaxState === 'function') await saveEmbeddedMasterTaxState();
                 }
-                try { await fetch(dbUrl + '/grampanchayatTaxBackups.json' + authQ, { method: 'DELETE' }); } catch (e) {}
+                try { await fetch(dbUrl + '/grampanchayatPortal/taxBackups.json' + authQ, { method: 'DELETE' }); } catch (e) {}
             }
             if (rVis) {
                 try {

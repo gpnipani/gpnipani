@@ -5024,7 +5024,7 @@
                 try {
                     const _dbU = ((appState.cloudConfig && appState.cloudConfig.firebaseDatabaseUrl) || '').trim().replace(/\/$/, '');
                     if (_dbU && gEmail) {
-                        const _cRes = await fetch(_dbU + '/grampanchayatTaxSystem/collectors.json', { cache: 'no-store' });
+                        const _cRes = await fetch(_dbU + '/grampanchayatPortal/taxSystem/collectors.json', { cache: 'no-store' });
                         if (_cRes.ok) {
                             const _cRaw = await _cRes.json();
                             const _cArr = Array.isArray(_cRaw) ? _cRaw.filter(Boolean) : (_cRaw && typeof _cRaw === 'object' ? Object.values(_cRaw).filter(Boolean) : []);

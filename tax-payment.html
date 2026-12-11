@@ -445,7 +445,7 @@
 
     <script>
         const FB_DB_URL = 'https://gpnipani-f8271-default-rtdb.asia-southeast1.firebasedatabase.app';
-        const TAX_NODE_URL = FB_DB_URL + '/grampanchayatTaxSystem';
+        const TAX_NODE_URL = FB_DB_URL + '/grampanchayatPortal/taxSystem';
         const CLOUDINARY_CLOUD = 'tvqzwvy5';
         const CLOUDINARY_PRESET = 'gp_portal';
 
@@ -637,7 +637,7 @@
             return false;
         }
 
-        function lookupCitizenTaxBill() {
+        async function lookupCitizenTaxBill() {
             if (Date.now() < lockUntilTs) {
                 const rem = Math.ceil((lockUntilTs - Date.now()) / 1000);
                 showToast(`अनेक चुकीच्या प्रयत्नांमुळे सुरक्षा लॉक लागू आहे. कृपया ${toMarathiDigits(rem)} सेकंदांनी प्रयत्न करा.`, true);
@@ -651,6 +651,15 @@
             if (capAns !== taxCaptchaExpected) {
                 showToast('सुरक्षा पडताळणी (गणिती उत्तर) चुकीचे आहे.', true);
                 refreshTaxCaptcha();
+                return;
+            }
+
+            if (!Array.isArray(taxSystemState.records) || taxSystemState.records.length === 0) {
+                await loadTaxSystemState();
+            }
+            if (!Array.isArray(taxSystemState.records) || taxSystemState.records.length === 0) {
+                refreshTaxCaptcha();
+                showToast('करदाता यादी सर्व्हरवरून लोड झाली नाही किंवा अद्याप अपलोड केलेली नाही. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.', true);
                 return;
             }
 
